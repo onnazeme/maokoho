@@ -1,0 +1,3918 @@
+{
+  "version": 1,
+  "displaySize": 200,
+  "assetSize": 400,
+  "sourceCellSize": 144,
+  "expressions": [
+    {
+      "id": 0,
+      "name": "futuu"
+    },
+    {
+      "id": 1,
+      "name": "good"
+    },
+    {
+      "id": 2,
+      "name": "bad"
+    },
+    {
+      "id": 3,
+      "name": "kowai"
+    },
+    {
+      "id": 4,
+      "name": "sulk"
+    },
+    {
+      "id": 5,
+      "name": "shy"
+    },
+    {
+      "id": 6,
+      "name": "edge"
+    },
+    {
+      "id": 7,
+      "name": "ecstasy"
+    }
+  ],
+  "characters": {
+    "03": {
+      "outfits": {
+        "0": {
+          "source": "03_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/03/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/03/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/03/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/03/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/03/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/03/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/03/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/03/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "03_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/03/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/03/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/03/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/03/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/03/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/03/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/03/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/03/portraits/1/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "04": {
+      "outfits": {
+        "0": {
+          "source": "04_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/04/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/04/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/04/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/04/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/04/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/04/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/04/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/04/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "04_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/04/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/04/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/04/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/04/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/04/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/04/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/04/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/04/portraits/1/7_ecstasy.webp"
+            }
+          }
+        },
+        "2": {
+          "source": "04_2.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/04/portraits/2/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/04/portraits/2/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/04/portraits/2/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/04/portraits/2/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/04/portraits/2/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/04/portraits/2/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/04/portraits/2/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/04/portraits/2/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "05": {
+      "outfits": {
+        "0": {
+          "source": "05_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/05/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/05/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/05/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/05/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/05/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/05/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/05/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/05/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "05_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/05/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/05/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/05/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/05/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/05/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/05/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/05/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/05/portraits/1/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "06": {
+      "outfits": {
+        "0": {
+          "source": "06_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/06/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/06/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/06/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/06/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/06/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/06/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/06/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/06/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "06_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/06/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/06/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/06/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/06/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/06/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/06/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/06/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/06/portraits/1/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "07": {
+      "outfits": {
+        "0": {
+          "source": "07_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/07/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/07/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/07/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/07/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/07/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/07/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/07/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/07/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "07_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/07/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/07/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/07/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/07/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/07/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/07/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/07/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/07/portraits/1/7_ecstasy.webp"
+            }
+          }
+        },
+        "2": {
+          "source": "07_2.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/07/portraits/2/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/07/portraits/2/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/07/portraits/2/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/07/portraits/2/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/07/portraits/2/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/07/portraits/2/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/07/portraits/2/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/07/portraits/2/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "08": {
+      "outfits": {
+        "0": {
+          "source": "08_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/08/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/08/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/08/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/08/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/08/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/08/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/08/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/08/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "08_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/08/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/08/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/08/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/08/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/08/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/08/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/08/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/08/portraits/1/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "09": {
+      "outfits": {
+        "0": {
+          "source": "09_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/09/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/09/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/09/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/09/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/09/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/09/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/09/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/09/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "09_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/09/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/09/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/09/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/09/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/09/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/09/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/09/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/09/portraits/1/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "10": {
+      "outfits": {
+        "0": {
+          "source": "10_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/10/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/10/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/10/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/10/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/10/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/10/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/10/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/10/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "10_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/10/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/10/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/10/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/10/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/10/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/10/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/10/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/10/portraits/1/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "11": {
+      "outfits": {
+        "0": {
+          "source": "11_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/11/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/11/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/11/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/11/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/11/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/11/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/11/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/11/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "11_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/11/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/11/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/11/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/11/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/11/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/11/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/11/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/11/portraits/1/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "12": {
+      "outfits": {
+        "0": {
+          "source": "12_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/12/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/12/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/12/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/12/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/12/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/12/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/12/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/12/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "12_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/12/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/12/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/12/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/12/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/12/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/12/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/12/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/12/portraits/1/7_ecstasy.webp"
+            }
+          }
+        },
+        "2": {
+          "source": "12_2.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/12/portraits/2/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/12/portraits/2/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/12/portraits/2/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/12/portraits/2/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/12/portraits/2/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/12/portraits/2/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/12/portraits/2/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/12/portraits/2/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "13": {
+      "outfits": {
+        "0": {
+          "source": "13_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/13/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/13/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/13/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/13/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/13/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/13/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/13/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/13/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "13_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/13/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/13/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/13/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/13/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/13/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/13/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/13/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/13/portraits/1/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "14": {
+      "outfits": {
+        "0": {
+          "source": "14_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/14/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/14/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/14/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/14/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/14/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/14/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/14/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/14/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "14_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/14/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/14/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/14/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/14/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/14/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/14/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/14/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/14/portraits/1/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "15": {
+      "outfits": {
+        "0": {
+          "source": "15_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/15/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/15/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/15/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/15/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/15/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/15/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/15/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/15/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "15_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/15/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/15/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/15/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/15/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/15/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/15/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/15/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/15/portraits/1/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "16": {
+      "outfits": {
+        "0": {
+          "source": "16_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/16/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/16/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/16/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/16/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/16/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/16/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/16/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/16/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "16_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/16/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/16/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/16/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/16/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/16/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/16/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/16/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/16/portraits/1/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "17": {
+      "outfits": {
+        "0": {
+          "source": "17_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/17/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/17/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/17/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/17/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/17/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/17/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/17/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/17/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "17_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/17/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/17/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/17/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/17/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/17/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/17/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/17/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/17/portraits/1/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "18": {
+      "outfits": {
+        "0": {
+          "source": "18_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/18/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/18/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/18/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/18/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/18/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/18/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/18/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/18/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "18_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/18/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/18/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/18/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/18/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/18/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/18/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/18/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/18/portraits/1/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "19": {
+      "outfits": {
+        "0": {
+          "source": "19_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/19/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/19/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/19/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/19/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/19/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/19/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/19/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/19/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "19_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/19/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/19/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/19/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/19/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/19/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/19/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/19/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/19/portraits/1/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "20": {
+      "outfits": {
+        "0": {
+          "source": "20_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/20/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/20/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/20/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/20/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/20/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/20/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/20/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/20/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "20_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/20/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/20/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/20/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/20/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/20/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/20/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/20/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/20/portraits/1/7_ecstasy.webp"
+            }
+          }
+        },
+        "2": {
+          "source": "20_2.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/20/portraits/2/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/20/portraits/2/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/20/portraits/2/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/20/portraits/2/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/20/portraits/2/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/20/portraits/2/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/20/portraits/2/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/20/portraits/2/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "21": {
+      "outfits": {
+        "0": {
+          "source": "21_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/21/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/21/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/21/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/21/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/21/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/21/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/21/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/21/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "21_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/21/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/21/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/21/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/21/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/21/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/21/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/21/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/21/portraits/1/7_ecstasy.webp"
+            }
+          }
+        },
+        "2": {
+          "source": "21_2.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/21/portraits/2/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/21/portraits/2/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/21/portraits/2/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/21/portraits/2/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/21/portraits/2/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/21/portraits/2/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/21/portraits/2/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/21/portraits/2/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "22": {
+      "outfits": {
+        "0": {
+          "source": "22_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/22/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/22/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/22/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/22/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/22/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/22/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/22/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/22/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "22_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/22/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/22/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/22/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/22/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/22/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/22/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/22/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/22/portraits/1/7_ecstasy.webp"
+            }
+          }
+        },
+        "2": {
+          "source": "22_2.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/22/portraits/2/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/22/portraits/2/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/22/portraits/2/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/22/portraits/2/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/22/portraits/2/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/22/portraits/2/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/22/portraits/2/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/22/portraits/2/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "23": {
+      "outfits": {
+        "0": {
+          "source": "23_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/23/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/23/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/23/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/23/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/23/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/23/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/23/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/23/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "23_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/23/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/23/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/23/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/23/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/23/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/23/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/23/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/23/portraits/1/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "24": {
+      "outfits": {
+        "0": {
+          "source": "24_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/24/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/24/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/24/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/24/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/24/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/24/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/24/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/24/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "24_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/24/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/24/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/24/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/24/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/24/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/24/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/24/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/24/portraits/1/7_ecstasy.webp"
+            }
+          }
+        },
+        "2": {
+          "source": "24_2.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/24/portraits/2/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/24/portraits/2/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/24/portraits/2/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/24/portraits/2/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/24/portraits/2/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/24/portraits/2/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/24/portraits/2/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/24/portraits/2/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "25": {
+      "outfits": {
+        "0": {
+          "source": "25_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/25/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/25/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/25/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/25/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/25/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/25/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/25/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/25/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "25_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/25/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/25/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/25/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/25/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/25/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/25/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/25/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/25/portraits/1/7_ecstasy.webp"
+            }
+          }
+        },
+        "2": {
+          "source": "25_2.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/25/portraits/2/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/25/portraits/2/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/25/portraits/2/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/25/portraits/2/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/25/portraits/2/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/25/portraits/2/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/25/portraits/2/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/25/portraits/2/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "26": {
+      "outfits": {
+        "0": {
+          "source": "26_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/26/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/26/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/26/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/26/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/26/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/26/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/26/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/26/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "26_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/26/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/26/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/26/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/26/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/26/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/26/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/26/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/26/portraits/1/7_ecstasy.webp"
+            }
+          }
+        },
+        "2": {
+          "source": "26_2.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/26/portraits/2/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/26/portraits/2/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/26/portraits/2/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/26/portraits/2/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/26/portraits/2/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/26/portraits/2/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/26/portraits/2/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/26/portraits/2/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "27": {
+      "outfits": {
+        "0": {
+          "source": "27_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/27/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/27/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/27/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/27/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/27/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/27/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/27/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/27/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "27_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/27/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/27/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/27/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/27/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/27/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/27/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/27/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/27/portraits/1/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "28": {
+      "outfits": {
+        "0": {
+          "source": "28_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/28/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/28/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/28/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/28/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/28/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/28/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/28/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/28/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "28_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/28/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/28/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/28/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/28/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/28/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/28/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/28/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/28/portraits/1/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "29": {
+      "outfits": {
+        "0": {
+          "source": "29_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/29/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/29/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/29/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/29/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/29/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/29/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/29/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/29/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "29_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/29/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/29/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/29/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/29/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/29/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/29/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/29/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/29/portraits/1/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "30": {
+      "outfits": {
+        "0": {
+          "source": "30_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/30/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/30/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/30/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/30/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/30/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/30/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/30/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/30/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "30_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/30/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/30/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/30/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/30/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/30/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/30/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/30/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/30/portraits/1/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "31": {
+      "outfits": {
+        "0": {
+          "source": "31_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/31/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/31/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/31/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/31/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/31/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/31/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/31/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/31/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "31_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/31/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/31/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/31/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/31/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/31/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/31/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/31/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/31/portraits/1/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "32": {
+      "outfits": {
+        "0": {
+          "source": "32_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/32/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/32/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/32/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/32/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/32/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/32/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/32/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/32/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "32_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/32/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/32/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/32/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/32/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/32/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/32/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/32/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/32/portraits/1/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "33": {
+      "outfits": {
+        "0": {
+          "source": "33_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/33/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/33/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/33/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/33/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/33/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/33/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/33/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/33/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "33_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/33/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/33/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/33/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/33/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/33/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/33/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/33/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/33/portraits/1/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "34": {
+      "outfits": {
+        "0": {
+          "source": "34_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/34/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/34/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/34/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/34/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/34/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/34/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/34/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/34/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "34_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/34/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/34/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/34/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/34/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/34/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/34/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/34/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/34/portraits/1/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "35": {
+      "outfits": {
+        "0": {
+          "source": "35_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/35/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/35/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/35/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/35/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/35/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/35/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/35/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/35/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "35_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/35/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/35/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/35/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/35/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/35/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/35/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/35/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/35/portraits/1/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "36": {
+      "outfits": {
+        "0": {
+          "source": "36_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/36/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/36/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/36/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/36/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/36/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/36/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/36/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/36/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "36_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/36/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/36/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/36/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/36/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/36/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/36/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/36/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/36/portraits/1/7_ecstasy.webp"
+            }
+          }
+        },
+        "2": {
+          "source": "36_2.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/36/portraits/2/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/36/portraits/2/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/36/portraits/2/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/36/portraits/2/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/36/portraits/2/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/36/portraits/2/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/36/portraits/2/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/36/portraits/2/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "37": {
+      "outfits": {
+        "0": {
+          "source": "37_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/37/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/37/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/37/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/37/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/37/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/37/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/37/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/37/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "37_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/37/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/37/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/37/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/37/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/37/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/37/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/37/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/37/portraits/1/7_ecstasy.webp"
+            }
+          }
+        },
+        "2": {
+          "source": "37_2.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/37/portraits/2/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/37/portraits/2/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/37/portraits/2/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/37/portraits/2/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/37/portraits/2/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/37/portraits/2/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/37/portraits/2/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/37/portraits/2/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "38": {
+      "outfits": {
+        "0": {
+          "source": "38_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/38/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/38/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/38/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/38/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/38/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/38/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/38/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/38/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "38_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/38/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/38/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/38/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/38/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/38/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/38/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/38/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/38/portraits/1/7_ecstasy.webp"
+            }
+          }
+        },
+        "2": {
+          "source": "38_2.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/38/portraits/2/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/38/portraits/2/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/38/portraits/2/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/38/portraits/2/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/38/portraits/2/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/38/portraits/2/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/38/portraits/2/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/38/portraits/2/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "39": {
+      "outfits": {
+        "0": {
+          "source": "39_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/39/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/39/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/39/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/39/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/39/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/39/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/39/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/39/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "39_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/39/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/39/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/39/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/39/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/39/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/39/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/39/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/39/portraits/1/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "40": {
+      "outfits": {
+        "0": {
+          "source": "40_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/40/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/40/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/40/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/40/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/40/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/40/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/40/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/40/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "40_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/40/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/40/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/40/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/40/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/40/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/40/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/40/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/40/portraits/1/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "41": {
+      "outfits": {
+        "0": {
+          "source": "41_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/41/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/41/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/41/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/41/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/41/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/41/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/41/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/41/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "41_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/41/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/41/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/41/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/41/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/41/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/41/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/41/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/41/portraits/1/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "42": {
+      "outfits": {
+        "0": {
+          "source": "42_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/42/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/42/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/42/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/42/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/42/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/42/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/42/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/42/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "42_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/42/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/42/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/42/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/42/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/42/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/42/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/42/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/42/portraits/1/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "43": {
+      "outfits": {
+        "0": {
+          "source": "43_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/43/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/43/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/43/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/43/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/43/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/43/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/43/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/43/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "43_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/43/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/43/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/43/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/43/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/43/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/43/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/43/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/43/portraits/1/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "44": {
+      "outfits": {
+        "0": {
+          "source": "44_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/44/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/44/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/44/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/44/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/44/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/44/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/44/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/44/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "44_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/44/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/44/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/44/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/44/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/44/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/44/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/44/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/44/portraits/1/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "45": {
+      "outfits": {
+        "0": {
+          "source": "45_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/45/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/45/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/45/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/45/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/45/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/45/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/45/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/45/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "45_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/45/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/45/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/45/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/45/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/45/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/45/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/45/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/45/portraits/1/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    },
+    "46": {
+      "outfits": {
+        "0": {
+          "source": "46_0.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/46/portraits/0/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/46/portraits/0/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/46/portraits/0/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/46/portraits/0/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/46/portraits/0/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/46/portraits/0/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/46/portraits/0/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/46/portraits/0/7_ecstasy.webp"
+            }
+          }
+        },
+        "1": {
+          "source": "46_1.png",
+          "expressions": {
+            "0": {
+              "name": "futuu",
+              "path": "/assets/characters/46/portraits/1/0_futuu.webp"
+            },
+            "1": {
+              "name": "good",
+              "path": "/assets/characters/46/portraits/1/1_good.webp"
+            },
+            "2": {
+              "name": "bad",
+              "path": "/assets/characters/46/portraits/1/2_bad.webp"
+            },
+            "3": {
+              "name": "kowai",
+              "path": "/assets/characters/46/portraits/1/3_kowai.webp"
+            },
+            "4": {
+              "name": "sulk",
+              "path": "/assets/characters/46/portraits/1/4_sulk.webp"
+            },
+            "5": {
+              "name": "shy",
+              "path": "/assets/characters/46/portraits/1/5_shy.webp"
+            },
+            "6": {
+              "name": "edge",
+              "path": "/assets/characters/46/portraits/1/6_edge.webp"
+            },
+            "7": {
+              "name": "ecstasy",
+              "path": "/assets/characters/46/portraits/1/7_ecstasy.webp"
+            }
+          }
+        }
+      }
+    }
+  }
+}

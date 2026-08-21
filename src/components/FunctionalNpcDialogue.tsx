@@ -1,0 +1,95 @@
+import {
+  getAvailableEventChoices,
+  getCurrentEventNode,
+  getCurrentEventPage,
+  getCurrentEventPortrait,
+  getEventPages,
+  type ActiveEventRuntime,
+  type EventDefinition,
+} from "../game/eventEngine";
+import type { GameState } from "../game/state";
+import DialoguePageContent from "./DialoguePageContent";
+import DialogueLayout from "./DialogueLayout";
+import { eventChoiceKey, eventPageLineKey, useI18n } from "../i18n";
+
+interface FunctionalNpcDialogueProps {
+  event: EventDefinition;
+  runtime: ActiveEventRuntime;
+  gameState: GameState;
+  onAdvance: () => void;
+  onChoose: (choiceId: string) => void;
+}
+
+export default function FunctionalNpcDialogue({
+  event,
+  runtime,
+  gameState,
+  onAdvance,
+  onChoose,
+}: FunctionalNpcDialogueProps) {
+  const { t } = useI18n();
+  const node = getCurrentEventNode(event, runtime);
+  if (!node) return null;
+
+  const page = getCurrentEventPage(event, runtime);
+  const portrait = getCurrentEventPortrait(event, runtime);
+  const pages = getEventPages(node);
+  const choices = getAvailableEventChoices(event, runtime, gameState);
+  const choicesReady =
+    (pages.length === 0 || runtime.lineIndex === pages.length - 1) && choices.length > 0;
+  const translatedSpeaker = page?.speaker
+    ? t(`event.${event.id}.${node.id}.page.${runtime.lineIndex}.speaker`, page.speaker)
+    : "";
+
+  return (
+    <DialogueLayout
+      className="functional-dialogue"
+      ariaLabel={t("conversation.screen", "会話")}
+      onAdvance={onAdvance}
+      advanceDisabled={choicesReady}
+      portrait={page && (portrait || translatedSpeaker) ? (
+        <span
+          className={`dialogue-portrait-face ${portrait ? "has-image" : ""}`}
+          style={
+            portrait
+              ? portrait.layout === "single"
+                ? {
+                    backgroundImage: `url(${portrait.imageUrl})`,
+                    backgroundPosition: "center",
+                    backgroundSize: "cover",
+                  }
+                : {
+                    backgroundImage: `url(${portrait.imageUrl})`,
+                    backgroundPosition: `${-(portrait.faceIndex % 4) * 200}px ${-Math.floor(portrait.faceIndex / 4) * 200}px`,
+                    backgroundSize: "800px 400px",
+                  }
+              : undefined
+          }
+          aria-hidden="true"
+        >
+          {!portrait && translatedSpeaker.slice(0, 1)}
+        </span>
+      ) : undefined}
+      speaker={translatedSpeaker || undefined}
+      message={page ? (
+        <DialoguePageContent
+            lines={page.lines}
+            renderRun={(run, lineIndex, runIndex) => (
+              <span className={run.emphasis === "redBold" ? "event-text-red-bold" : undefined} key={runIndex}>
+                {t(eventPageLineKey(event.id, node.id, runtime.lineIndex, lineIndex, runIndex), run.text, { protagonistName: gameState.protagonist.name })}
+              </span>
+            )}
+            />
+      ) : null}
+      choices={choicesReady ? (
+          <div className="dialogue-choice-grid">
+            {choices.map((choice) => (
+              <button key={choice.id} onClick={() => onChoose(choice.id)}>
+                {t(eventChoiceKey(event.id, node.id, choice.id), choice.label)}
+              </button>
+            ))}
+          </div>
+      ) : undefined}
+    />
+  );
+}

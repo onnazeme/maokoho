@@ -1,0 +1,25 @@
+node_modules/
+dist/
+.vite/
+*.local
+*.tsbuildinfo
+
+# Local preview and generated files
+start_preview.bat
+coverage/
+*.log
+
+# IDE / OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local secrets and environment settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12

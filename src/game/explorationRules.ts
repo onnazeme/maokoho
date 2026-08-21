@@ -1,0 +1,53 @@
+import { advanceWorldTurns, type GameState } from "./state";
+
+export interface RuleResult {
+  gameState: GameState;
+  messageKey: string | null;
+  japaneseMessage?: string;
+}
+
+export function travelToLocation(
+  gameState: GameState,
+  locationId: string,
+): RuleResult {
+  const advanced = advanceWorldTurns(gameState, 1);
+  return {
+    gameState: {
+      ...advanced,
+      world: { ...advanced.world, locationId },
+    },
+    messageKey: null,
+  };
+}
+
+export function spendMagicMp(
+  gameState: GameState,
+  magicId: string,
+  cost: number,
+): RuleResult {
+  if (!Number.isFinite(cost) || cost < 0) {
+    return {
+      gameState,
+      messageKey: "magic.error.invalidCost",
+      japaneseMessage: "魔法の消費MPが不正です。",
+    };
+  }
+  if (gameState.protagonist.currentMp < cost) {
+    return {
+      gameState,
+      messageKey: "magic.error.insufficientMp",
+      japaneseMessage: "MPが足りません。",
+    };
+  }
+  return {
+    gameState: {
+      ...gameState,
+      protagonist: {
+        ...gameState.protagonist,
+        currentMp: gameState.protagonist.currentMp - cost,
+      },
+    },
+    messageKey: `magic.notice.used.${magicId}`,
+    japaneseMessage: magicId === "search" ? "サーチングを使いました。" : "テレポートを使いました。",
+  };
+}

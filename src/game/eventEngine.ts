@@ -1,0 +1,581 @@
+import {
+  advanceWorldTurns,
+  applyRelationshipDelta,
+  type CharacterMood,
+  type GameState,
+  type ProgressValue,
+} from "./state";
+import {
+  pageFromPlainText,
+  validateDialoguePage,
+  validateNoUnclosedColorMarkup,
+  type DialogueTextRun,
+  type DialoguePageContent,
+} from "./dialogue";
+
+export type EventPresentation =
+  | "interaction"
+  | "functionalNpc"
+  | "specialEvent";
+export type SpecialEventStyle = "narrative" | "storyDialogue";
+export type EventEndReason =
+  | "completed"
+  | "cancelled"
+  | "declined"
+  | "ineligible"
+  | "noAvailableChoice"
+  | "error";
+export type ComparisonOperator = "equals" | "notEquals" | "gte" | "lte";
+
+export interface EventLine {
+  speaker: string;
+  text: string;
+  /** Structured display lines for migrated legacy emphasis and explicit breaks. */
+  runs?: DialogueTextRun[][];
+  portrait?: {
+    imageUrl: string;
+    faceIndex: number;
+    alt: string;
+    layout?: "spriteSheet" | "single";
+  };
+}
+
+export type { DialogueTextRun as EventTextRun } from "./dialogue";
+
+export interface EventPage extends DialoguePageContent {
+  speaker?: string;
+  portrait?: EventLine["portrait"];
+}
+
+export type EventCondition =
+  | { type: "always" }
+  | {
+      type: "location";
+      locationId: string;
+    }
+  | {
+      type: "storyProgress";
+      scope: "main" | "worldEvents";
+      key: string;
+      operator: ComparisonOperator;
+      value?: ProgressValue;
+    }
+  | {
+      type: "characterEventProgress";
+      characterId: string;
+      key: string;
+      operator: ComparisonOperator;
+      value?: ProgressValue;
+    }
+  | {
+      type: "relationship";
+      characterId: string;
+      stat: "affection" | "desire" | "submission";
+      operator: ComparisonOperator;
+      value: number;
+    };
+
+export type EventEffect =
+  | {
+      type: "setStoryProgress";
+      scope: "main" | "worldEvents";
+      key: string;
+      value: ProgressValue;
+    }
+  | {
+      type: "setCharacterEventProgress";
+      characterId: string;
+      key: string;
+      value: ProgressValue;
+    }
+  | {
+      type: "adjustRelationship";
+      characterId: string;
+      stat: "affection" | "desire" | "submission";
+      delta: number;
+    }
+  | {
+      type: "setCharacterMood";
+      characterId: string;
+      mood: CharacterMood;
+    }
+  | {
+      type: "advanceTurns";
+      turns: number;
+    }
+  | {
+      type: "spendMp";
+      amount: number;
+    }
+  | {
+      type: "adjustProtagonistAxis";
+      axis: "activityAxis" | "warmthAxis";
+      delta: number;
+    };
+
+export interface EventChoice {
+  id: string;
+  label: string;
+  conditions?: EventCondition[];
+  effects?: EventEffect[];
+  nextNodeId?: string;
+  endReason?: Exclude<EventEndReason, "error" | "ineligible">;
+}
+
+export interface EventNode {
+  id: string;
+  sceneId?: string;
+  transitionOnEnter?: "loading";
+  /** Legacy one-line events. Prefer pages for RPG Maker message-page fidelity. */
+  lines?: EventLine[];
+  /** One entry per original RPG Maker 101 command; each nested line is a 401 command. */
+  pages?: EventPage[];
+  onEnterEffects?: EventEffect[];
+  choices?: EventChoice[];
+  nextNodeId?: string;
+  endReason?: Exclude<EventEndReason, "error" | "ineligible">;
+}
+
+export interface EventDefinition {
+  id: string;
+  priority: number;
+  presentation: EventPresentation;
+  specialEventStyle?: SpecialEventStyle;
+  defaultSceneId?: string;
+  allowCancel?: boolean;
+  /** Opt in after the event content has been authored to the shared web dialogue standard. */
+  enforceDialogueLayout?: boolean;
+  startNodeId: string;
+  conditions?: EventCondition[];
+  nodes: Record<string, EventNode>;
+}
+
+export interface EventContext {
+  primaryCharacterId: string | null;
+  secondaryCharacterIds: string[];
+  sourceLocationId: string;
+}
+
+export interface ActiveEventRuntime extends EventContext {
+  eventId: string;
+  presentation: EventPresentation;
+  nodeId: string;
+  lineIndex: number;
+}
+
+export function getEventPages(node: EventNode): EventPage[] {
+  if (node.pages) return node.pages;
+  return (node.lines ?? []).map((line) => ({
+    speaker: line.speaker,
+    lines: line.runs ?? pageFromPlainText(line.text).lines,
+    portrait: line.portrait,
+  }));
+}
+
+export interface EventEngineResult {
+  gameState: GameState;
+  runtime: ActiveEventRuntime | null;
+  endReason: EventEndReason | null;
+  error: string | null;
+}
+
+function compareValues(
+  actual: ProgressValue | undefined,
+  operator: ComparisonOperator,
+  expected: ProgressValue | undefined,
+) {
+  if (operator === "equals") return actual === expected;
+  if (operator === "notEquals") return actual !== expected;
+  if (typeof actual !== "number" || typeof expected !== "number") return false;
+  return operator === "gte" ? actual >= expected : actual <= expected;
+}
+
+export function evaluateEventCondition(
+  condition: EventCondition,
+  gameState: GameState,
+  context: EventContext,
+) {
+  switch (condition.type) {
+    case "always":
+      return true;
+    case "location":
+      return context.sourceLocationId === condition.locationId;
+    case "storyProgress":
+      return compareValues(
+        gameState.storyProgress[condition.scope][condition.key],
+        condition.operator,
+        condition.value,
+      );
+    case "characterEventProgress":
+      return compareValues(
+        gameState.characters[condition.characterId]?.eventProgress[condition.key],
+        condition.operator,
+        condition.value,
+      );
+    case "relationship":
+      return compareValues(
+        gameState.characters[condition.characterId]?.parameters[condition.stat],
+        condition.operator,
+        condition.value,
+      );
+  }
+}
+
+export function meetsEventConditions(
+  conditions: EventCondition[] | undefined,
+  gameState: GameState,
+  context: EventContext,
+) {
+  return (conditions ?? []).every((condition) =>
+    evaluateEventCondition(condition, gameState, context),
+  );
+}
+
+function requireCharacter(gameState: GameState, characterId: string) {
+  const character = gameState.characters[characterId];
+  if (!character) throw new Error(`Unknown characterId: ${characterId}`);
+  return character;
+}
+
+function applyEventEffect(gameState: GameState, effect: EventEffect): GameState {
+  switch (effect.type) {
+    case "setStoryProgress":
+      return {
+        ...gameState,
+        storyProgress: {
+          ...gameState.storyProgress,
+          [effect.scope]: {
+            ...gameState.storyProgress[effect.scope],
+            [effect.key]: effect.value,
+          },
+        },
+      };
+    case "setCharacterEventProgress": {
+      const character = requireCharacter(gameState, effect.characterId);
+      return {
+        ...gameState,
+        characters: {
+          ...gameState.characters,
+          [effect.characterId]: {
+            ...character,
+            eventProgress: {
+              ...character.eventProgress,
+              [effect.key]: effect.value,
+            },
+          },
+        },
+      };
+    }
+    case "adjustRelationship": {
+      const character = requireCharacter(gameState, effect.characterId);
+      return {
+        ...gameState,
+        characters: {
+          ...gameState.characters,
+          [effect.characterId]: {
+            ...character,
+            parameters: {
+              ...character.parameters,
+              [effect.stat]: applyRelationshipDelta(
+                character.parameters[effect.stat],
+                effect.delta,
+              ),
+            },
+          },
+        },
+      };
+    }
+    case "setCharacterMood": {
+      const character = requireCharacter(gameState, effect.characterId);
+      return {
+        ...gameState,
+        characters: {
+          ...gameState.characters,
+          [effect.characterId]: { ...character, mood: effect.mood },
+        },
+      };
+    }
+    case "advanceTurns":
+      return advanceWorldTurns(gameState, effect.turns);
+    case "spendMp":
+      if (!Number.isFinite(effect.amount) || effect.amount < 0) {
+        throw new Error("MP cost must be a non-negative number.");
+      }
+      if (gameState.protagonist.currentMp < effect.amount) {
+        throw new Error("MPが足りません。");
+      }
+      return {
+        ...gameState,
+        protagonist: {
+          ...gameState.protagonist,
+          currentMp: gameState.protagonist.currentMp - effect.amount,
+        },
+      };
+    case "adjustProtagonistAxis":
+      if (!Number.isInteger(effect.delta)) {
+        throw new Error("Protagonist axis delta must be an integer.");
+      }
+      return {
+        ...gameState,
+        protagonist: {
+          ...gameState.protagonist,
+          [effect.axis]: gameState.protagonist[effect.axis] + effect.delta,
+        },
+      };
+  }
+}
+
+export function applyEventEffects(
+  gameState: GameState,
+  effects: EventEffect[] | undefined,
+) {
+  return (effects ?? []).reduce(applyEventEffect, gameState);
+}
+
+export function validateEventDefinition(event: EventDefinition) {
+  const startNode = event.nodes[event.startNodeId];
+  if (!startNode) return `Event ${event.id} has no start node ${event.startNodeId}.`;
+  const errors: string[] = [];
+  for (const [nodeId, node] of Object.entries(event.nodes)) {
+    if (node.id !== nodeId) return `Event ${event.id} has a mismatched node key ${nodeId}.`;
+    const pageCount = getEventPages(node).length;
+    if (pageCount === 0 && !(node.choices?.length)) {
+      return `Event ${event.id} node ${nodeId} has no message pages or choices.`;
+    }
+    if (event.enforceDialogueLayout) {
+      getEventPages(node).forEach((page, pageIndex) => {
+        errors.push(
+          ...validateDialoguePage(page, {
+            hasPortrait: Boolean(page.portrait),
+            context: `Event ${event.id} node ${nodeId} page ${pageIndex + 1}`,
+          }),
+        );
+      });
+      for (const line of node.lines ?? []) {
+        errors.push(
+          ...validateNoUnclosedColorMarkup(
+            line.text,
+            `Event ${event.id} node ${nodeId}`,
+          ),
+        );
+      }
+    }
+    if (node.nextNodeId && !event.nodes[node.nextNodeId]) {
+      return `Event ${event.id} node ${nodeId} points to an unknown node.`;
+    }
+    for (const choice of node.choices ?? []) {
+      if (choice.nextNodeId && !event.nodes[choice.nextNodeId]) {
+        return `Event ${event.id} choice ${choice.id} points to an unknown node.`;
+      }
+    }
+  }
+  return errors.length > 0 ? errors.join(" ") : null;
+}
+
+function failure(gameState: GameState, message: string): EventEngineResult {
+  return {
+    gameState,
+    runtime: null,
+    endReason: "error",
+    error: message,
+  };
+}
+
+function enterNode(
+  event: EventDefinition,
+  nodeId: string,
+  gameState: GameState,
+  context: EventContext,
+): EventEngineResult {
+  const node = event.nodes[nodeId];
+  if (!node) return failure(gameState, `Event node not found: ${nodeId}`);
+  try {
+    const nextGameState = applyEventEffects(gameState, node.onEnterEffects);
+    return {
+      gameState: nextGameState,
+      runtime: {
+        ...context,
+        eventId: event.id,
+        presentation: event.presentation,
+        nodeId,
+        lineIndex: 0,
+      },
+      endReason: null,
+      error: null,
+    };
+  } catch (error) {
+    return failure(
+      gameState,
+      error instanceof Error ? error.message : "Event effect failed.",
+    );
+  }
+}
+
+export function startEvent(
+  event: EventDefinition,
+  gameState: GameState,
+  context: EventContext,
+): EventEngineResult {
+  const definitionError = validateEventDefinition(event);
+  if (definitionError) return failure(gameState, definitionError);
+  if (!meetsEventConditions(event.conditions, gameState, context)) {
+    return {
+      gameState,
+      runtime: null,
+      endReason: "ineligible",
+      error: null,
+    };
+  }
+  return enterNode(event, event.startNodeId, gameState, context);
+}
+
+export function getCurrentEventNode(
+  event: EventDefinition,
+  runtime: ActiveEventRuntime,
+) {
+  return event.id === runtime.eventId ? event.nodes[runtime.nodeId] ?? null : null;
+}
+
+export function getCurrentEventPage(
+  event: EventDefinition,
+  runtime: ActiveEventRuntime,
+) {
+  const node = getCurrentEventNode(event, runtime);
+  return node ? getEventPages(node)[runtime.lineIndex] ?? null : null;
+}
+
+export function getCurrentEventPortrait(
+  event: EventDefinition,
+  runtime: ActiveEventRuntime,
+) {
+  const node = getCurrentEventNode(event, runtime);
+  if (!node) return null;
+  const pages = getEventPages(node);
+  for (let index = Math.min(runtime.lineIndex, pages.length - 1); index >= 0; index -= 1) {
+    if (pages[index]?.portrait) return pages[index].portrait;
+  }
+  return null;
+}
+
+function getChoiceNode(
+  event: EventDefinition,
+  runtime: ActiveEventRuntime,
+  node: EventNode,
+) {
+  if (node.choices?.length) return node;
+  const pages = getEventPages(node);
+  if (pages.length === 0 || runtime.lineIndex !== pages.length - 1 || !node.nextNodeId) {
+    return null;
+  }
+  const nextNode = event.nodes[node.nextNodeId];
+  if (!nextNode || getEventPages(nextNode).length > 0 || !nextNode.choices?.length) {
+    return null;
+  }
+  return nextNode;
+}
+
+export function getAvailableEventChoices(
+  event: EventDefinition,
+  runtime: ActiveEventRuntime,
+  gameState: GameState,
+) {
+  const node = getCurrentEventNode(event, runtime);
+  if (!node) return [];
+  const choiceNode = getChoiceNode(event, runtime, node);
+  return (choiceNode?.choices ?? []).filter((choice) =>
+    meetsEventConditions(choice.conditions, gameState, runtime),
+  );
+}
+
+export function advanceEvent(
+  event: EventDefinition,
+  runtime: ActiveEventRuntime,
+  gameState: GameState,
+): EventEngineResult {
+  const node = getCurrentEventNode(event, runtime);
+  if (!node) return failure(gameState, "現在のイベントノードが見つかりません。");
+  const pages = getEventPages(node);
+  if (runtime.lineIndex < pages.length - 1) {
+    return {
+      gameState,
+      runtime: { ...runtime, lineIndex: runtime.lineIndex + 1 },
+      endReason: null,
+      error: null,
+    };
+  }
+  if (getAvailableEventChoices(event, runtime, gameState).length > 0) {
+    return { gameState, runtime, endReason: null, error: null };
+  }
+  if (node.choices?.length && !node.nextNodeId) {
+    return {
+      gameState,
+      runtime: null,
+      endReason: "noAvailableChoice",
+      error: null,
+    };
+  }
+  if (node.nextNodeId) {
+    return enterNode(event, node.nextNodeId, gameState, runtime);
+  }
+  return {
+    gameState,
+    runtime: null,
+    endReason: node.endReason ?? "completed",
+    error: null,
+  };
+}
+
+export function chooseEventChoice(
+  event: EventDefinition,
+  runtime: ActiveEventRuntime,
+  gameState: GameState,
+  choiceId: string,
+): EventEngineResult {
+  const node = getCurrentEventNode(event, runtime);
+  if (!node) return failure(gameState, "現在のイベントノードが見つかりません。");
+  const pages = getEventPages(node);
+  if (pages.length > 0 && runtime.lineIndex !== pages.length - 1) {
+    return failure(gameState, "台詞が終わる前に選択肢が選ばれました。");
+  }
+  const choice = getAvailableEventChoices(event, runtime, gameState).find(
+    (candidate) => candidate.id === choiceId,
+  );
+  if (!choice) return failure(gameState, `選択肢が見つかりません：${choiceId}`);
+  try {
+    const nextGameState = applyEventEffects(gameState, choice.effects);
+    if (choice.nextNodeId) {
+      const entered = enterNode(event, choice.nextNodeId, nextGameState, runtime);
+      return entered.error ? failure(gameState, entered.error) : entered;
+    }
+    return {
+      gameState: nextGameState,
+      runtime: null,
+      endReason: choice.endReason ?? "completed",
+      error: null,
+    };
+  } catch (error) {
+    return failure(
+      gameState,
+      error instanceof Error ? error.message : "Event effect failed.",
+    );
+  }
+}
+
+export function cancelEvent(gameState: GameState): EventEngineResult {
+  return {
+    gameState,
+    runtime: null,
+    endReason: "cancelled",
+    error: null,
+  };
+}
+
+export function resolveEventByPriority(
+  events: EventDefinition[],
+  gameState: GameState,
+  context: EventContext,
+) {
+  return [...events]
+    .filter((event) => meetsEventConditions(event.conditions, gameState, context))
+    .sort((left, right) => right.priority - left.priority || left.id.localeCompare(right.id))[0] ?? null;
+}

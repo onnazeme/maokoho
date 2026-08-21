@@ -1,0 +1,316 @@
+import { characterIds } from "./characterCatalog";
+import {
+  GAME_STATE_SCHEMA_VERSION,
+  clampRelationshipValue,
+  createInitialGameState,
+  type GameState,
+  type HairColorId,
+  type HairLengthId,
+  type KinkType,
+  type PreferredProtagonistType,
+  type RandomSource,
+  type SkinToneId,
+} from "./state";
+import { assertGameState, isGameState } from "./stateValidation";
+
+type UnknownRecord = Record<string, unknown>;
+
+function isRecord(value: unknown): value is UnknownRecord {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+function seededRandom(seedText: string): RandomSource {
+  let seed = 2166136261;
+  for (const character of seedText) {
+    seed ^= character.charCodeAt(0);
+    seed = Math.imul(seed, 16777619);
+  }
+  return {
+    nextIntInclusive(minimum, maximum) {
+      seed += 0x6d2b79f5;
+      let value = seed;
+      value = Math.imul(value ^ (value >>> 15), value | 1);
+      value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+      const unit = ((value ^ (value >>> 14)) >>> 0) / 4_294_967_296;
+      return minimum + Math.floor(unit * (maximum - minimum + 1));
+    },
+  };
+}
+
+function numberOr(value: unknown, fallback: number) {
+  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
+}
+
+function stringOr(value: unknown, fallback: string) {
+  return typeof value === "string" ? value : fallback;
+}
+
+function migrateVersionOne(value: UnknownRecord): GameState {
+  const playthroughId = stringOr(value.playthroughId, "legacy-save");
+  const createdAt = stringOr(value.createdAt, new Date(0).toISOString());
+  const base = createInitialGameState({
+    playthroughId,
+    now: Number.isNaN(Date.parse(createdAt)) ? new Date(0) : new Date(createdAt),
+    random: seededRandom(playthroughId),
+  });
+
+  const oldProtagonist = isRecord(value.protagonist) ? value.protagonist : {};
+  const oldTechnique = isRecord(oldProtagonist.technique)
+    ? oldProtagonist.technique
+    : {};
+  base.protagonist.currentMp = numberOr(
+    oldProtagonist.currentMp,
+    base.protagonist.currentMp,
+  );
+  base.protagonist.maxMp = numberOr(oldProtagonist.maxMp, base.protagonist.maxMp);
+  base.protagonist.activityAxis = numberOr(
+    oldProtagonist.activityAxis,
+    base.protagonist.activityAxis,
+  );
+  base.protagonist.warmthAxis = numberOr(
+    oldProtagonist.warmthAxis,
+    base.protagonist.warmthAxis,
+  );
+  base.protagonist.technique = {
+    p: numberOr(oldTechnique.p, base.protagonist.technique.p),
+    b: numberOr(oldTechnique.b, base.protagonist.technique.b),
+    a: numberOr(oldTechnique.a, base.protagonist.technique.a),
+  };
+
+  const oldWorld = isRecord(value.world) ? value.world : {};
+  base.world.locationId = stringOr(oldWorld.locationId, base.world.locationId);
+  base.world.totalTurns = Math.max(
+    0,
+    Math.round(numberOr(oldWorld.totalMinutes, base.world.totalTurns * 15) / 15),
+  );
+
+  const oldCharacters = isRecord(value.characters) ? value.characters : {};
+  for (const characterId of characterIds) {
+    const oldCharacter = isRecord(oldCharacters[characterId])
+      ? oldCharacters[characterId]
+      : null;
+    if (!oldCharacter) continue;
+    const target = base.characters[characterId];
+    const oldParameters = isRecord(oldCharacter.parameters)
+      ? oldCharacter.parameters
+      : {};
+    const oldDevelopment = isRecord(oldParameters.development)
+      ? oldParameters.development
+      : {};
+    target.parameters.affection = clampRelationshipValue(
+      numberOr(oldParameters.affection, 0),
+    );
+    target.parameters.desire = clampRelationshipValue(
+      numberOr(oldParameters.desire, 0),
+    );
+    target.parameters.submission = clampRelationshipValue(
+      numberOr(oldParameters.submission, 0),
+    );
+    if (Object.values(oldDevelopment).some((entry) => numberOr(entry, 0) !== 0)) {
+      target.parameters.development = {
+        p: numberOr(oldDevelopment.p, target.parameters.development.p),
+        b: numberOr(oldDevelopment.b, target.parameters.development.b),
+        a: numberOr(oldDevelopment.a, target.parameters.development.a),
+        m: numberOr(oldDevelopment.m, target.parameters.development.m),
+      };
+      target.parameters.initiative = numberOr(
+        oldParameters.initiative,
+        target.parameters.initiative,
+      );
+    }
+    if (["N", "B", "A", "M", "S"].includes(String(oldCharacter.kinkType))) {
+      target.kinkType = oldCharacter.kinkType as KinkType;
+    }
+    if (["cruel", "cold", "cheerful", "gentle"].includes(String(oldCharacter.preferredProtagonistType))) {
+      target.preferredProtagonistType =
+        oldCharacter.preferredProtagonistType as PreferredProtagonistType;
+    }
+    if (typeof oldCharacter.outfitId === "string") {
+      target.outfitId = oldCharacter.outfitId;
+    }
+    if (
+      Number.isInteger(oldCharacter.expressionId) &&
+      Number(oldCharacter.expressionId) >= 0 &&
+      Number(oldCharacter.expressionId) <= 7
+    ) {
+      target.expressionId = oldCharacter.expressionId as 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
+    }
+  }
+  // Each migration advances exactly one schema version. Do not use the latest
+  // constant here: future migrations must not silently skip intermediate work.
+  (base as unknown as UnknownRecord).schemaVersion = 2;
+  return base;
+}
+
+const HAIR_COLOR_MIGRATION: Record<string, HairColorId> = {
+  黒: "black",
+  茶: "brown",
+  金: "blonde",
+  銀: "silver",
+  紫: "purple",
+  青: "blue",
+  赤: "red",
+  緑: "green",
+  桃: "pink",
+};
+const HAIR_LENGTH_MIGRATION: Record<string, HairLengthId> = {
+  ロング: "long",
+  ミディアム: "medium",
+  ショート: "short",
+};
+const SKIN_TONE_MIGRATION: Record<string, SkinToneId> = {
+  明るい: "light",
+  中間: "medium",
+  濃い: "dark",
+};
+
+function migrateVersionTwo(value: UnknownRecord): GameState {
+  const migrated = structuredClone(value) as unknown as GameState;
+  const protagonist = isRecord(value.protagonist) ? value.protagonist : {};
+  const appearance = isRecord(protagonist.appearance)
+    ? protagonist.appearance
+    : {};
+  (migrated as unknown as UnknownRecord).schemaVersion = 3;
+  migrated.protagonist.appearance = {
+    hairColor:
+      typeof appearance.hairColor === "string"
+        ? HAIR_COLOR_MIGRATION[appearance.hairColor] ?? null
+        : null,
+    hairLength:
+      typeof appearance.hairLength === "string"
+        ? HAIR_LENGTH_MIGRATION[appearance.hairLength] ?? null
+        : null,
+    skinTone:
+      typeof appearance.skinTone === "string"
+        ? SKIN_TONE_MIGRATION[appearance.skinTone] ?? null
+        : null,
+    wearsGlasses:
+      typeof appearance.wearsGlasses === "boolean"
+        ? appearance.wearsGlasses
+        : null,
+  };
+  return migrated;
+}
+
+function migrateVersionThree(value: UnknownRecord): GameState {
+  const migrated = structuredClone(value) as UnknownRecord;
+  const characters = isRecord(migrated.characters) ? migrated.characters : {};
+  const eliminatedIds = new Set(
+    Array.isArray(migrated.eliminatedCharacterIds)
+      ? migrated.eliminatedCharacterIds.map(String)
+      : [],
+  );
+  for (const characterId of characterIds) {
+    const character = isRecord(characters[characterId])
+      ? characters[characterId]
+      : null;
+    if (!character) continue;
+    if (character.existence !== "present" && character.existence !== "eliminated") {
+      character.existence = eliminatedIds.has(characterId)
+        ? "eliminated"
+        : "present";
+    }
+  }
+  delete migrated.eliminatedCharacterIds;
+  migrated.schemaVersion = 4;
+  return migrated as unknown as GameState;
+}
+
+function migrateVersionFour(value: UnknownRecord): GameState {
+  const migrated = structuredClone(value) as UnknownRecord;
+  const world = isRecord(migrated.world) ? migrated.world : {};
+  const validCharacterIds = new Set(characterIds);
+  const normalizeHistory = (candidate: unknown, limit: number) =>
+    Array.isArray(candidate)
+      ? candidate.map(String).filter((id) => validCharacterIds.has(id)).slice(0, limit)
+      : [];
+
+  migrated.world = {
+    ...world,
+    recentSearchedCharacterIds: normalizeHistory(
+      world.recentSearchedCharacterIds,
+      4,
+    ),
+    recentEncounteredCharacterIds: normalizeHistory(
+      world.recentEncounteredCharacterIds,
+      10,
+    ),
+  };
+  migrated.schemaVersion = 5;
+  return migrated as unknown as GameState;
+}
+
+function migrateVersionFive(value: UnknownRecord): GameState {
+  const migrated = structuredClone(value) as UnknownRecord;
+  const rival = isRecord(migrated.rival) ? migrated.rival : {};
+  const pendingActionDue = Array.isArray(rival.pendingActionDue)
+    ? rival.pendingActionDue.filter(
+        (entry) =>
+          isRecord(entry) &&
+          (entry.window === "morning" || entry.window === "evening") &&
+          Number.isInteger(entry.turn) &&
+          Number(entry.turn) >= 0,
+      )
+    : [];
+  migrated.rival = { ...rival, pendingActionDue };
+  migrated.schemaVersion = 6;
+  return migrated as unknown as GameState;
+}
+
+export function migrateGameState(value: unknown): GameState {
+  if (isGameState(value)) return structuredClone(value);
+  if (!isRecord(value)) {
+    throw new Error("対応していないセーブデータです：gameState is not an object");
+  }
+  if (value.schemaVersion === 1) {
+    const migrated = migrateVersionOne(value);
+    const current = migrateVersionFive(
+      migrateVersionFour(
+        migrateVersionThree(
+          migrateVersionTwo(migrated as unknown as UnknownRecord) as unknown as UnknownRecord,
+        ) as unknown as UnknownRecord,
+      ) as unknown as UnknownRecord,
+    );
+    assertGameState(current);
+    return current;
+  }
+  if (value.schemaVersion === 2) {
+    const migrated = migrateVersionTwo(value);
+    const current = migrateVersionFive(
+      migrateVersionFour(
+        migrateVersionThree(migrated as unknown as UnknownRecord) as unknown as UnknownRecord,
+      ) as unknown as UnknownRecord,
+    );
+    assertGameState(current);
+    return current;
+  }
+  if (value.schemaVersion === 3) {
+    const migrated = migrateVersionThree(value);
+    const current = migrateVersionFive(
+      migrateVersionFour(migrated as unknown as UnknownRecord) as unknown as UnknownRecord,
+    );
+    assertGameState(current);
+    return current;
+  }
+  if (value.schemaVersion === 4) {
+    const current = migrateVersionFive(migrateVersionFour(value) as unknown as UnknownRecord);
+    assertGameState(current);
+    return current;
+  }
+  if (value.schemaVersion === 5) {
+    const current = migrateVersionFive(value);
+    assertGameState(current);
+    return current;
+  }
+  throw new Error(
+    `対応していないセーブデータです：schemaVersion ${String(value.schemaVersion)} は読み込めません。`,
+  );
+}
+
+export function isCurrentGameState(value: unknown): value is GameState {
+  return (
+    isRecord(value) &&
+    value.schemaVersion === GAME_STATE_SCHEMA_VERSION &&
+    isGameState(value)
+  );
+}
