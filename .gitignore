@@ -6,6 +6,7 @@ dist/
 
 # Local preview and generated files
 start_preview.bat
+push_update.bat
 README.md
 coverage/
 *.log
