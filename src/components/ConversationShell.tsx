@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useMemo, type CSSProperties } from "react";
 import type { CharacterPresence, LocationDefinition } from "../game/locations";
 import type { ConversationRuntime } from "../game/runtime";
 import type { GameState } from "../game/state";
@@ -6,6 +6,8 @@ import GameHud from "./GameHud";
 import DialoguePageContent from "./DialoguePageContent";
 import DialogueLayout from "./DialogueLayout";
 import { useI18n } from "../i18n";
+import { characterNameEntry, uiLabelEntry } from "../developer-text/entries";
+import { useEditableTextEntries } from "../developer-text/registry";
 
 interface ConversationShellProps {
   location: LocationDefinition;
@@ -49,6 +51,13 @@ export default function ConversationShell({
 }: ConversationShellProps) {
   const { t } = useI18n();
   const page = conversation.pages[conversation.pageIndex];
+  const editableEntries = useMemo(() => [
+    characterNameEntry(character.id, character.name),
+    ...(conversation.commandReady ? commands.map((command) =>
+      uiLabelEntry("conversation", `conversation.${command.id}`, command.label, `會話指令：${command.id}`),
+    ) : []),
+  ], [character.id, character.name, conversation.commandReady]);
+  useEditableTextEntries("conversation", editableEntries);
   return (
     <>
       <GameHud location={location} gameState={gameState} day={day} time={time} mp={mp} />

@@ -10,6 +10,9 @@ export interface DialoguePageContent {
   lines: DialogueTextRun[][];
 }
 
+export const LEGACY_EMPHASIS_COLOR_CODE = 29;
+export const LEGACY_RESET_COLOR_CODE = 0;
+
 export const DIALOGUE_MAX_LINES = 4;
 export const DIALOGUE_MAX_CHARACTERS = {
   withPortrait: 19,
@@ -24,6 +27,33 @@ export function pageFromPlainText(text: string): DialoguePageContent {
 
 export function getVisibleDialogueText(line: DialogueTextRun[]) {
   return line.map((run) => run.text).join("");
+}
+
+/** Convert legacy RPG Maker color markup into the shared structured text runs. */
+export function parseLegacyColorMarkup(text: string): DialogueTextRun[] {
+  const runs: DialogueTextRun[] = [];
+  const colorCommand = /\\c\[(\d+)\]/gu;
+  let emphasis = false;
+  let cursor = 0;
+  for (const command of text.matchAll(colorCommand)) {
+    const commandIndex = command.index ?? cursor;
+    if (commandIndex > cursor) {
+      runs.push({
+        text: text.slice(cursor, commandIndex),
+        ...(emphasis ? { emphasis: "redBold" as const } : {}),
+      });
+    }
+    emphasis = Number(command[1]) === LEGACY_EMPHASIS_COLOR_CODE;
+    if (Number(command[1]) === LEGACY_RESET_COLOR_CODE) emphasis = false;
+    cursor = commandIndex + command[0].length;
+  }
+  if (cursor < text.length) {
+    runs.push({
+      text: text.slice(cursor),
+      ...(emphasis ? { emphasis: "redBold" as const } : {}),
+    });
+  }
+  return runs.length > 0 ? runs : [{ text: "" }];
 }
 
 export function countDialogueCharacters(line: DialogueTextRun[]) {
@@ -63,11 +93,11 @@ export function validateDialoguePage(
 
 /** New content must use structured emphasis runs rather than raw RPG Maker color codes. */
 export function validateNoUnclosedColorMarkup(text: string, context: string) {
-  const commands = [...text.matchAll(/\\c\[(\d+)]/g)];
+  const commands = [...text.matchAll(/\\c\[(\d+)\]/g)];
   let emphasisOpen = false;
   for (const command of commands) {
-    if (command[1] === "29") emphasisOpen = true;
-    if (command[1] === "0") emphasisOpen = false;
+    if (command[1] === String(LEGACY_EMPHASIS_COLOR_CODE)) emphasisOpen = true;
+    if (command[1] === String(LEGACY_RESET_COLOR_CODE)) emphasisOpen = false;
   }
   return emphasisOpen ? [`${context} has an unclosed \\c[29] emphasis range.`] : [];
 }

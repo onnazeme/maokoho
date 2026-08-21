@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import type {
   BystanderConversation,
   CharacterPresence,
@@ -14,6 +14,8 @@ import GameHud from "./GameHud";
 import BystanderDialogue from "./BystanderDialogue";
 import { useI18n } from "../i18n";
 import { resolveBystanderConversations } from "../game/bystanders";
+import { locationTextEntries, uiLabelEntry } from "../developer-text/entries";
+import { useEditableTextEntries } from "../developer-text/registry";
 
 interface ExplorationShellProps {
   location: LocationDefinition;
@@ -117,6 +119,17 @@ export default function ExplorationShell({
   const travelDestinations = [...location.travelDestinations].sort(
     (left, right) => Number(Boolean(left.carriage)) - Number(Boolean(right.carriage)),
   );
+  const editableEntries = useMemo(() => [
+    ...locationTextEntries(location),
+    uiLabelEntry("exploration", "exploration.magic", "魔法を使う", "探索行動：魔法"),
+    uiLabelEntry("exploration", "exploration.save", "セーブ", "探索行動：存檔"),
+    uiLabelEntry("exploration", "exploration.load", "ロード", "探索行動：讀檔"),
+    uiLabelEntry("exploration", "menu.option", "オプション", "探索行動：選項"),
+    ...(magicOpen ? [
+      uiLabelEntry("exploration", "exploration.magic.none", "使わない", "魔法選項：不使用"),
+    ] : []),
+  ], [location, magicOpen]);
+  useEditableTextEntries("exploration", editableEntries);
 
   const chooseDestination = (destination: Destination) => {
     setMagicOpen(false);

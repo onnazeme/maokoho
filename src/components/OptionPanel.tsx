@@ -4,6 +4,8 @@ interface OptionPanelProps {
   onClose: () => void;
   showReturnToTitle: boolean;
   onReturnToTitle: () => void;
+  showDeveloperTextEditor: boolean;
+  onOpenDeveloperTextEditor: () => void;
 }
 
 const locales: Locale[] = ["ja", "zh-TW"];
@@ -12,6 +14,8 @@ export default function OptionPanel({
   onClose,
   showReturnToTitle,
   onReturnToTitle,
+  showDeveloperTextEditor,
+  onOpenDeveloperTextEditor,
 }: OptionPanelProps) {
   const { locale, setLocale, t } = useI18n();
 
@@ -43,6 +47,15 @@ export default function OptionPanel({
             </button>
           ))}
         </fieldset>
+        {showDeveloperTextEditor && (
+          <button
+            className="return-title-action"
+            type="button"
+            onClick={onOpenDeveloperTextEditor}
+          >
+            {t("developerText.open", "開発用テキスト編集")}
+          </button>
+        )}
         {showReturnToTitle && (
           <button
             className="return-title-action"

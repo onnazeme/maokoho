@@ -21,6 +21,7 @@ const zhTW: Record<string, string> = {
   "option.title": "選項",
   "option.language": "語言",
   "option.returnToTitle": "返回標題",
+  "developerText.open": "開發用文字編輯",
   "option.returnToTitle.confirm": "尚未存檔的進度將會消失。要返回標題嗎？",
   "loading.label": "載入中",
   "common.close": "關閉",

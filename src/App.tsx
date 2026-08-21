@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import ConversationShell from "./components/ConversationShell";
 import FunctionalNpcDialogue from "./components/FunctionalNpcDialogue";
@@ -92,6 +92,11 @@ import {
   drawBystanderConversation,
   type BystanderConversation,
 } from "./game/bystanders";
+import { isLocalDeveloperTextAvailable } from "./developer-text/registry";
+
+const DeveloperTextEditor = import.meta.env.DEV
+  ? lazy(() => import("./developer-text/DeveloperTextEditor"))
+  : null;
 
 type Translate = (key: string, japanese: string, params?: TranslationParams) => string;
 
@@ -135,6 +140,7 @@ function App() {
   const [entryStage, setEntryStage] = useState<EntryStage>("title");
   const [titleLoadOpen, setTitleLoadOpen] = useState(false);
   const [optionOpen, setOptionOpen] = useState(false);
+  const [developerTextOpen, setDeveloperTextOpen] = useState(false);
   const [loadingPhase, setLoadingPhase] = useState<LoadingPhase | null>(null);
   const loadingActionRef = useRef<(() => void) | null>(null);
   const crossfadeActiveRef = useRef(false);
@@ -720,8 +726,11 @@ function App() {
     );
   }
 
+  const developerTextAvailable = isLocalDeveloperTextAvailable();
+
   return (
     <main className="game-shell" data-atmosphere={location.atmosphere}>
+      <div className={`developer-workspace${developerTextOpen ? " is-open" : ""}`}>
       <section className="game-frame" aria-label={t("game.screen", "ゲーム画面")}>
         <div className="screen-content">
           {content}
@@ -751,6 +760,11 @@ function App() {
             onClose={() => setOptionOpen(false)}
             showReturnToTitle={entryStage === "playing"}
             onReturnToTitle={returnToTitle}
+            showDeveloperTextEditor={developerTextAvailable}
+            onOpenDeveloperTextEditor={() => {
+              setOptionOpen(false);
+              setDeveloperTextOpen(true);
+            }}
           />
         )}
         {loadingPhase && (
@@ -760,6 +774,12 @@ function App() {
           />
         )}
       </section>
+      {developerTextOpen && developerTextAvailable && DeveloperTextEditor && (
+        <Suspense fallback={null}>
+          <DeveloperTextEditor onClose={() => setDeveloperTextOpen(false)} />
+        </Suspense>
+      )}
+      </div>
     </main>
   );
 }

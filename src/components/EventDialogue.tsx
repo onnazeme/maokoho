@@ -14,6 +14,9 @@ import LocationBanner from "./LocationBanner";
 import DialoguePageContent from "./DialoguePageContent";
 import DialogueLayout from "./DialogueLayout";
 import { eventChoiceKey, eventPageLineKey, useI18n } from "../i18n";
+import { eventTextEntries } from "../developer-text/entries";
+import { useEditableTextEntries } from "../developer-text/registry";
+import { useMemo } from "react";
 
 interface EventDialogueProps {
   event: EventDefinition;
@@ -53,6 +56,11 @@ export default function EventDialogue({
   const choices = getAvailableEventChoices(event, runtime, gameState);
   const choicesReady =
     (pages.length === 0 || runtime.lineIndex === pages.length - 1) && choices.length > 0;
+  const editableEntries = useMemo(
+    () => eventTextEntries(event, node, runtime.lineIndex, page, choicesReady ? choices : []),
+    [choices, choicesReady, event, node, page, runtime.lineIndex],
+  );
+  useEditableTextEntries(`event:${event.id}`, editableEntries);
   const narrative = specialEvent && event.specialEventStyle === "narrative";
   const scene = getScene(node.sceneId ?? event.defaultSceneId);
   const translatedSpeaker = page?.speaker

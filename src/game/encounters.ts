@@ -33,7 +33,7 @@ const storyEvents: Record<string, EventDefinition> = {
         id: "main-menu",
         pages: [guidePage([[text("何でも聞いてください。")], [text("私はチュートリアル担当です。")]])],
         choices: [
-          { id: "harem", label: "男をハーレムに連れてくる方法", nextNodeId: "harem-intro" },
+          { id: "harem", label: "男をハーレムに\n連れてくる方法", nextNodeId: "harem-intro" },
           { id: "magic", label: "魔法の使用", nextNodeId: "magic-intro" },
           { id: "teleport-search", label: "テレポートとサーチング", nextNodeId: "teleport-search" },
           { id: "training-room", label: "地下調教室とは", nextNodeId: "training-room" },
