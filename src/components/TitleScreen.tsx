@@ -1,4 +1,5 @@
 import { useI18n } from "../i18n";
+import { assetUrl } from "../game/assets";
 
 interface TitleScreenProps {
   onNewGame: () => void;
@@ -16,7 +17,7 @@ export default function TitleScreen({
     <section className="title-screen" aria-labelledby="game-title">
       <img
         className="title-art"
-        src="/assets/opening/title.png"
+        src={assetUrl("assets/opening/title.png")}
         alt=""
         aria-hidden="true"
       />

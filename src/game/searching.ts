@@ -1,4 +1,5 @@
 import { characterCatalog } from "./characterCatalog";
+import { assetUrl } from "./assets";
 import {
   locations,
   resolveLocationDisplayName,
@@ -130,7 +131,7 @@ export function resolveLocationCharacters(
       id: characterId,
       name: definition.name,
       portraitLabel: definition.name.slice(0, 1),
-      portraitImage: `/assets/characters/${characterId}/portraits/0/0_futuu.webp`,
+      portraitImage: assetUrl(`assets/characters/${characterId}/portraits/0/0_futuu.webp`),
       status: placement?.kind === "location" ? placement.status.japanese : undefined,
       statusKey: placement?.kind === "location" ? placement.status.key : undefined,
     };

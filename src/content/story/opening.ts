@@ -10,13 +10,13 @@ export const TOURNAMENT_INTRODUCTION_EVENT_ID = "opening-tournament-introduction
 export const PROLOGUE_EVENT_ID = "opening-prologue";
 
 const rivalPortrait = (faceIndex: number) => ({
-  imageUrl: "/assets/opening/rival.png",
+  imageUrl: assetUrl("assets/opening/rival.png"),
   faceIndex,
   alt: "ルイヴァ",
 });
 
 const demonKingPortrait = (faceIndex: number) => ({
-  imageUrl: "/assets/opening/demon-king.png",
+  imageUrl: assetUrl("assets/opening/demon-king.png"),
   faceIndex,
   alt: "魔王",
 });
@@ -648,3 +648,4 @@ export function getOpeningEventDefinition(
   }
   return null;
 }
+import { assetUrl } from "../../game/assets";

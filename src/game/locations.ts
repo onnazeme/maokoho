@@ -138,7 +138,7 @@ export interface LocationDefinition {
   sourceMapIds?: readonly number[];
 }
 
-const placeholder = "/placeholders/location-placeholder.svg";
+const placeholder = assetUrl("placeholders/location-placeholder.svg");
 const secludedPlace: Destination = {
   id: "secluded-place",
   labelKey: "destination.secluded-place",
@@ -2842,3 +2842,4 @@ export const locationIdBySourceMap = Object.freeze(
     ),
   ) as Record<number, string>,
 );
+import { assetUrl } from "./assets";

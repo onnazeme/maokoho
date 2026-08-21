@@ -5,12 +5,13 @@ import {
   type EventPage,
   type EventTextRun,
 } from "./eventEngine";
+import { assetUrl } from "./assets";
 import type { GameState } from "./state";
 
 const text = (value: string): EventTextRun => ({ text: value });
 const red = (value: string): EventTextRun => ({ text: value, emphasis: "redBold" });
 const guidePortrait = {
-  imageUrl: "/assets/npcs/castle-guide.png",
+  imageUrl: assetUrl("assets/npcs/castle-guide.png"),
   faceIndex: 0,
   alt: "城の案内係",
   layout: "single" as const,
