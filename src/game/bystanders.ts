@@ -1624,7 +1624,7 @@ const bystanderPoolsByMap: Readonly<Record<number, readonly BystanderTimePool[]>
           "turns": [
             {
               "speaker": "門番",
-              "text": "魔王城に門番は本当にひつようなのかな？魔王より強い魔族なんかいないし……。",
+              "text": "魔王城に門番は本当にひつようなのかな？\n 魔王より強い魔族なんかいないし……。",
               "speakerKey": "bystander.bystander-061.turn.0.speaker",
               "textKey": "bystander.bystander-061.turn.0.text"
             }
@@ -2984,7 +2984,7 @@ const bystanderPoolsByMap: Readonly<Record<number, readonly BystanderTimePool[]>
           "turns": [
             {
               "speaker": "女",
-              "text": "\\c[29]病気\\c[0]になりたくなかったらあそこの毒の洞窟には近づくなよ。明らかに人体に悪そうな気体が漂っている。",
+              "text": "\\color[red]{病気}になりたくなかったらあそこの毒の洞窟には近づくなよ。明らかに人体に悪そうな気体が漂っている。",
               "speakerKey": "bystander.bystander-137.turn.0.speaker",
               "textKey": "bystander.bystander-137.turn.0.text"
             }

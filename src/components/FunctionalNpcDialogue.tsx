@@ -41,7 +41,7 @@ export default function FunctionalNpcDialogue({
   const choicesReady =
     (pages.length === 0 || runtime.lineIndex === pages.length - 1) && choices.length > 0;
   const editableEntries = useMemo(
-    () => eventTextEntries(event, node, runtime.lineIndex, page, choicesReady ? choices : []),
+    () => eventTextEntries(event, node, runtime.lineIndex, page, choicesReady ? choices : [], gameState.protagonist.name),
     [choices, choicesReady, event, node, page, runtime.lineIndex],
   );
   useEditableTextEntries(`functional-event:${event.id}`, editableEntries);
@@ -83,7 +83,7 @@ export default function FunctionalNpcDialogue({
         <DialoguePageContent
             lines={page.lines}
             renderRun={(run, lineIndex, runIndex) => (
-              <span className={run.emphasis === "redBold" ? "event-text-red-bold" : undefined} key={runIndex}>
+              <span className={run.emphasis === "redBold" ? "event-text-red-bold" : run.emphasis === "narration" ? "event-text-narration" : undefined} style={run.scale ? { fontSize: `${run.scale}em` } : undefined} key={runIndex}>
                 {t(eventPageLineKey(event.id, node.id, runtime.lineIndex, lineIndex, runIndex), run.text, { protagonistName: gameState.protagonist.name })}
               </span>
             )}

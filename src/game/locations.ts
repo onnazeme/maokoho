@@ -6,7 +6,8 @@ export type Atmosphere =
   | "happy"
   | "romantic"
   | "desire"
-  | "sad";
+  | "sad"
+  | "fear";
 
 export interface CharacterPresence {
   id: string;
@@ -706,8 +707,8 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     banner: placeholder,
     atmosphere: "normal",
     travelDestinations: [
-      { id: "leave-castle", labelKey: "destination.castleEntrance.leave-castle", locationId: "castleFront", label: "城を出る" },
-      { id: "to-harem", labelKey: "destination.castleEntrance.to-harem", locationId: "haremGreatHall", label: "ハーレムへ" },
+      { id: "leave-castle", labelKey: "destination.castleEntrance.leave-castle", locationId: "castleFront", label: "魔王城を出る" },
+      { id: "to-harem", labelKey: "destination.castleEntrance.to-harem", locationId: "haremGreatHall", label: "自分のハーレムへ" },
     ],
     venues: [secludedPlace,
       { id: "travel-to-demonCastleDemonLordChamber", labelKey: "destination.castleEntrance.travel-to-demonCastleDemonLordChamber", locationId: "demonCastleDemonLordChamber", label: "魔王の部屋へ" },
@@ -717,7 +718,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
         id: "guide",
         name: "城の案内係",
         presentation: "text",
-        actionLabel: "案内係に話しかける",
+        actionLabel: "説明係の召使に話しかける",
         storyEventId: "castle-guide-tutorial",
         source: { mapId: 5, eventId: 20, note: "説明用の召使" },
       },
@@ -740,7 +741,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     atmosphere: "normal",
     travelDestinations: [
       { id: "back-to-castle-entrance", labelKey: "destination.haremGreatHall.back-to-castle-entrance", locationId: "castleEntrance", label: "エントランスへ" },
-      { id: "to-harem-master-chamber", labelKey: "destination.haremGreatHall.to-harem-master-chamber", locationId: "haremMasterChamber", label: "主室へ" },
+      { id: "to-harem-master-chamber", labelKey: "destination.haremGreatHall.to-harem-master-chamber", locationId: "haremMasterChamber", label: "自分の部屋へ" },
       { id: "to-harem-servant-residence", labelKey: "destination.haremGreatHall.to-harem-servant-residence", locationId: "haremServantResidence", label: "シモベ居住棟へ" },
       { id: "to-harem-basement", labelKey: "destination.haremGreatHall.to-harem-basement", locationId: "haremBasement", label: "地下室へ" },
     ],
@@ -755,7 +756,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     name: "ハーレム 主室",
     banner: placeholder,
     atmosphere: "normal",
-    travelDestinations: [{ id: "back-to-harem-great-hall", labelKey: "destination.haremMasterChamber.back-to-harem-great-hall", locationId: "haremGreatHall", label: "主室を出る" }],
+    travelDestinations: [{ id: "back-to-harem-great-hall", labelKey: "destination.haremMasterChamber.back-to-harem-great-hall", locationId: "haremGreatHall", label: "部屋を出る" }],
     venues: [],
     functionalNpcs: [],
     bystanderConversations: [],

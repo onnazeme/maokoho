@@ -47,6 +47,14 @@ const magicOptions = [
   { id: "teleport", label: "テレポート", cost: 10 },
 ];
 
+const explorationUiText = {
+  magic: "魔法の使用",
+  save: "セーブ",
+  load: "ロード",
+  option: "オプション",
+  magicNone: "使わない",
+} as const;
+
 function searchResultText(
   result: SearchResult,
   t: (key: string, japanese: string, params?: Record<string, string | number>) => string,
@@ -121,12 +129,12 @@ export default function ExplorationShell({
   );
   const editableEntries = useMemo(() => [
     ...locationTextEntries(location),
-    uiLabelEntry("exploration", "exploration.magic", "魔法を使う", "探索行動：魔法"),
-    uiLabelEntry("exploration", "exploration.save", "セーブ", "探索行動：存檔"),
-    uiLabelEntry("exploration", "exploration.load", "ロード", "探索行動：讀檔"),
-    uiLabelEntry("exploration", "menu.option", "オプション", "探索行動：選項"),
+    uiLabelEntry("exploration", "exploration.magic", explorationUiText.magic, "探索行動：魔法"),
+    uiLabelEntry("exploration", "exploration.save", explorationUiText.save, "探索行動：存檔"),
+    uiLabelEntry("exploration", "exploration.load", explorationUiText.load, "探索行動：讀檔"),
+    uiLabelEntry("exploration", "menu.option", explorationUiText.option, "探索行動：選項"),
     ...(magicOpen ? [
-      uiLabelEntry("exploration", "exploration.magic.none", "使わない", "魔法選項：不使用"),
+      uiLabelEntry("exploration", "exploration.magic.none", explorationUiText.magicNone, "魔法選項：不使用"),
     ] : []),
   ], [location, magicOpen]);
   useEditableTextEntries("exploration", editableEntries);
@@ -209,7 +217,7 @@ export default function ExplorationShell({
               onClearNotice();
             }}
           >
-            <span>{t("exploration.magic", "魔法を使う")}</span>
+            <span>{t("exploration.magic", explorationUiText.magic)}</span>
             <span aria-hidden="true">{magicOpen ? "−" : "＋"}</span>
           </button>
           {magicOpen && (
@@ -232,7 +240,7 @@ export default function ExplorationShell({
                 </button>
               ))}
               <button className="cancel" onClick={() => setMagicOpen(false)}>
-                {t("exploration.magic.none", "使わない")}
+                {t("exploration.magic.none", explorationUiText.magicNone)}
               </button>
             </div>
           )}
@@ -377,11 +385,11 @@ export default function ExplorationShell({
             title={saveEligibility.reasonKey ? t(saveEligibility.reasonKey, "現在はセーブできません。") : undefined}
             onClick={() => onOpenSaveLoad("save")}
           >
-            {t("exploration.save", "セーブ")}
+            {t("exploration.save", explorationUiText.save)}
           </button>
-          <button onClick={() => onOpenSaveLoad("load")}>{t("exploration.load", "ロード")}</button>
+          <button onClick={() => onOpenSaveLoad("load")}>{t("exploration.load", explorationUiText.load)}</button>
           <button className="option-action" onClick={onOpenOption}>
-            {t("menu.option", "オプション")}
+            {t("menu.option", explorationUiText.option)}
           </button>
         </div>
       </div>

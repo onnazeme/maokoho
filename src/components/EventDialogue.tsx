@@ -57,7 +57,7 @@ export default function EventDialogue({
   const choicesReady =
     (pages.length === 0 || runtime.lineIndex === pages.length - 1) && choices.length > 0;
   const editableEntries = useMemo(
-    () => eventTextEntries(event, node, runtime.lineIndex, page, choicesReady ? choices : []),
+    () => eventTextEntries(event, node, runtime.lineIndex, page, choicesReady ? choices : [], gameState.protagonist.name),
     [choices, choicesReady, event, node, page, runtime.lineIndex],
   );
   useEditableTextEntries(`event:${event.id}`, editableEntries);
@@ -78,10 +78,18 @@ export default function EventDialogue({
         onClick={advanceFromBlank}
         style={{ backgroundImage: `linear-gradient(rgb(9 7 12 / 42%), rgb(9 7 12 / 70%)), url(${scene.backgroundImage})` }}
       >
-        <p className="narrative-event-text">{page && <DialoguePageContent
-          lines={page.lines}
-          renderRun={(run, lineIndex, runIndex) => t(eventPageLineKey(event.id, node.id, runtime.lineIndex, lineIndex, runIndex), run.text, { protagonistName: gameState.protagonist.name })}
-        />}</p>
+      <p className="narrative-event-text">
+        {page?.lines.map((line, lineIndex) => (
+          <span className="narrative-event-line" key={lineIndex}>
+            {line.map((run, runIndex) => (
+              <span key={runIndex}>
+                {t(eventPageLineKey(event.id, node.id, runtime.lineIndex, lineIndex, runIndex), run.text, { protagonistName: gameState.protagonist.name })}
+              </span>
+            ))}
+            {lineIndex < page.lines.length - 1 && <br />}
+          </span>
+        ))}
+      </p>
       </section>
     );
   }
@@ -129,7 +137,7 @@ export default function EventDialogue({
             <DialoguePageContent
               lines={page.lines}
               renderRun={(run, lineIndex, runIndex) => (
-                <span className={run.emphasis === "redBold" ? "event-text-red-bold" : undefined} key={runIndex}>
+                <span className={run.emphasis === "redBold" ? "event-text-red-bold" : run.emphasis === "narration" ? "event-text-narration" : undefined} style={run.scale ? { fontSize: `${run.scale}em` } : undefined} key={runIndex}>
                   {t(eventPageLineKey(event.id, node.id, runtime.lineIndex, lineIndex, runIndex), run.text, { protagonistName: gameState.protagonist.name })}
                 </span>
               )}

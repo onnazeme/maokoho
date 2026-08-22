@@ -15,8 +15,8 @@ const rivalPortrait = (faceIndex: number) => ({
   alt: "ルイヴァ",
 });
 
-const demonKingPortrait = (faceIndex: number) => ({
-  imageUrl: assetUrl("assets/opening/demon-king.png"),
+const demonLordPortrait = (faceIndex: number) => ({
+  imageUrl: assetUrl("assets/opening/demon-lord.png"),
   faceIndex,
   alt: "魔王",
 });
@@ -77,46 +77,10 @@ export const worldIntroductionEvent: EventDefinition = {
       id: "world",
       lines: [
         line("", "これは性別への固定観念が\n完全に逆転した世界である"),
-        line(
-          "",
-          "これは子を産める“女”が強いとされている世界\n『女男』の歴史がまるっきり逆転した世界",
-        ),
-        line(
-          "",
-          "これは先史時代、屈強な“女”が一年中狩りに出かけている間\n子供の世話を、ひ弱な“男”がする世界",
-        ),
-        line(
-          "",
-          "そして“女”が獲物の残り物を“男”に食べさせ\n何千年も“男”を飢えさせ、“男”の体が華奢になった世界",
-        ),
-        line(
-          "",
-          "これは“女”がスカートを履くと\n“男装”をしていると笑われてしまう世界",
-        ),
-        line(
-          "",
-          "この世界で使われている言語は\n我々が知っている言語ではない",
-        ),
-        line(
-          "",
-          "『少年』という言葉は若い“女”を指し\n『少男』という言葉があり、“少女”という言葉は存在しない",
-        ),
-        line(
-          "",
-          "『男王』という言葉があり、“女王”という言葉は存在しない\n『淑男』という言葉があり、“淑女”という言葉は存在しない",
-        ),
-        line(
-          "",
-          "この世界で使われている文字は\n今我々が目にしている文字ではない",
-        ),
-        line(
-          "",
-          "耕作のことを示す“男”という形の字も\n手に石斧を持つ姿を示す“父”という形の字も",
-        ),
-        line(
-          "",
-          "奴、娼、妾、姦、嫉などの女偏の字も\nこの世界では最初から存在しない",
-        ),
+        line("", "この世界では先史時代、\n母から子へと確かに続く血縁を軸に\n家が形づくられ\n土地や財産もまた\n女の血筋に沿って受け継がれていた",),
+        line("", "一方、男は家を継ぐ立場にはなく\n女の家に属するようになった\n\nその仕組みは長い歴史の中で\n『女男』の役割や価値観\nそして人々の姿さえも変えていった",),
+        line("", "歴史と文化が違えば\nそこから生まれる言葉も違う\n\nこの世界には『男王』という言葉があり\n“女王”という言葉は存在しない",),
+        line("", "美しく着飾る男こそ\n『男らしい』とされ\n女が同じように着飾れば\n『男装』をしていると笑われてしまう",),
         line("", "これは性別への固定観念が\n完全に逆転した世界である"),
       ],
       endReason: "completed",
@@ -139,24 +103,10 @@ export function createTournamentIntroductionEvent(
       tournament: {
         id: "tournament",
         lines: [
-          line("", "百年1度の\n次期魔王を決める闘技大会"),
-          line(
-            "",
-            `決勝に進んだのは\n優勝最有力候補の純血の魔族・ルイヴァと\n素性不明の魔導士・${protagonistName}`,
-          ),
-          line(
-            "",
-            "両者は力が拮抗し\n３日３晩の激戦を経ても\n決着が付かなかった",
-          ),
-          line(
-            "",
-            "史上初のダブル優勝という形で\n闘技大会は幕を閉じたのだが",
-          ),
-          line(
-            "",
-            "後日、\n優勝した２人の魔王候補は\n魔王に呼び出された……",
-          ),
-        ],
+        line("", `百年に一度開かれる\n次期魔王を決める闘技大会\n\n決勝に進んだのは\n優勝候補筆頭の純血の魔族・ルイヴァと\n素性不明の魔導士・${protagonistName}`),
+        line("", "両者の実力は拮抗し\n三日三晩に及ぶ激戦を繰り広げても\nついに決着はつかなかった\n\nこうして闘技大会は\n史上初のダブル優勝という結末を迎えた"),
+        line("", "後日、\n優勝した２人の魔王候補は\n現魔王に呼び出された……"),
+      ],
         endReason: "completed",
       },
     },
@@ -185,18 +135,18 @@ export function createPrologueEvent(protagonistName: string): EventDefinition {
           line(
             "魔王（♀）",
             "だって～、もう一度君達を戦わせても\n決着が付くとは思えないんだよねぇ～。",
-            demonKingPortrait(2),
+            demonLordPortrait(2),
           ),
           line(
             "魔王（♀）",
             "だから、違う基準で次期魔王を\n選んだほうがいいと思うんだ～。\n現魔王の俺が決めた選び方なら\nみんなも納得すると思うし～。",
-            demonKingPortrait(0),
+            demonLordPortrait(0),
           ),
         ],
         choices: [
           {
             id: "ask-question",
-            label: "疑問を聞く",
+            label: "疑問を呈する",
             effects: axisEffects(1, 0),
             nextNodeId: "trial-explanation",
           },
@@ -225,33 +175,28 @@ export function createPrologueEvent(protagonistName: string): EventDefinition {
           line(
             "魔王",
             "も～、せっかちだなぁ～。\n今から説明するから慌てない慌てない。",
-            demonKingPortrait(0),
+            demonLordPortrait(0),
           ),
           line(
             "魔王",
             "俺、考えたんだ～。\nちからの強さ以外、みんなが認める\n魔王に相応しい資質はなんだろうって。",
-            demonKingPortrait(1),
+            demonLordPortrait(1),
           ),
           line(
             "魔王",
-            "そして思ったんだ。\n魔王たるもの、ハーレムの１つや２つ\n持ってなきゃダメだよねって。\n『英雌、色をこのむ』って",
-            demonKingPortrait(0),
-          ),
-          line(
-            "魔王",
-            "言葉もあるし～。",
-            demonKingPortrait(0),
+            "そして思ったんだ。\n魔王たるもの、ハーレムの１つや２つ\n持ってなきゃダメだよねって。\n英雌、色をこのむって言葉もあるし～。",
+            demonLordPortrait(0),
           ),
           line(
             "魔王",
             "俺はハーレム作ってないけどさ～、\n次期魔王にはぜひハーレムを\n作ってほしいんだよねぇ～。",
-            demonKingPortrait(0),
+            demonLordPortrait(0),
           ),
         ],
         choices: [
           {
             id: "ask-harem",
-            label: "ハーレム？と疑問を口にする",
+            label: "ハーレム？と\n疑問を口にする",
             effects: axisEffects(1, 0),
             nextNodeId: "harem-trial",
           },
@@ -280,13 +225,13 @@ export function createPrologueEvent(protagonistName: string): EventDefinition {
           line(
             "魔王",
             "つまり～、そのハーレム作りが\n魔王試験の内容ってこと。\nへへっ、ハーレムは女の浪漫だし、\n楽しそうな試験でしょ～？",
-            demonKingPortrait(0),
+            demonLordPortrait(0),
           ),
         ],
         choices: [
           {
             id: "agree-romance",
-            label: "確かに浪漫だと同意する",
+            label: "浪漫だと同意する",
             effects: axisEffects(1, 0),
             nextNodeId: "rival-agrees-romance",
           },
@@ -319,8 +264,8 @@ export function createPrologueEvent(protagonistName: string): EventDefinition {
         lines: [
           line(
             "魔王",
-            `あれれ～？　${protagonistName}くんは\nハーレムに興味無いんだ？　\n今流行りの草食系女子ってやつ～？\nそれともむっつりスケベかな～？`,
-            demonKingPortrait(0),
+            `あれれ～？　${protagonistName}くんは\nハーレムに興味無いんだ？\n今流行りの草食系女子ってやつ～？\nそれともむっつりスケベかな～？`,
+            demonLordPortrait(0),
           ),
           line(
             "ルイヴァ",
@@ -352,7 +297,7 @@ export function createPrologueEvent(protagonistName: string): EventDefinition {
               [redBold("先にハーレムを男いっぱいに")],
               [redBold("したほうが勝ち"), plain("だよ～！")],
             ],
-            demonKingPortrait(0),
+            demonLordPortrait(0),
           ),
           line(
             "ルイヴァ",
@@ -362,36 +307,31 @@ export function createPrologueEvent(protagonistName: string): EventDefinition {
           line(
             "魔王",
             "もちろん、力ずくで男を連れてくるとか、\n魔法で男をどうこうするみたいことは\n君達には簡単すぎるってのは\nわかってるよ～。",
-            demonKingPortrait(0),
+            demonLordPortrait(0),
           ),
           emphasizedLine(
             "魔王",
             [
-              [plain("だから、ちょっとした制限を")],
-              [plain("設けたんだ～。")],
+              [plain("だから、ちょっとした")],
+              [plain("制限を設けたんだ～。")],
               [redBold("魔法の使用"), plain("はもちろん"), redBold("制限される"), plain("よ。")],
             ],
-            demonKingPortrait(0),
+            demonLordPortrait(0),
           ),
           line(
             "魔王",
-            "制限なく魔法が使えたら、\n闘技大会と同じ、\n魔力の勝負になるだけだし、\nすぐ終わっちゃいそうで面白くないしね。",
-            demonKingPortrait(0),
+            "無制限に魔法が使えたら、\n闘技大会と同じで、\n魔力の勝負になるだけだし、\nすぐ終わっちゃいそうで面白くないしね。",
+            demonLordPortrait(0),
           ),
           emphasizedLine(
             "魔王",
             [
-              [plain("力ずくで男を")],
-              [plain("ハーレムに閉じ込めるのも")],
+              [plain("力ずくで男をハーレムに閉じ込めるのも")],
               [plain("当然アウトだよ。あくまで自分の")],
               [plain("女としての魅力で男たちを"), redBold("惚れさせて"), plain("、")],
+              [plain("平和的に男達を自分の"), redBold("シモベにして"), plain("ね～。")],
             ],
-            demonKingPortrait(0),
-          ),
-          emphasizedLine(
-            "魔王",
-            [[plain("平和的に男たちを自分の"), redBold("シモベにして"), plain("ね～")]],
-            demonKingPortrait(0),
+            demonLordPortrait(0),
           ),
         ],
         choices: [
@@ -403,13 +343,13 @@ export function createPrologueEvent(protagonistName: string): EventDefinition {
           },
           {
             id: "sounds-fun",
-            label: "面白そう、などと言う",
+            label: "面白そう、\nなどと言う",
             effects: axisEffects(1, 0),
             nextNodeId: "sounds-fun-response",
           },
           {
             id: "ask-women-servants",
-            label: "女をシモベにするのは駄目かと問う",
+            label: "女をシモベに\nするのは？",
             nextNodeId: "women-servants-response",
           },
           {
@@ -425,8 +365,8 @@ export function createPrologueEvent(protagonistName: string): EventDefinition {
         lines: [
           line(
             "魔王",
-            "でしょでしょ～？\n力のぶつかり合いもいいけど、\nこういうのも面白そうと思ったんだ～。",
-            demonKingPortrait(0),
+            "でしょでしょ～？\n力のぶつかり合いもいいけど、\nこういうのも面白そうだと思ったんだ～。",
+            demonLordPortrait(0),
           ),
         ],
         nextNodeId: "trial-summary",
@@ -441,33 +381,23 @@ export function createPrologueEvent(protagonistName: string): EventDefinition {
           ),
           line(
             "魔王",
-            `あやや、${protagonistName}くんって\nそっちの趣味もあるの～？`,
-            demonKingPortrait(2),
+            `あやや、${protagonistName}くんって\nソッチの気もあるの～？`,
+            demonLordPortrait(2),
           ),
           line(
             "魔王",
-            "う～ん、それは別に\n悪いことじゃないけど、\n今回の試験では、美男だらけの\n普通のハーレムを作ってほしいんだ～。",
-            demonKingPortrait(2),
+            "う～ん、それは別に\n悪いことじゃないけど、\n今回の試験では、美男だらけの\nハーレムを作ってほしいんだ～。",
+            demonLordPortrait(2),
           ),
           line(
             "魔王",
-            `ルイヴァくんは普通に男ズキのようだし、\n${protagonistName}くんだけ範囲が\n広かったら、ちょっと有利になって、`,
-            demonKingPortrait(1),
+            `ルイヴァくんは完全にノンケのようだし、\n${protagonistName}くんだけ女もってなったら\n有利になって不公平じゃない？\nだからやっぱりダメだと思うな～。`,
+            demonLordPortrait(1),
           ),
           line(
             "魔王",
-            `不公平じゃない？\nだからやっぱりダメだと思うな～。`,
-            demonKingPortrait(1),
-          ),
-          line(
-            "魔王",
-            "あ、いくら可愛くても\n俺みたいな\n“女の郎”と\n書いて“おんなのこ”と",
-            demonKingPortrait(0),
-          ),
-          line(
-            "魔王",
-            "読む系の可愛いロリっ子も\nもちろんダメだよ～。",
-            demonKingPortrait(0),
+            "あ、いくら可愛くても、\n俺みたいな“女の郎”っていうか、まあ、\n可愛いロリっ子ももちろんダメだよ～。",
+            demonLordPortrait(0),
           ),
         ],
         nextNodeId: "trial-summary",
@@ -477,38 +407,28 @@ export function createPrologueEvent(protagonistName: string): EventDefinition {
         lines: [
           line(
             "魔王",
-            "ちなみに、魔王城内にそれぞれの\nハーレムを用意させてあって、\nシモベ用の部屋以外に、\n君達魔王候補用の部屋もあって、",
-            demonKingPortrait(0),
+            "ちなみに、君達それぞれのハーレムは\nもう魔王城内に用意してあるんだ。\n試験期間はそこで生活してていいよ～。",
+            demonLordPortrait(0),
           ),
           line(
             "魔王",
-            "試験期間はそこで生活してていいよ～。",
-            demonKingPortrait(0),
-          ),
-          line(
-            "魔王",
-            "まとめると、つまり、街に繰り出して～、\n男たちを口説いて～、\nハーレムを先に満室にしたほうが\n次期魔王だよ～",
-            demonKingPortrait(0),
+            "まとめると、つまり、\n街に繰り出して～、男たちを口説いて～、\nハーレムを先に満室にしたほうが\n次期魔王だよ～",
+            demonLordPortrait(0),
           ),
           emphasizedLine(
             "魔王",
             [[redBold("ハーレムを満室にしたら俺に教えて"), plain("ね～。")]],
-            demonKingPortrait(0),
+            demonLordPortrait(0),
           ),
           line(
             "魔王",
-            "うん、まあ、そんなところかな。\nもう言い忘れたことは\nないと思う～…たぶん。\nわかんないことは召使たちに",
-            demonKingPortrait(0),
-          ),
-          line(
-            "魔王",
-            "聞いてね～。",
-            demonKingPortrait(0),
+            "うん、まあ、そんなところかな。\n言い忘れたことはないと思う…たぶん。\nまだわかんないことがあったら、\nテキトーに召使たちに聞いてね～。",
+            demonLordPortrait(0),
           ),
           line(
             "魔王",
             "じゃ、そういうことで、\nあとはよろしく～。",
-            demonKingPortrait(0),
+            demonLordPortrait(0),
           ),
         ],
         nextNodeId: "rival-confrontation",
@@ -525,12 +445,7 @@ export function createPrologueEvent(protagonistName: string): EventDefinition {
           ),
           line(
             "ルイヴァ",
-            "しかしまあ、残念だったなお前。\n戦闘ならともかく、\n男を口説く勝負じゃ……\nお前なんかが魔族一のモテ女のオレは",
-            rivalPortrait(0),
-          ),
-          line(
-            "ルイヴァ",
-            "勝てるわけないもんな。",
+            "しかしまあ、残念だったなお前。\n戦闘ならともかく、男を口説く勝負じゃ、\nお前なんかが魔族一のモテ女の\nオレに勝てるわけないもんな。",
             rivalPortrait(0),
           ),
           line(
@@ -542,25 +457,25 @@ export function createPrologueEvent(protagonistName: string): EventDefinition {
         choices: [
           {
             id: "confident-retort",
-            label: "自信を見せて挑発し返す",
+            label: "自信を見せて\n挑発し返す",
             effects: axisEffects(2, 2),
             nextNodeId: "confident-response",
           },
           {
             id: "fair-fight",
-            label: "正々堂々と勝負しようと言う",
+            label: "正々堂々と\n勝負しようと言う",
             effects: axisEffects(2, -2),
             nextNodeId: "fair-response",
           },
           {
             id: "smile-and-agree",
-            label: "ニコニコして話を合わせる",
+            label: "ニコニコして\n話を合わせる",
             effects: axisEffects(-2, -2),
             nextNodeId: "smile-response",
           },
           {
             id: "mutter-talkative",
-            label: "よく喋る女だな…などと呟く",
+            label: "よく喋る女だな…\nなどと呟く",
             effects: axisEffects(-2, 2),
             nextNodeId: "mutter-response",
           },
@@ -596,7 +511,7 @@ export function createPrologueEvent(protagonistName: string): EventDefinition {
         lines: [
           line(
             "ルイヴァ",
-            "ま、お前が棄権したくても、あの物ずきな\n魔王様はきっと同意しないだろうな。",
+            "ま、お前が棄権したくても、あの物ずきな\n魔王様はきっと同意しないだろうがな。",
             rivalPortrait(0),
           ),
         ],
@@ -608,7 +523,7 @@ export function createPrologueEvent(protagonistName: string): EventDefinition {
         lines: [
           line(
             "ルイヴァ",
-            "ん？　なんか言ったか？\nま、お前が棄権したくても、あの物ズキな\n魔王様はきっと同意しないだろうな。",
+            "ん？　なんか言ったか？\nま、お前が棄権したくても、あの物ずきな\n魔王様はきっと同意しないだろうがな。",
             rivalPortrait(0),
           ),
         ],
@@ -625,7 +540,7 @@ export function createPrologueEvent(protagonistName: string): EventDefinition {
           ),
           line(
             "ルイヴァ",
-            "人間の可愛い子ちゃんたちは\nこのスマイルでイチコロだぜ♪",
+            "人間の可愛い子ちゃんたちには\nこのスマイルでイチコロだぜ♪",
             rivalPortrait(7),
           ),
         ],

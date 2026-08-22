@@ -17,7 +17,7 @@ export type EditableTextDescriptor =
       eventId: string;
       nodeId: string;
       pageIndex: number;
-      field: "speaker" | "lineText" | "runText" | "choice";
+      field: "speaker" | "lineText" | "runText" | "nodePages" | "choice";
       lineIndex?: number;
       runIndex?: number;
       choiceId?: string;

@@ -52,6 +52,7 @@ import {
   type Destination,
   type FunctionalNpcPresence,
   type LocationDefinition,
+  type Atmosphere,
 } from "./game/locations";
 import {
   createConversationSession,
@@ -86,6 +87,7 @@ import {
 } from "./game/searching";
 import { getWorldClock } from "./game/time";
 import { WorldPresence } from "./game/worldPresence";
+import { resolveAtmosphere } from "./game/atmosphere";
 import {
   clearBystanderRotation,
   createBystanderRotation,
@@ -140,6 +142,10 @@ function App() {
   const [entryStage, setEntryStage] = useState<EntryStage>("title");
   const [titleLoadOpen, setTitleLoadOpen] = useState(false);
   const [optionOpen, setOptionOpen] = useState(false);
+  const [debugAtmosphereOverride, setDebugAtmosphereOverride] = useState<{
+    atmosphere: Atmosphere;
+    gameState: GameState;
+  } | null>(null);
   const [developerTextOpen, setDeveloperTextOpen] = useState(false);
   const [loadingPhase, setLoadingPhase] = useState<LoadingPhase | null>(null);
   const loadingActionRef = useRef<(() => void) | null>(null);
@@ -211,6 +217,19 @@ function App() {
     () => resolveLocationCharacters(location.id, worldPresence),
     [location.id, worldPresence],
   );
+  const primaryCharacterId = "interaction" in session
+    ? session.interaction.primaryCharacterId
+    : null;
+  const resolvedAtmosphere = resolveAtmosphere(
+    gameState,
+    worldPresence,
+    location.id,
+    primaryCharacterId,
+  );
+  const debugAtmosphere = debugAtmosphereOverride?.gameState === gameState
+    ? debugAtmosphereOverride.atmosphere
+    : null;
+  const atmosphere = debugAtmosphere ?? resolvedAtmosphere;
   const searchCandidates = useMemo(
     () => resolveSearchCandidates(gameState),
     [gameState.world.recentSearchedCharacterIds, gameState.world.recentEncounteredCharacterIds, gameState.characters],
@@ -729,7 +748,7 @@ function App() {
   const developerTextAvailable = isLocalDeveloperTextAvailable();
 
   return (
-    <main className="game-shell" data-atmosphere={location.atmosphere}>
+    <main className="game-shell" data-atmosphere={atmosphere}>
       <div className={`developer-workspace${developerTextOpen ? " is-open" : ""}`}>
       <section className="game-frame" aria-label={t("game.screen", "ゲーム画面")}>
         <div className="screen-content">
@@ -765,6 +784,10 @@ function App() {
               setOptionOpen(false);
               setDeveloperTextOpen(true);
             }}
+            showDebugControls={developerTextAvailable && entryStage === "playing"}
+            debugAtmosphere={debugAtmosphere}
+            onDebugAtmosphereChange={(nextAtmosphere) =>
+              setDebugAtmosphereOverride({ atmosphere: nextAtmosphere, gameState })}
           />
         )}
         {loadingPhase && (

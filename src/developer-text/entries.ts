@@ -1,11 +1,22 @@
-import type { EventChoice, EventDefinition, EventNode, EventPage } from "../game/eventEngine";
+import { getEventPages, type EventChoice, type EventDefinition, type EventNode, type EventPage } from "../game/eventEngine";
+import { dialogueSourceFromRuns, parseLegacyColorMarkup } from "../game/dialogue";
 import type { BystanderConversation, LocationDefinition } from "../game/locations";
 import type { EditableTextEntry } from "./types";
 
-const editableEventIds = new Set(["opening-world-introduction", "castle-guide-tutorial"]);
+const editableEventIds = new Set([
+  "opening-world-introduction",
+  "opening-tournament-introduction",
+  "opening-prologue",
+  "castle-guide-tutorial",
+]);
 
 function eventBase(event: EventDefinition, node: EventNode, pageIndex: number) {
   return { eventId: event.id, nodeId: node.id, pageIndex };
+}
+
+function exposeOpeningVariables(value: string, eventId: string, protagonistName: string) {
+  if (!protagonistName || (eventId !== "opening-tournament-introduction" && eventId !== "opening-prologue")) return value;
+  return value.split(protagonistName).join("\\var[protagonistName]");
 }
 
 function runEntries(
@@ -28,11 +39,13 @@ export function eventTextEntries(
   pageIndex: number,
   page: EventPage | null,
   choices: EventChoice[],
+  protagonistName = "",
 ) {
   if (!page || !editableEventIds.has(event.id)) return [];
   const base = eventBase(event, node, pageIndex);
   const sourceLine = node.lines?.[pageIndex];
   const entries: EditableTextEntry[] = [];
+  const nodePages = getEventPages(node);
   if (page.speaker) {
     entries.push({
       id: `event:${event.id}:${node.id}:${pageIndex}:speaker`,
@@ -42,7 +55,17 @@ export function eventTextEntries(
       descriptor: { kind: "event", ...base, field: "speaker" },
     });
   }
-  if (sourceLine && !sourceLine.runs) {
+  if (nodePages.length > 0) {
+    entries.push({
+      id: `event:${event.id}:${node.id}:pages`,
+      kind: "eventText",
+      label: "台詞（\\f で次のページ）",
+      value: nodePages.map((candidate) =>
+        candidate.lines.map((line) => exposeOpeningVariables(dialogueSourceFromRuns(line), event.id, protagonistName)).join("\n"),
+      ).join("\f"),
+      descriptor: { kind: "event", ...base, pageIndex: 0, field: "nodePages" },
+    });
+  } else if (sourceLine && !sourceLine.runs) {
     entries.push({
       id: `event:${event.id}:${node.id}:${pageIndex}:text`,
       kind: "eventText",
@@ -126,7 +149,7 @@ export function bystanderTextEntries(conversation: BystanderConversation): Edita
       id: `bystander:${conversation.id}:${turnIndex}:text`,
       kind: "bystanderText" as const,
       label: `路人 ${turnIndex + 1}：台詞`,
-      value: turn.text,
+      value: dialogueSourceFromRuns(parseLegacyColorMarkup(turn.text)),
       descriptor: { kind: "bystander" as const, conversationId: conversation.id, turnIndex, field: "text" as const },
     },
   ]);

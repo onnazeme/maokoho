@@ -16,7 +16,7 @@ const guidePortrait = {
   alt: "城の案内係",
   layout: "single" as const,
 };
-const guidePage = (lines: EventTextRun[][], speaker: string | null = "召使"): EventPage =>
+const guidePage = (lines: EventTextRun[][], speaker: string | null = "説明係"): EventPage =>
   speaker ? { speaker, lines, portrait: guidePortrait } : { lines };
 
 const storyEvents: Record<string, EventDefinition> = {
@@ -31,11 +31,13 @@ const storyEvents: Record<string, EventDefinition> = {
     nodes: {
       "main-menu": {
         id: "main-menu",
-        pages: [guidePage([[text("何でも聞いてください。")], [text("私はチュートリアル担当です。")]])],
+        pages: [
+          guidePage([[{ text: "魔王候補様。" }], [{ text: "何でも聞いてください。" }], [{ text: "私はチュートリアル担当です。" }]]),
+        ],
         choices: [
           { id: "harem", label: "男をハーレムに\n連れてくる方法", nextNodeId: "harem-intro" },
           { id: "magic", label: "魔法の使用", nextNodeId: "magic-intro" },
-          { id: "teleport-search", label: "テレポートとサーチング", nextNodeId: "teleport-search" },
+          { id: "teleport-search", label: "テレポートと\nサーチング", nextNodeId: "teleport-search" },
           { id: "training-room", label: "地下調教室とは", nextNodeId: "training-room" },
           { id: "save", label: "セーブの方法", nextNodeId: "save" },
           { id: "leave", label: "[聞かない]", endReason: "declined" },
@@ -64,7 +66,7 @@ const storyEvents: Record<string, EventDefinition> = {
           guidePage([[text("例えば……")]]),
           guidePage([[text("こういう風に単色に見える男は、")], [text("あなた様のお眼鏡にかなってない")], [text("モブ男、ということです。")]]),
           guidePage([[text("あなた様はきっと、そういうモブ男を")], [text("口説く気にはならないでしょう。")]]),
-          guidePage([[red("※単色のモブキャラには")], [red("アプローチできません。")], [red("　普通のカラーのキャラに")], [red("アプローチできます。")]]),
+          guidePage([[red("※単色のモブキャラには")], [red("　アプローチできません。")], [red("　普通のカラーのキャラに")], [red("　アプローチできます。")]]),
         ],
         nextNodeId: "harem-menu",
       },
@@ -102,7 +104,7 @@ const storyEvents: Record<string, EventDefinition> = {
         pages: [
           guidePage([[text("ただの魔力勝負にならないように、")], [text("魔王試験期間での魔法の")], [text("使用は制限されます。")]]),
           guidePage([[text("しかし、全く使用できないという")], [text("わけではありません。")], [text("試験と関係のないことなら、")], [text("自由に使っても構いません。")]]),
-          guidePage([[text("しかし、試験に関するあらゆることでは、")], [text("一定の使用量を越えてはなりません。")], [red("※初期の最大MPが100で、")], [red("寝ることによって回復します。")]]),
+          guidePage([[text("しかし、試験に関するあらゆることでは、")], [text("一定の使用量を越えてはなりません。")], [red("※初期の最大MPが100で、")], [red("　寝ることによって回復します。")]]),
         ],
         nextNodeId: "magic-menu",
       },
@@ -119,22 +121,21 @@ const storyEvents: Record<string, EventDefinition> = {
       "magic-charm": {
         id: "magic-charm",
         pages: [
-          guidePage([[text("使用量を越えないのであれば、")], [text("男にチャームを掛けても構いません。")]]),
-          guidePage([[text("チャームがかかった男は")], [text("何をされても抵抗しないが、")], [text("その間の記憶が非常に曖昧になります。")], [red("※チャーム中は親密度が")]]),
-          guidePage([[red("殆ど上がりません。")], [red("　しかし体の開発度などは")], [red("そのまま残ります。")]]),
-          guidePage([[text("また、チャームの効力は")], [text("一定時間経つか朝になると消えます。")]]),
+          guidePage([[{ text: "使用量を越えないのであれば、" }], [{ text: "男にチャームを掛けても構いません。" }]]),
+          guidePage([[{ text: "チャームがかかった男は" }], [{ text: "何をされても抵抗しないが、" }], [{ text: "その間の記憶が非常に曖昧になります。" }]]),
+          guidePage([[{ text: "※チャーム中は親密度が", emphasis: "redBold" }], [{ text: "　殆ど上がりません。", emphasis: "redBold" }], [{ text: "　しかし体の開発度などは", emphasis: "redBold" }], [{ text: "　そのまま残ります。", emphasis: "redBold" }]]),
+          guidePage([[{ text: "また、チャームの効力は" }], [{ text: "一定時間経つか朝になると消えます。" }]]),
         ],
         nextNodeId: "magic-menu",
       },
       "magic-barrier": {
         id: "magic-barrier",
         pages: [
-          guidePage([[text("男にバリアを張ることによって、")], [text("ライバルはその男に")], [text("接触できなくなります。")]]),
-          guidePage([[text("あなた様の場合、")], [text("ライバルはつまりルイヴァ様です。")]]),
-          guidePage([[text("バリアはルイヴァ様に")], [text("破られることもありますが、")], [text("バリアが破られたことを、")], [text("あなた様は感じ取るができます。")]]),
-          guidePage([[text("つまり、ルイヴァ様が")], [text("誰に接触したかがわかります。")]]),
-          guidePage([[text("逆に、ルイヴァ様も")], [text("バリアを張ることがあります。")], [text("ルイヴァ様のバリアで男に")], [text("接触できない場合は、")]]),
-          guidePage([[text("魔力を使ってバリアを")], [text("破ることができます。")]]),
+          guidePage([[{ text: "男にバリアを張ることによって、" }], [{ text: "ライバルはその男に" }], [{ text: "接触できなくなります。" }]]),
+          guidePage([[{ text: "あなた様の場合、" }], [{ text: "ライバルはつまりルイヴァ様です。" }]]),
+          guidePage([[{ text: "バリアはルイヴァ様に" }], [{ text: "破られることもありますが、" }], [{ text: "バリアが破られたことを、" }], [{ text: "あなた様は感じ取るができます。" }]]),
+          guidePage([[{ text: "つまり、ルイヴァ様が" }], [{ text: "誰に接触したかがわかります。" }], [{ text: "逆に、ルイヴァ様も" }], [{ text: "バリアを張ることがあります。" }]]),
+          guidePage([[{ text: "ルイヴァ様のバリアで男に" }], [{ text: "接触できない場合は、" }], [{ text: "魔力を使ってバリアを" }], [{ text: "破ることができます。" }]]),
         ],
         nextNodeId: "magic-menu",
       },

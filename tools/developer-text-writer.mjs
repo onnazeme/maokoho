@@ -8,6 +8,8 @@ const sourcePath = (...parts) => resolve(SOURCE_ROOT, ...parts);
 
 const EVENT_SOURCE_FILES = {
   "opening-world-introduction": sourcePath("content/story/opening.ts"),
+  "opening-tournament-introduction": sourcePath("content/story/opening.ts"),
+  "opening-prologue": sourcePath("content/story/opening.ts"),
   "castle-guide-tutorial": sourcePath("game/encounters.ts"),
 };
 const UI_SOURCE_FILES = {
@@ -64,8 +66,12 @@ function findVariableObject(root, name) {
   let found = null;
   const visit = (node) => {
     if (found) return;
-    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.name.text === name && ts.isObjectLiteralExpression(node.initializer)) {
-      found = node.initializer;
+    const initializer = ts.isVariableDeclaration(node) ? node.initializer : undefined;
+    const value = initializer && (ts.isAsExpression(initializer) || ts.isSatisfiesExpression(initializer))
+      ? initializer.expression
+      : initializer;
+    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.name.text === name && ts.isObjectLiteralExpression(value)) {
+      found = value;
       return;
     }
     ts.forEachChild(node, visit);
@@ -95,11 +101,31 @@ function callArgument(node, index, message) {
 }
 
 function eventRootFor(descriptor, sourceFile) {
-  if (descriptor.eventId === "opening-world-introduction") {
-    return findVariableObject(sourceFile, "worldIntroductionEvent");
-  }
+  if (descriptor.eventId === "opening-world-introduction") return findVariableObject(sourceFile, "worldIntroductionEvent");
+  if (descriptor.eventId === "opening-tournament-introduction") return findReturnedEventObject(sourceFile, "createTournamentIntroductionEvent");
+  if (descriptor.eventId === "opening-prologue") return findReturnedEventObject(sourceFile, "createPrologueEvent");
   if (descriptor.eventId === "castle-guide-tutorial") return findObjectById(sourceFile, descriptor.eventId);
   throw new Error("このイベントは開発用エディターの対象外です。");
+}
+
+function findReturnedEventObject(root, functionName) {
+  let found = null;
+  const visit = (node) => {
+    if (found) return;
+    if (ts.isFunctionDeclaration(node) && node.name?.text === functionName) {
+      const returns = [];
+      const collect = (child) => {
+        if (ts.isReturnStatement(child) && child.expression && ts.isObjectLiteralExpression(child.expression)) returns.push(child.expression);
+        ts.forEachChild(child, collect);
+      };
+      collect(node.body);
+      found = returns[0] ?? null;
+      return;
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(root);
+  return found;
 }
 
 function eventPageTarget(descriptor, root) {
@@ -111,6 +137,128 @@ function eventPageTarget(descriptor, root) {
   const entry = asArray(usingPages ? pages : lines, "イベント表示データを見つけられません。").elements[descriptor.pageIndex];
   if (!entry) throw new Error("イベントページが変更されています。");
   return { entry, usingPages };
+}
+
+function eventNode(root, nodeId) {
+  const nodes = asObject(initializer(root, "nodes"), "イベント node を見つけられません。");
+  return asObject(initializer(nodes, nodeId), "イベント node を見つけられません。");
+}
+
+function sourceFromRun(node) {
+  if (ts.isCallExpression(node) && node.expression.getText() === "text") return literalTarget(node.arguments[0], "テキスト run は固定文字列ではありません。").text;
+  if (ts.isCallExpression(node) && node.expression.getText() === "red") return `\\color[red]{${literalTarget(node.arguments[0], "テキスト run は固定文字列ではありません。").text}}`;
+  if (ts.isObjectLiteralExpression(node)) {
+    const text = literalTarget(initializer(node, "text"), "テキスト run は固定文字列ではありません。").text;
+    const emphasis = stringValue(initializer(node, "emphasis"));
+    const scale = initializer(node, "scale");
+    let value = text;
+    if (scale && ts.isNumericLiteral(scale)) value = `\\size[${scale.text}]{${value}}`;
+    if (emphasis === "redBold") value = `\\color[red]{${value}}`;
+    if (emphasis === "narration") value = `\\style[narration]{${value}}`;
+    return value;
+  }
+  throw new Error("テキスト run は固定文字列ではありません。");
+}
+
+function parseDialogueDsl(value) {
+  const runs = [];
+  const append = (text, emphasis, scale) => {
+    if (!text) return;
+    const previous = runs.at(-1);
+    if (previous && previous.emphasis === emphasis && previous.scale === scale) previous.text += text;
+    else runs.push({ text, emphasis, scale });
+  };
+  const parseRange = (source, emphasis, scale) => {
+    let cursor = 0;
+    while (cursor < source.length) {
+      const match = /\\(color|style|size)\[([^\]]+)\]\{/u.exec(source.slice(cursor));
+      if (!match) return append(source.slice(cursor), emphasis, scale);
+      const start = cursor + (match.index ?? 0);
+      append(source.slice(cursor, start), emphasis, scale);
+      let depth = 1;
+      let end = start + match[0].length;
+      for (; end < source.length && depth > 0; end += 1) {
+        if (source[end] === "{") depth += 1;
+        else if (source[end] === "}") depth -= 1;
+      }
+      if (depth !== 0) throw new Error("控制碼缺少結尾的 }。");
+      const content = source.slice(start + match[0].length, end - 1);
+      if (match[1] === "color" && match[2] === "red") parseRange(content, "redBold", scale);
+      else if (match[1] === "style" && match[2] === "narration") parseRange(content, "narration", scale);
+      else if (match[1] === "size" && Number.isFinite(Number(match[2])) && Number(match[2]) > 0 && Number(match[2]) <= 3) parseRange(content, emphasis, Number(match[2]));
+      else throw new Error(`未支援的控制碼：\\${match[1]}[${match[2]}]`);
+      cursor = end;
+    }
+  };
+  parseRange(value);
+  return runs.length ? runs : [{ text: "" }];
+}
+
+function renderDslLine(value, original) {
+  return `[${parseDialogueDsl(value).map((run) => {
+    const fields = [`text: ${printLiteral(run.text, original)}`];
+    if (run.emphasis) fields.push(`emphasis: ${printLiteral(run.emphasis, original)}`);
+    if (run.scale) fields.push(`scale: ${run.scale}`);
+    return `{ ${fields.join(", ")} }`;
+  }).join(", ")}]`;
+}
+
+function nodePagesTarget(descriptor, root, sourceFile) {
+  const node = eventNode(root, descriptor.nodeId);
+  const sourceLines = initializer(node, "lines");
+  const sourcePages = initializer(node, "pages");
+  const pageArray = asArray(sourcePages ?? sourceLines, "イベント表示データを見つけられません。");
+  if (sourceLines) {
+    const pages = pageArray.elements.map((entry) => sourceArgument(entry, 1));
+    const speaker = callArgument(pageArray.elements[0], 0, "話者は固定文字列ではありません。");
+    return {
+      text: pages.map((page) => page.text).join("\f"),
+      start: pageArray.getStart(sourceFile),
+      end: pageArray.getEnd(),
+      render(value) {
+        return `[\n${value.split("\f").map((page) => `        line(${speaker.getText(sourceFile)}, ${printDialogueSource(page, pages[0])}),`).join("\n")}\n      ]`;
+      },
+    };
+  }
+  const pages = pageArray.elements.map((entry) => {
+    if (!ts.isCallExpression(entry) || entry.expression.getText() !== "guidePage") {
+      throw new Error("このイベントページ形式は一括編集できません。");
+    }
+    const lines = asArray(entry.arguments[0], "構造化テキストを見つけられません。");
+    const sourceLines = lines.elements.map((line) => {
+      const runs = asArray(line, "構造化テキスト行が変更されています。");
+      return runs.elements.map(sourceFromRun).join("");
+    });
+    return { entry, sourceLines, text: sourceLines.join("\n") };
+  });
+  return {
+    text: pages.map((page) => page.text).join("\f"),
+    start: pageArray.getStart(sourceFile),
+    end: pageArray.getEnd(),
+    render(value) {
+      const firstSource = pages[0]?.sourceLines[0];
+      if (firstSource === undefined) throw new Error("イベントページを見つけられません。");
+      return `[\n${value.split("\f").map((page, index) => {
+        const original = pages[index]?.entry ?? pages[0].entry;
+        const speaker = original.arguments[1] ? `, ${original.arguments[1].getText(sourceFile)}` : "";
+        const lines = page.split("\n").map((line) => renderDslLine(line, pages[0].entry.arguments[0])).join(", ");
+        return `          guidePage([${lines}]${speaker}),`;
+      }).join("\n")}\n        ]`;
+    },
+  };
+}
+
+function sourceArgument(node, index) {
+  if (!node || !ts.isCallExpression(node)) throw new Error("台詞は固定文字列ではありません。");
+  const argument = node.arguments[index];
+  if (ts.isStringLiteral(argument) || ts.isNoSubstitutionTemplateLiteral(argument)) return { text: argument.text, node: argument };
+  if (!ts.isTemplateExpression(argument)) throw new Error("台詞には未対応の動的式が含まれています。");
+  let text = argument.head.text;
+  for (const span of argument.templateSpans) {
+    if (span.expression.getText() !== "protagonistName") throw new Error("台詞には未許可の動的式が含まれています。");
+    text += "\\var[protagonistName]" + span.literal.text;
+  }
+  return { text, node: argument };
 }
 
 function runTarget(linesNode, lineIndex, runIndex) {
@@ -134,6 +282,7 @@ function locateEventTarget(descriptor, sourceFile) {
     );
     return literalTarget(initializer(asObject(choice, "選択肢が変更されています。"), "label"), "選択肢は固定文字列ではありません。");
   }
+  if (descriptor.field === "nodePages") return nodePagesTarget(descriptor, root, sourceFile);
   const { entry, usingPages } = eventPageTarget(descriptor, root);
   if (!usingPages) {
     if (descriptor.field === "speaker") return callArgument(entry, 0, "話者は固定文字列ではありません。");
@@ -146,9 +295,16 @@ function locateEventTarget(descriptor, sourceFile) {
         if (entry.arguments[1]) return callArgument(entry, 1, "話者は固定文字列ではありません。");
         let defaultSpeaker = null;
         const visit = (node) => {
-          if (defaultSpeaker || !ts.isFunctionDeclaration(node) || node.name?.text !== "guidePage") return ts.forEachChild(node, visit);
-          const parameter = node.parameters[1];
-          defaultSpeaker = parameter?.initializer ?? null;
+          if (defaultSpeaker) return;
+          if (ts.isFunctionDeclaration(node) && node.name?.text === "guidePage") {
+            defaultSpeaker = node.parameters[1]?.initializer ?? null;
+            return;
+          }
+          if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.name.text === "guidePage" && ts.isArrowFunction(node.initializer)) {
+            defaultSpeaker = node.initializer.parameters[1]?.initializer ?? null;
+            return;
+          }
+          ts.forEachChild(node, visit);
         };
         ts.forEachChild(sourceFile, visit);
         return literalTarget(defaultSpeaker, "話者は固定文字列ではありません。");
@@ -190,7 +346,14 @@ function locateBystanderTarget(descriptor, sourceFile) {
   const conversation = findObjectById(sourceFile, descriptor.conversationId);
   if (!conversation) throw new Error("路人会話を見つけられません。");
   const turn = asArray(initializer(conversation, "turns"), "路人会話が変更されています。").elements[descriptor.turnIndex];
-  return literalTarget(initializer(asObject(turn, "路人会話が変更されています。"), descriptor.field), "路人会話は固定文字列ではありません。");
+  const target = literalTarget(initializer(asObject(turn, "路人会話が変更されています。"), descriptor.field), "路人会話は固定文字列ではありません。");
+  if (descriptor.field !== "text") return target;
+  return {
+    text: target.text.replace(/\\c\[29\]([^]*?)\\c\[0\]/gu, "\\color[red]{$1}"),
+    getStart: (file) => target.getStart(file),
+    getEnd: () => target.getEnd(),
+    render: (value) => printLiteral(value, target),
+  };
 }
 
 function locateCharacterTarget(descriptor, sourceFile) {
@@ -211,6 +374,20 @@ function locateUiTarget(descriptor, sourceFile) {
     const command = findObjectById(sourceFile, descriptor.key.slice("conversation.".length));
     if (!command) throw new Error("会話コマンドを見つけられません。");
     return literalTarget(initializer(command, "label"), "会話コマンドは固定文字列ではありません。");
+  }
+  if (descriptor.source === "exploration") {
+    const fieldByKey = {
+      "exploration.magic": "magic",
+      "exploration.save": "save",
+      "exploration.load": "load",
+      "menu.option": "option",
+      "exploration.magic.none": "magicNone",
+    };
+    const field = fieldByKey[descriptor.key];
+    if (field) {
+      const text = findVariableObject(sourceFile, "explorationUiText");
+      return literalTarget(initializer(asObject(text, "探索 UI テキストを見つけられません。"), field), "探索 UI テキストは固定文字列ではありません。");
+    }
   }
   let target = null;
   const visit = (node) => {
@@ -257,6 +434,18 @@ function printLiteral(value, original) {
   return `${quote}${escaped}${quote}`;
 }
 
+function printDialogueSource(value, original) {
+  if (!value.includes("\\var[protagonistName]")) return printLiteral(value, original.node ?? original);
+  const escaped = value
+    .replace(/\\/g, "\\\\")
+    .replace(/`/g, "\\`")
+    .replace(/\$\{/g, "\\${")
+    .replace(/\r/g, "\\r")
+    .replace(/\n/g, "\\n")
+    .replace(/\\\\var\[protagonistName\]/g, "${protagonistName}");
+  return `\`${escaped}\``;
+}
+
 export async function saveDeveloperTextChanges(changes) {
   if (!Array.isArray(changes) || changes.length === 0) throw new Error("保存する変更がありません。");
   const byFile = new Map();
@@ -274,7 +463,11 @@ export async function saveDeveloperTextChanges(changes) {
     const patches = fileChanges.map((change) => {
       const target = locateTarget(change.descriptor, file);
       if (target.text !== change.expectedValue) throw new Error("元ファイルが更新されています。画面を更新してから再試行してください。");
-      return { start: target.getStart(file), end: target.getEnd(), value: printLiteral(change.value, target) };
+      return {
+        start: target.start ?? target.getStart(file),
+        end: target.end ?? target.getEnd(),
+        value: target.render ? target.render(change.value) : printLiteral(change.value, target),
+      };
     }).sort((left, right) => right.start - left.start);
     for (let index = 1; index < patches.length; index += 1) {
       if (patches[index - 1].start < patches[index].end) throw new Error("同じ文字列を重複して保存できません。");

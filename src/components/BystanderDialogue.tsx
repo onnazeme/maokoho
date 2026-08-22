@@ -1,5 +1,5 @@
 import type { BystanderConversation } from "../game/bystanders";
-import { parseLegacyColorMarkup } from "../game/dialogue";
+import { parseDialogueSource } from "../game/dialogue";
 import { useI18n } from "../i18n";
 import { bystanderTextEntries } from "../developer-text/entries";
 import { useEditableTextEntries } from "../developer-text/registry";
@@ -20,8 +20,8 @@ export default function BystanderDialogue({ conversation }: BystanderDialoguePro
         <div className="bystander-turn" key={`${turn.speaker}-${index}`}>
           <strong>{t(turn.speakerKey, turn.speaker)}</strong>
           <p>
-            {parseLegacyColorMarkup(t(turn.textKey, turn.text)).map((run, runIndex) => (
-              <span className={run.emphasis === "redBold" ? "event-text-red-bold" : undefined} key={runIndex}>
+            {parseDialogueSource(t(turn.textKey, turn.text)).map((run, runIndex) => (
+              <span className={run.emphasis === "redBold" ? "event-text-red-bold" : run.emphasis === "narration" ? "event-text-narration" : undefined} style={run.scale ? { fontSize: `${run.scale}em` } : undefined} key={runIndex}>
                 {run.text}
               </span>
             ))}
