@@ -108,6 +108,15 @@ function migrateSlot(value: unknown, slotIndex: number): SaveSlot | null {
   };
 }
 
+function migrateSlotOrEmpty(value: unknown, slotIndex: number): SaveSlot | null {
+  try {
+    return migrateSlot(value, slotIndex);
+  } catch {
+    // A single legacy/corrupt slot must not hide every other readable slot.
+    return null;
+  }
+}
+
 export function migrateSaveArchive(value: unknown): SaveArchive {
   if (!isRecord(value) || value.format !== "onnanushiseme-save-archive") {
     throw new Error("対応していないセーブデータです：形式が違います。");
@@ -126,7 +135,7 @@ export function migrateSaveArchive(value: unknown): SaveArchive {
     exportedAt: validDate(value.exportedAt)
       ? (value.exportedAt as string)
       : new Date().toISOString(),
-    slots: value.slots.map(migrateSlot),
+    slots: value.slots.map(migrateSlotOrEmpty),
   };
 }
 

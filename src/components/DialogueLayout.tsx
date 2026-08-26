@@ -30,14 +30,23 @@ export default function DialogueLayout({
       <div className="dialogue-stage">
         {portrait && <div className="dialogue-portrait">{portrait}</div>}
         {speaker && <span className="dialogue-speaker">{speaker}</span>}
-        <div className="dialogue-box">
+        <div
+          className="dialogue-box"
+          onClick={(event) => {
+            event.stopPropagation();
+            if (!advanceDisabled) onAdvance();
+          }}
+        >
           <span className="dialogue-text">{message}</span>
         </div>
       </div>
 
       <div
         className="dialogue-choices"
-        onClick={choices ? (event) => event.stopPropagation() : undefined}
+        onClick={(event) => {
+          event.stopPropagation();
+          if (!choices) onAdvance();
+        }}
       >
         {choices}
       </div>

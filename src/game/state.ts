@@ -1,7 +1,8 @@
 import { characterCatalog, characterIds } from "./characterCatalog";
 import { getWorldClock } from "./time";
+import { DEFAULT_PROTAGONIST_NAME } from "../config/gameDefaults";
 
-export const GAME_STATE_SCHEMA_VERSION = 6;
+export const GAME_STATE_SCHEMA_VERSION = 11;
 export const MINUTES_PER_TURN = 15;
 export const RELATIONSHIP_VALUE_MIN = -100;
 export const RELATIONSHIP_VALUE_MAX = 100;
@@ -9,9 +10,9 @@ export const LEGACY_RELATIONSHIP_ZERO = 101;
 
 export type KinkType = "N" | "B" | "A" | "M" | "S";
 export type PreferredProtagonistType =
-  | "cruel"
-  | "cold"
-  | "cheerful"
+  | "dom"
+  | "bright"
+  | "cool"
   | "gentle";
 export type CharacterMood =
   | "normal"
@@ -50,6 +51,9 @@ export interface CharacterRelationshipState {
   playerBarrier: boolean;
   rivalBarrier: boolean;
   avoidsProtagonist: boolean;
+  refusedApproach: boolean;
+  /** CE 11 / Actor State 9: the protagonist ignored this character's reverse pickup. */
+  ignoredReversePickup: boolean;
   resentsProtagonist: boolean;
   hasBeenPlayerServant: boolean;
   hasBeenRivalServant: boolean;
@@ -72,7 +76,6 @@ export interface CharacterDailyState {
   dated: boolean;
   discussedServantStatus: boolean;
   ignoredApproach: boolean;
-  refusedApproach: boolean;
   commandCounts: Record<string, number>;
 }
 
@@ -132,7 +135,9 @@ export interface ProtagonistState {
   currentMp: number;
   maxMp: number;
   activityAxis: number;
-  warmthAxis: number;
+  coldAxis: number;
+  /** Legacy V41（欲情）。CE37's erotic command results modify this directly. */
+  arousal: number;
   peakCount: number;
   technique: {
     p: number;
@@ -143,6 +148,8 @@ export interface ProtagonistState {
 
 export interface WorldState {
   locationId: string;
+  /** A secluded use shares the stable location ID rather than creating a new map. */
+  locationPrivacy: "public" | "secluded";
   totalTurns: number;
   dailyRandom: number;
   lastDailyRefreshDay: number;
@@ -263,47 +270,47 @@ function resolveKink(roll: number): {
   if (roll <= 25) {
     return {
       kinkType: "N",
-      development: { p: 61, b: 31, a: 11, m: 1 },
-      initiative: 41,
+      development: { p: 60, b: 30, a: 10, m: 0 },
+      initiative: 40,
     };
   }
   if (roll <= 45) {
     return {
       kinkType: "B",
-      development: { p: 51, b: 51, a: 21, m: 21 },
-      initiative: 31,
+      development: { p: 50, b: 50, a: 20, m: 20 },
+      initiative: 30,
     };
   }
   if (roll <= 65) {
     return {
       kinkType: "A",
-      development: { p: 41, b: 21, a: 51, m: 31 },
-      initiative: 26,
+      development: { p: 40, b: 20, a: 50, m: 30 },
+      initiative: 25,
     };
   }
   if (roll <= 80) {
     return {
       kinkType: "M",
-      development: { p: 31, b: 31, a: 41, m: 61 },
-      initiative: 21,
+      development: { p: 30, b: 30, a: 40, m: 60 },
+      initiative: 20,
     };
   }
   return {
     kinkType: "S",
     development: {
-      p: 61,
-      b: roll % 2 === 0 ? 31 : 1,
-      a: roll % 2 === 0 ? 1 : 31,
-      m: 1,
+      p: 60,
+      b: roll % 2 === 0 ? 30 : 0,
+      a: roll % 2 === 0 ? 0 : 30,
+      m: 0,
     },
-    initiative: 51,
+    initiative: 50,
   };
 }
 
 function resolvePreferredType(roll: number): PreferredProtagonistType {
-  if (roll <= 25) return "cruel";
-  if (roll <= 50) return "cold";
-  if (roll <= 75) return "cheerful";
+  if (roll <= 25) return "dom";
+  if (roll <= 50) return "cool";
+  if (roll <= 75) return "bright";
   return "gentle";
 }
 
@@ -343,6 +350,8 @@ function createCharacterState(
       playerBarrier: false,
       rivalBarrier: false,
       avoidsProtagonist: false,
+      refusedApproach: false,
+      ignoredReversePickup: false,
       resentsProtagonist: false,
       hasBeenPlayerServant: false,
       hasBeenRivalServant: false,
@@ -363,7 +372,6 @@ function createCharacterState(
       dated: false,
       discussedServantStatus: false,
       ignoredApproach: false,
-      refusedApproach: false,
       commandCounts: {},
     },
     knowledge: {
@@ -397,7 +405,7 @@ export function createInitialGameState(options: NewGameOptions = {}): GameState 
     playthroughId: options.playthroughId ?? createPlaythroughId(),
     createdAt: now.toISOString(),
     protagonist: {
-      name: options.protagonistName ?? "",
+      name: options.protagonistName?.trim() || DEFAULT_PROTAGONIST_NAME,
       gender: "female",
       appearance: {
         hairColor: options.appearance?.hairColor ?? null,
@@ -408,12 +416,14 @@ export function createInitialGameState(options: NewGameOptions = {}): GameState 
       currentMp: 100,
       maxMp: 100,
       activityAxis: 0,
-      warmthAxis: 0,
+      coldAxis: 0,
+      arousal: 0,
       peakCount: 0,
       technique: { p: 100, b: 100, a: 100 },
     },
     world: {
       locationId: "castleFront",
+      locationPrivacy: "public",
       totalTurns: 48,
       dailyRandom: random.nextIntInclusive(1, 100),
       lastDailyRefreshDay: 1,
@@ -493,7 +503,11 @@ function applyTimeBandEffects(
         character.activity.datingProtagonist || character.activity.inPrivateInteraction;
       let nextCharacter = {
         ...character,
-        daily: { ...character.daily, talkedInCurrentTimeBand: false },
+        daily: {
+          ...character.daily,
+          talkedInCurrentTimeBand: false,
+          commandCounts: {},
+        },
       };
 
       if (timeBand === "06-09" && !protectedFromMorningReset) {
@@ -609,7 +623,6 @@ function applyDailyReset(
           dated: false,
           discussedServantStatus: false,
           ignoredApproach: false,
-          refusedApproach: false,
           commandCounts: {},
         },
       },

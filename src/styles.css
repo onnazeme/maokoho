@@ -186,6 +186,209 @@ button {
   }
 }
 
+/* Atmosphere bands: keep the recognition point low and the upper screen clear. */
+.game-frame::before,
+.game-frame::after {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  opacity: 0;
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  background-size: 100% 100%, 100% 100%;
+  animation: none !important;
+  transition: opacity 760ms ease;
+  -webkit-mask-image: linear-gradient(to top, #000 0 18%, rgb(0 0 0 / 88%) 33%, rgb(0 0 0 / 34%) 53%, transparent 74%);
+  mask-image: linear-gradient(to top, #000 0 18%, rgb(0 0 0 / 88%) 33%, rgb(0 0 0 / 34%) 53%, transparent 74%);
+}
+
+.game-shell[data-atmosphere="happy"] .game-frame::after,
+.game-shell[data-atmosphere-previous="happy"] .game-frame::before {
+  opacity: 0.36;
+  background-image:
+    radial-gradient(ellipse 72% 20% at 50% 100%, rgb(255 226 128 / 95%) 0%, rgb(255 205 78 / 48%) 34%, transparent 72%),
+    linear-gradient(to top, rgb(224 169 52 / 82%) 0%, rgb(255 206 90 / 42%) 13%, rgb(255 238 162 / 13%) 29%, transparent 52%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='460' height='900' viewBox='0 0 460 900'%3E%3Cg fill='%23ffd66c' stroke='%23f4ae38' stroke-linejoin='round'%3E%3Cpath d='m63 710 7 17 18 1-14 12 5 18-16-10-16 10 5-18-14-12 18-1Z' opacity='.92'/%3E%3Cpath d='m176 777 5 12 13 1-10 9 3 13-11-7-11 7 3-13-10-9 13-1Z' opacity='.72'/%3E%3Cpath d='m339 675 6 15 16 1-12 11 4 16-14-9-14 9 4-16-12-11 16-1Z' opacity='.86'/%3E%3Cpath d='m414 790 4 10 11 1-9 8 3 11-10-6-10 6 3-11-9-8 11-1Z' opacity='.65'/%3E%3C/g%3E%3Cg fill='%23fff2b0'%3E%3Ccircle cx='103' cy='786' r='5' opacity='.86'/%3E%3Ccircle cx='128' cy='738' r='2.8' opacity='.72'/%3E%3Ccircle cx='250' cy='810' r='4' opacity='.78'/%3E%3Ccircle cx='289' cy='732' r='3' opacity='.64'/%3E%3Ccircle cx='372' cy='750' r='4.5' opacity='.76'/%3E%3Ccircle cx='30' cy='838' r='3' opacity='.56'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 100% 100%, 100% 100%, 100% 720px;
+  animation: atmosphere-rise 32s ease-in-out infinite alternate !important;
+}
+
+.game-shell[data-atmosphere="romantic"] .game-frame::after,
+.game-shell[data-atmosphere-previous="romantic"] .game-frame::before {
+  opacity: 0.34;
+  background-image:
+    radial-gradient(ellipse 82% 22% at 50% 100%, rgb(255 212 227 / 76%) 0%, rgb(240 126 166 / 36%) 40%, transparent 76%),
+    linear-gradient(to top, rgb(216 94 143 / 56%) 0%, rgb(246 157 190 / 34%) 13%, rgb(255 224 235 / 11%) 30%, transparent 54%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='460' height='900' viewBox='0 0 460 900'%3E%3Cg fill='none' stroke='%23fff0f4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 842c60-43 111 27 170-8 66-39 113 31 176-4 41-23 78-13 114 3' stroke-width='5' opacity='.55'/%3E%3Cpath d='M0 875c63-34 108 22 171-5 67-29 117 24 183-2 40-16 72-10 106-1' stroke-width='3' opacity='.48'/%3E%3Cpath d='M55 733c0-17 23-22 32-6 9-16 32-11 32 6 0 21-32 38-32 38s-32-17-32-38Z' stroke-width='3' opacity='.88'/%3E%3Cpath d='M197 797c0-12 17-16 24-4 7-12 24-8 24 4 0 16-24 29-24 29s-24-13-24-29Z' stroke-width='2.5' opacity='.72'/%3E%3Cpath d='M350 688c0-10 14-14 20-3 6-11 20-7 20 3 0 14-20 25-20 25s-20-11-20-25Z' stroke-width='2.2' opacity='.62'/%3E%3Cpath d='M294 846c0-8 11-11 16-2 5-9 16-6 16 2 0 10-16 19-16 19s-16-9-16-19Z' stroke-width='2' opacity='.56'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 100% 100%, 100% 100%, 100% 720px;
+  animation: atmosphere-rise 44s ease-in-out infinite alternate !important;
+}
+
+.game-shell[data-atmosphere="desire"] .game-frame::after,
+.game-shell[data-atmosphere-previous="desire"] .game-frame::before {
+  opacity: 0.38;
+  background-image:
+    radial-gradient(ellipse 76% 21% at 50% 100%, rgb(255 128 80 / 92%) 0%, rgb(236 78 91 / 47%) 40%, transparent 74%),
+    linear-gradient(to top, rgb(177 37 74 / 84%) 0%, rgb(236 76 81 / 53%) 13%, rgb(255 145 93 / 17%) 31%, transparent 53%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='460' height='900' viewBox='0 0 460 900'%3E%3Cg fill='none' stroke='%23ff956e' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 870c43-28 76-11 113-4 45 9 68-22 111-14 46 9 65-15 106-5 46 12 82-16 130-5v58H0Z' fill='%23bd325a' opacity='.42' stroke-width='3'/%3E%3Cpath d='M35 874c20-43 12-70 44-94-2 29 16 42 28 57 8-30 28-47 47-53-8 32 5 50 21 68' stroke-width='4' opacity='.78'/%3E%3Cpath d='M285 876c15-33 10-55 36-74-1 23 13 34 23 45 8-24 22-37 39-42-6 25 4 41 17 57' stroke-width='3.3' opacity='.62'/%3E%3Cpath d='M141 754c-2-17 6-30 20-42-2 13 4 19 13 27 6-13 17-20 28-22-3 14 3 22 12 30 9 8 8 21 1 30-10 13-29 21-29 21s-30-13-37-25c-4-7-4-12-8-19Z' stroke-width='3' opacity='.82'/%3E%3Cpath d='M349 686c-1-12 4-22 14-30-1 9 3 14 9 19 5-9 13-13 21-15-2 10 2 15 8 21 6 6 5 15 0 21-7 9-20 14-20 14s-21-9-26-18c-3-5-3-8-6-12Z' stroke-width='2.3' opacity='.62'/%3E%3Cg fill='%23ffc176'%3E%3Ccircle cx='250' cy='785' r='3' opacity='.65'/%3E%3Ccircle cx='98' cy='820' r='2' opacity='.72'/%3E%3Ccircle cx='421' cy='768' r='2.5' opacity='.55'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  background-size: 100% 100%, 100% 100%, 100% 720px;
+  animation: atmosphere-desire-rise 30s ease-in-out infinite alternate !important;
+}
+
+.game-shell[data-atmosphere="sad"] .game-frame::after,
+.game-shell[data-atmosphere-previous="sad"] .game-frame::before {
+  opacity: 0.3;
+  background-image:
+    radial-gradient(ellipse 90% 18% at 50% 100%, rgb(107 143 187 / 47%) 0%, rgb(44 76 98 / 36%) 41%, transparent 76%),
+    linear-gradient(to top, rgb(28 56 83 / 74%) 0%, rgb(70 108 145 / 43%) 13%, rgb(173 205 230 / 11%) 35%, transparent 55%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='460' height='900' viewBox='0 0 460 900'%3E%3Cg fill='none' stroke='%23bdd5e8' stroke-linecap='round'%3E%3Cpath d='M0 840c54-21 97 6 148-3 57-10 87 17 145 5 59-12 102 9 167-7' stroke-width='4' opacity='.54'/%3E%3Cpath d='M0 873c67-14 107 11 162 2 56-10 96 16 151 4 52-11 101 8 147-2' stroke-width='2.5' opacity='.45'/%3E%3Cpath d='M34 534v135M91 614v104M156 478v183M238 578v139M312 510v178M390 598v116M436 454v172' stroke-width='2' opacity='.38'/%3E%3Cpath d='M31 671c20-11 35-9 52 2M143 663c25-13 43-10 60 2M293 690c24-12 42-9 57 2M382 716c19-10 33-8 48 2' stroke-width='2.4' opacity='.5'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 100% 100%, 100% 100%, 100% 720px;
+  animation: atmosphere-rain-fall 54s ease-in-out infinite alternate !important;
+}
+
+.game-shell[data-atmosphere="fear"] .game-frame::after,
+.game-shell[data-atmosphere-previous="fear"] .game-frame::before {
+  opacity: 0.34;
+  background-image:
+    radial-gradient(ellipse 92% 19% at 50% 100%, rgb(21 15 31 / 92%) 0%, rgb(54 38 77 / 51%) 43%, transparent 76%),
+    linear-gradient(to top, rgb(24 16 38 / 88%) 0%, rgb(55 39 80 / 51%) 15%, rgb(112 87 143 / 13%) 35%, transparent 55%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='460' height='900' viewBox='0 0 460 900'%3E%3Cg fill='none' stroke='%232a1c3a' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 850 48 822 91 835 140 798 188 827 238 782 298 822 360 790 410 817 460 796v104H0Z' fill='%231a1028' opacity='.82' stroke-width='4'/%3E%3Cpath d='M0 850 48 822 91 835 140 798 188 827 238 782 298 822 360 790 410 817 460 796' stroke-width='6' opacity='.92'/%3E%3Cpath d='M48 822 28 757M91 835 118 767M140 798 123 716M188 827 220 751M238 782 260 704M298 822 330 744M360 790 345 720M410 817 435 750' stroke-width='3.4' opacity='.66'/%3E%3C/g%3E%3Cg fill='%232c1f41'%3E%3Cpath d='m92 570 8 12-6 13-9-11Z' opacity='.62'/%3E%3Cpath d='m286 620 9 13-7 12-9-12Z' opacity='.56'/%3E%3Cpath d='m388 536 7 10-5 11-8-10Z' opacity='.48'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 100% 100%, 100% 100%, 100% 720px;
+  animation: atmosphere-fear-fall 62s ease-in-out infinite alternate !important;
+}
+
+@keyframes atmosphere-rise {
+  from { background-position: center bottom, center bottom, center bottom; }
+  to { background-position: center bottom, center bottom, center -34px; }
+}
+
+@keyframes atmosphere-desire-rise {
+  from { background-position: center bottom, center bottom, center bottom; }
+  to { background-position: center bottom, center bottom, center -22px; }
+}
+
+@keyframes atmosphere-rain-fall {
+  from { background-position: center bottom, center bottom, center 0; }
+  to { background-position: center bottom, center bottom, center 30px; }
+}
+
+@keyframes atmosphere-fear-fall {
+  from { background-position: center bottom, center bottom, center 0; }
+  to { background-position: center bottom, center bottom, center 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-frame::before,
+  .game-frame::after {
+    animation: none !important;
+    transition-duration: 1ms;
+  }
+}
+
+/* Atmosphere PNG layers: the supplied artwork stays low, translucent, and fades into the mood color above. */
+.game-frame::before,
+.game-frame::after {
+  inset: auto 0 0 !important;
+  width: 100% !important;
+  height: min(460px, 100vw) !important;
+  background-repeat: no-repeat !important;
+  background-position: center bottom !important;
+  background-size: 100% 100% !important;
+  -webkit-mask-image: linear-gradient(
+    to top,
+    #000 0%,
+    #000 38%,
+    rgb(0 0 0 / 82%) 55%,
+    rgb(0 0 0 / 34%) 76%,
+    transparent 100%
+  ) !important;
+  mask-image: linear-gradient(
+    to top,
+    #000 0%,
+    #000 38%,
+    rgb(0 0 0 / 82%) 55%,
+    rgb(0 0 0 / 34%) 76%,
+    transparent 100%
+  ) !important;
+}
+
+.game-shell[data-atmosphere="happy"] .game-frame::after,
+.game-shell[data-atmosphere-previous="happy"] .game-frame::before {
+  --atmosphere-layer-opacity: 0.54;
+  opacity: var(--atmosphere-layer-opacity);
+  background-image: url("/assets/atmosphere/atmosphere-happy.png") !important;
+  animation: atmosphere-png-rise 58s ease-in-out infinite alternate !important;
+}
+
+.game-shell[data-atmosphere="romantic"] .game-frame::after,
+.game-shell[data-atmosphere-previous="romantic"] .game-frame::before {
+  --atmosphere-layer-opacity: 0.5;
+  opacity: var(--atmosphere-layer-opacity);
+  background-image: url("/assets/atmosphere/atmosphere-romantic.png") !important;
+  animation: atmosphere-png-rise 64s ease-in-out infinite alternate !important;
+}
+
+.game-shell[data-atmosphere="desire"] .game-frame::after,
+.game-shell[data-atmosphere-previous="desire"] .game-frame::before {
+  --atmosphere-layer-opacity: 0.46;
+  opacity: var(--atmosphere-layer-opacity);
+  background-image: url("/assets/atmosphere/atmosphere-desire.png") !important;
+  animation: atmosphere-png-rise 52s ease-in-out infinite alternate !important;
+}
+
+.game-shell[data-atmosphere="sad"] .game-frame::after,
+.game-shell[data-atmosphere-previous="sad"] .game-frame::before {
+  --atmosphere-layer-opacity: 0.44;
+  opacity: var(--atmosphere-layer-opacity);
+  background-image: url("/assets/atmosphere/atmosphere-sad.png") !important;
+  animation: atmosphere-png-sink 72s ease-in-out infinite alternate !important;
+}
+
+.game-shell[data-atmosphere="fear"] .game-frame::after,
+.game-shell[data-atmosphere-previous="fear"] .game-frame::before {
+  --atmosphere-layer-opacity: 0.42;
+  opacity: var(--atmosphere-layer-opacity);
+  background-image: url("/assets/atmosphere/atmosphere-fear.png") !important;
+  animation: atmosphere-png-sink 78s ease-in-out infinite alternate !important;
+}
+
+@keyframes atmosphere-png-rise {
+  from { transform: translateY(0); }
+  to { transform: translateY(-8px); }
+}
+
+@keyframes atmosphere-png-sink {
+  from { transform: translateY(0); }
+  to { transform: translateY(6px); }
+}
+
+@keyframes atmosphere-crossfade-in {
+  from { opacity: 0; }
+  to { opacity: var(--atmosphere-layer-opacity); }
+}
+
+@keyframes atmosphere-crossfade-out {
+  from { opacity: var(--atmosphere-layer-opacity); }
+  to { opacity: 0; }
+}
+
+.game-shell[data-atmosphere-transition="true"] .game-frame::after {
+  animation: atmosphere-crossfade-in 760ms ease both !important;
+}
+
+.game-shell[data-atmosphere-transition="true"] .game-frame::before {
+  animation: atmosphere-crossfade-out 760ms ease both !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-frame::before,
+  .game-frame::after {
+    animation: none !important;
+  }
+}
+
 .developer-workspace {
   min-height: inherit;
 }
@@ -196,7 +399,7 @@ button {
 
 .developer-workspace.is-open {
   display: grid;
-  grid-template-columns: 460px minmax(340px, 390px);
+  grid-template-columns: 460px minmax(420px, 480px);
   align-items: start;
   width: max-content;
   min-width: 100%;
@@ -214,7 +417,7 @@ button {
   top: 18px;
   display: grid;
   max-height: calc(100vh - 36px);
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(110px, 180px) auto minmax(0, 1fr) auto;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--mood-main) 55%, #342b36);
   border-radius: 12px;
@@ -248,12 +451,276 @@ button {
   flex: 0 0 auto;
 }
 
+.developer-change-panel {
+  min-height: 0;
+  overflow: hidden;
+  border-block: 1px solid #d2c3c9;
+  background: #fff;
+}
+
+.developer-change-panel-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 12px;
+  background: #faf4ed;
+}
+
+.developer-change-panel-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.developer-change-panel-title h3,
+.developer-monitor-section h3 {
+  margin: 0;
+  font-size: 0.84rem;
+}
+
+.developer-change-panel-title button {
+  padding: 3px 8px;
+  font-size: 0.72rem;
+}
+
+.developer-change-panel-title button.selected {
+  color: #fff;
+  background: #67505f;
+}
+
+.developer-change-panel > ol {
+  max-height: 138px;
+  margin: 0;
+  padding: 7px 10px 10px 28px;
+  overflow-y: auto;
+  font-size: 0.72rem;
+}
+
+.developer-change-summary-list {
+  list-style: none;
+  padding-left: 12px !important;
+}
+
+.developer-change-summary-list li {
+  padding: 3px 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.developer-change-panel > .developer-text-empty {
+  padding: 10px 12px;
+}
+
+.developer-change-panel li {
+  margin-bottom: 6px;
+}
+
+.developer-change-panel li > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.developer-change-panel code,
+.developer-runtime-values dt,
+.developer-state-field code,
+.developer-raw-leaf code,
+.developer-raw-node code {
+  overflow-wrap: anywhere;
+  font: 0.72rem/1.35 ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+.developer-change-panel li > span,
+.developer-change-panel li > small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.developer-change-panel li > small {
+  color: #746873;
+}
+
+.developer-change-source {
+  flex: 0 0 auto;
+  padding: 1px 5px;
+  border-radius: 999px;
+  color: #5e5360;
+  background: #eee5ea;
+  font-size: 0.62rem;
+}
+
+.developer-change-source.is-developer {
+  color: #fff;
+  background: #7b3f73;
+}
+
+.developer-editor-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: #cfc0c7;
+}
+
+.developer-editor-tabs button {
+  border: 0;
+  border-radius: 0;
+  background: #f3eadf;
+}
+
+.developer-editor-tabs button.selected {
+  color: #fff;
+  background: #67505f;
+}
+
 .developer-text-editor-list {
   display: grid;
   align-content: start;
   gap: 12px;
   overflow-y: auto;
   padding: 14px 16px;
+}
+
+.developer-monitor-list {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  overflow-y: auto;
+  padding: 14px 16px;
+}
+
+.developer-monitor-section {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid #d9cbd1;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.developer-monitor-section > select {
+  width: 100%;
+}
+
+.developer-runtime-values {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(80px, auto);
+  gap: 4px 10px;
+  margin: 0;
+  font-size: 0.72rem;
+}
+
+.developer-runtime-values dt,
+.developer-runtime-values dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.developer-runtime-values dd {
+  text-align: right;
+}
+
+.developer-encounter-list {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.developer-encounter-list li {
+  display: grid;
+  gap: 3px;
+  padding: 7px 8px;
+  border-left: 4px solid #bbb;
+  background: #f6f2f4;
+  font-size: 0.7rem;
+}
+
+.developer-encounter-list li.is-eligible {
+  border-left-color: #b78b35;
+  background: #fff8dc;
+}
+
+.developer-encounter-list li.is-selected {
+  border-left-color: #2b7d52;
+  background: #e7f6ed;
+}
+
+.developer-encounter-list li > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.developer-encounter-list small {
+  overflow-wrap: anywhere;
+  color: #665d64;
+}
+
+.developer-monitor-section details > summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.developer-state-fields {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.developer-state-field {
+  display: grid;
+  gap: 4px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid #eee4e8;
+}
+
+.developer-state-field-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+}
+
+.developer-state-field-controls input,
+.developer-state-field-controls select {
+  min-width: 0;
+  width: 100%;
+}
+
+.developer-state-field-controls button {
+  padding-inline: 10px;
+}
+
+.developer-state-error {
+  color: #a21d36;
+  font-size: 0.7rem;
+}
+
+.developer-raw-node > div {
+  display: grid;
+  gap: 3px;
+  margin: 4px 0 4px 12px;
+  padding-left: 8px;
+  border-left: 1px solid #ddd0d6;
+}
+
+.developer-raw-node summary span {
+  color: #786c74;
+  font-size: 0.68rem;
+}
+
+.developer-raw-leaf {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(50px, auto);
+  gap: 8px;
+  font-size: 0.7rem;
+}
+
+.developer-raw-leaf span {
+  overflow-wrap: anywhere;
+  text-align: right;
 }
 
 .developer-text-entry {
@@ -1150,7 +1617,7 @@ button {
 
 .compact-action-list button:hover,
 .magic-menu button:hover,
-.dialogue-choice-grid button:hover,
+.dialogue-choice-grid button:hover:not(:disabled),
 .section-toggle:hover,
 .secondary-action:hover,
 .functional-npc-action:hover,
@@ -1349,7 +1816,7 @@ button:focus-visible {
 }
 
 .event-text-narration {
-  color: #bdc6d6;
+  color: #829bb8;
   font-style: italic;
 }
 
@@ -1388,21 +1855,19 @@ button:focus-visible {
   touch-action: manipulation;
 }
 
+.dialogue-choice-grid button:disabled {
+  border-color: color-mix(in srgb, #8e858c 42%, #d5cdd2);
+  background: color-mix(in srgb, #b8afb5 18%, var(--mood-surface));
+  color: #91878e;
+  cursor: not-allowed;
+  opacity: 0.62;
+  filter: grayscale(0.45);
+}
+
 .conversation-dialogue,
 .functional-dialogue,
 .event-dialogue {
   padding-top: 8px;
-  background: color-mix(in srgb, var(--mood-soft) 58%, #fff);
-}
-
-.story-dialogue-mode {
-  display: grid;
-  min-height: calc(100vh - 103px);
-  align-content: start;
-}
-
-.story-dialogue-mode > .dialogue-screen {
-  height: 100%;
 }
 
 .special-event-shell {
@@ -1436,7 +1901,8 @@ button:focus-visible {
 
 @media (min-width: 720px) {
   .conversation-dialogue,
-  .functional-dialogue {
+  .functional-dialogue,
+  .event-dialogue {
     height: calc(100svh - 156px);
   }
 
@@ -1446,9 +1912,6 @@ button:focus-visible {
     min-height: calc(100svh - 52px);
   }
 
-  .event-dialogue {
-    height: 100%;
-  }
 }
 
 @media (max-height: 700px) and (max-width: 719px) {

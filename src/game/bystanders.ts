@@ -659,7 +659,7 @@ const bystanderPoolsByMap: Readonly<Record<number, readonly BystanderTimePool[]>
             {
               "kind": "characterLocation",
               "characterId": "04",
-              "locationId": "eastOfQuingTown",
+              "locationId": "quingTownGate",
               "operator": "notEquals"
             }
           ],
@@ -692,7 +692,7 @@ const bystanderPoolsByMap: Readonly<Record<number, readonly BystanderTimePool[]>
             {
               "kind": "characterLocation",
               "characterId": "04",
-              "locationId": "eastOfQuingTown",
+              "locationId": "quingTownGate",
               "operator": "equals"
             },
             {
@@ -732,7 +732,7 @@ const bystanderPoolsByMap: Readonly<Record<number, readonly BystanderTimePool[]>
             {
               "kind": "characterLocation",
               "characterId": "04",
-              "locationId": "eastOfQuingTown",
+              "locationId": "quingTownGate",
               "operator": "equals"
             },
             {
@@ -766,7 +766,7 @@ const bystanderPoolsByMap: Readonly<Record<number, readonly BystanderTimePool[]>
           ],
           "turns": [
             {
-              "speaker": "女",
+              "speaker": "門番の女A",
               "text": "ここはクイング町だ。旅人は自由に入っていいぞ。",
               "speakerKey": "bystander.bystander-517.turn.0.speaker",
               "textKey": "bystander.bystander-517.turn.0.text"
@@ -793,7 +793,7 @@ const bystanderPoolsByMap: Readonly<Record<number, readonly BystanderTimePool[]>
           ],
           "turns": [
             {
-              "speaker": "女",
+              "speaker": "門番の女A",
               "text": "ここはクイング町だ。旅人は自由に入っていいぞ。",
               "speakerKey": "bystander.bystander-518.turn.0.speaker",
               "textKey": "bystander.bystander-518.turn.0.text"
@@ -816,7 +816,7 @@ const bystanderPoolsByMap: Readonly<Record<number, readonly BystanderTimePool[]>
           "id": "bystander-516",
           "turns": [
             {
-              "speaker": "女",
+              "speaker": "門番の女A",
               "text": "ここはクイング町だ。旅人は自由に入っていいぞ。",
               "speakerKey": "bystander.bystander-516.turn.0.speaker",
               "textKey": "bystander.bystander-516.turn.0.text"
@@ -930,21 +930,10 @@ const bystanderPoolsByMap: Readonly<Record<number, readonly BystanderTimePool[]>
           "id": "bystander-519",
           "turns": [
             {
-              "speaker": "女",
+              "speaker": "門番の女B",
               "text": "異常なし！",
               "speakerKey": "bystander.bystander-519.turn.0.speaker",
               "textKey": "bystander.bystander-519.turn.0.text"
-            }
-          ]
-        },
-        {
-          "id": "bystander-520",
-          "turns": [
-            {
-              "speaker": "女",
-              "text": "異常なし！",
-              "speakerKey": "bystander.bystander-520.turn.0.speaker",
-              "textKey": "bystander.bystander-520.turn.0.text"
             }
           ]
         }

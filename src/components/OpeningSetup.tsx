@@ -6,6 +6,7 @@ import type {
   SkinToneId,
 } from "../game/state";
 import { useI18n } from "../i18n";
+import { DEFAULT_PROTAGONIST_NAME } from "../config/gameDefaults";
 
 const HAIR_LENGTHS: readonly HairLengthId[] = ["long", "medium", "short"];
 const HAIR_COLORS: readonly HairColorId[] = [
@@ -168,7 +169,7 @@ export function NameEntryScreen({ onConfirm }: NameEntryScreenProps) {
   const { t } = useI18n();
   const [name, setName] = useState("");
   const [confirming, setConfirming] = useState(false);
-  const resolvedName = name.trim() || t("protagonist.defaultName", "主人公");
+  const resolvedName = name.trim() || DEFAULT_PROTAGONIST_NAME;
 
   return (
     <section className="special-event-shell opening-form-shell" aria-label={t("opening.name.prompt", "主人公の名前を入力してください")}>
@@ -202,7 +203,7 @@ export function NameEntryScreen({ onConfirm }: NameEntryScreenProps) {
               <button
                 className="opening-primary-action"
                 type="button"
-                onClick={() => onConfirm(name.trim())}
+                onClick={() => onConfirm(name.trim() || DEFAULT_PROTAGONIST_NAME)}
               >
                 {t("common.yes", "はい")}
               </button>

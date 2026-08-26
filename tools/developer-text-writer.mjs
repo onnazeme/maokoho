@@ -12,6 +12,15 @@ const EVENT_SOURCE_FILES = {
   "opening-prologue": sourcePath("content/story/opening.ts"),
   "castle-guide-tutorial": sourcePath("game/encounters.ts"),
 };
+const CHARACTER_DIALOGUE_SOURCE_FILES = {
+  "03": sourcePath("content/characters/03/dialogue.ts"),
+};
+const CHARACTER_EVENT_SOURCE_FILES = {
+  "03": sourcePath("content/characters/03/events.ts"),
+};
+const CONTACT_APPROACHES_FILE = sourcePath("content/contactApproaches.ts");
+const MAIT_APPROACH_CHOICE_IDS = new Set(["ordinary", "assertive", "cool", "cheerful", "gentle"]);
+const SHARED_CONTACT_CHOICE_IDS = new Set(["ignore", "persist", "leave"]);
 const UI_SOURCE_FILES = {
   conversation: sourcePath("components/ConversationShell.tsx"),
   exploration: sourcePath("components/ExplorationShell.tsx"),
@@ -105,6 +114,20 @@ function eventRootFor(descriptor, sourceFile) {
   if (descriptor.eventId === "opening-tournament-introduction") return findReturnedEventObject(sourceFile, "createTournamentIntroductionEvent");
   if (descriptor.eventId === "opening-prologue") return findReturnedEventObject(sourceFile, "createPrologueEvent");
   if (descriptor.eventId === "castle-guide-tutorial") return findObjectById(sourceFile, descriptor.eventId);
+  if (descriptor.eventId.startsWith("mait-")) {
+    const constantEvents = {
+      "mait-rival-barrier": "maitRivalBarrierEvent",
+      "mait-busy": "maitBusyEvent",
+      "mait-avoiding": "maitAvoidingEvent",
+    };
+    if (constantEvents[descriptor.eventId]) return findVariableObject(sourceFile, constantEvents[descriptor.eventId]);
+    const factoryNames = {
+      "mait-sleeping": "createMaitSleepingEvent",
+      "mait-other-date": "createMaitOtherDateEvent",
+      "mait-first-contact": "createMaitFirstContactEvent",
+    };
+    if (factoryNames[descriptor.eventId]) return findReturnedEventObject(sourceFile, factoryNames[descriptor.eventId]);
+  }
   throw new Error("このイベントは開発用エディターの対象外です。");
 }
 
@@ -261,6 +284,71 @@ function sourceArgument(node, index) {
   return { text, node: argument };
 }
 
+function maitDialogueSourceLine(node) {
+  if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) return node.text;
+  if (!ts.isTemplateExpression(node)) throw new Error("キャラクター台詞には未対応の動的式が含まれています。");
+  let text = node.head.text;
+  for (const span of node.templateSpans) {
+    if (span.expression.getText() !== "protagonist" && span.expression.getText() !== "protagonistName") {
+      throw new Error("キャラクター台詞には未許可の動的式が含まれています。");
+    }
+    text += "\\var[protagonistName]" + span.literal.text;
+  }
+  return text;
+}
+
+function printMaitDialogueSource(value, original) {
+  if (!value.includes("\\var[protagonistName]")) return printLiteral(value, original);
+  const expression = ts.isTemplateExpression(original)
+    ? original.templateSpans[0]?.expression.getText() ?? "protagonistName"
+    : "protagonistName";
+  const escaped = value
+    .replace(/\\/g, "\\\\")
+    .replace(/`/g, "\\`")
+    .replace(/\$\{/g, "\\${")
+    .replace(/\\\\var\[protagonistName\]/g, `\${${expression}}`);
+  return `\`${escaped}\``;
+}
+
+function locateMaitDialoguePageTarget(sourceFile, expectedValue) {
+  let target = null;
+  const visit = (node) => {
+    if (target) return;
+    if (ts.isCallExpression(node) && ["maitPage", "narrationPage"].includes(node.expression.getText(sourceFile))) {
+      const linesNode = asArray(node.arguments[0], "キャラクター台詞ページを見つけられません。");
+      const narration = node.expression.getText(sourceFile) === "narrationPage";
+      let lines;
+      try {
+        lines = linesNode.elements.map(maitDialogueSourceLine);
+      } catch {
+        ts.forEachChild(node, visit);
+        return;
+      }
+      const displayText = lines
+        .map((line) => narration ? `\\style[narration]{${line}}` : line)
+        .join("\n");
+      if (displayText === expectedValue) {
+        target = {
+          text: displayText,
+          start: linesNode.getStart(sourceFile),
+          end: linesNode.getEnd(),
+          render: (value) => `[${value.split("\n").map((line, index) => {
+            const unstyled = narration
+              ? line.replace(/^\\style\[narration\]\{([\s\S]*)\}$/u, "$1")
+              : line;
+            return printMaitDialogueSource(unstyled, linesNode.elements[index] ?? linesNode.elements[0]);
+          }).join(", ")}]`,
+        };
+        return;
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sourceFile);
+  if (!target) throw new Error("キャラクターイベントの正式台詞を見つけられません。画面を更新してから再試行してください。");
+  return target;
+}
+
 function runTarget(linesNode, lineIndex, runIndex) {
   const lines = asArray(linesNode, "構造化テキストを見つけられません。");
   const line = asArray(lines.elements[lineIndex], "構造化テキスト行が変更されています。");
@@ -321,6 +409,24 @@ function locateEventTarget(descriptor, sourceFile) {
   throw new Error("このイベントテキストの形式は未対応です。");
 }
 
+function locateGeneratedMaitChoiceTarget(descriptor, sourceFile, expectedValue) {
+  if (descriptor.eventId === "mait-first-contact" && MAIT_APPROACH_CHOICE_IDS.has(descriptor.choiceId)) {
+    const approach = findObjectById(sourceFile, descriptor.choiceId);
+    if (approach) return literalTarget(initializer(approach, "label"), "搭訕方式選項は固定文字列ではありません。");
+  }
+  let target = null;
+  const visit = (node) => {
+    if (target) return;
+    if (ts.isPropertyAssignment(node) && node.name.getText(sourceFile) === "label" && stringValue(node.initializer) === expectedValue) {
+      target = node.initializer;
+      return;
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sourceFile);
+  return literalTarget(target, "動的イベント選択肢を見つけられません。");
+}
+
 function locateLocationTarget(descriptor, sourceFile) {
   const location = findObjectById(sourceFile, descriptor.locationId);
   if (!location) throw new Error("地點定義を見つけられません。");
@@ -369,6 +475,69 @@ function locateCharacterTarget(descriptor, sourceFile) {
   return literalTarget(target, "キャラクター名を見つけられません。");
 }
 
+function conversationSourceLine(node, allowedVariable) {
+  if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) return node.text;
+  if (!ts.isTemplateExpression(node)) throw new Error("会話台詞には未対応の動的式が含まれています。");
+  let text = node.head.text;
+  for (const span of node.templateSpans) {
+    if (span.expression.getText() !== allowedVariable) throw new Error("会話台詞には未許可の動的式が含まれています。");
+    text += "\\var[protagonistName]" + span.literal.text;
+  }
+  return text;
+}
+
+function printConversationLine(value) {
+  if (!value.includes("\\var[protagonistName]")) return JSON.stringify(value);
+  const escaped = value
+    .replace(/\\/g, "\\\\")
+    .replace(/`/g, "\\`")
+    .replace(/\$\{/g, "\\${")
+    .replace(/\\\\var\[protagonistName\]/g, "${protagonist}");
+  return `\`${escaped}\``;
+}
+
+function locateConversationTarget(descriptor, sourceFile, expectedValue) {
+  if (descriptor.characterId !== "03") throw new Error("この会話は保存対象外です。");
+  let greetingFunction = null;
+  const findSource = (node) => {
+    if (greetingFunction) return;
+    if (descriptor.context === "introduction") {
+      if (ts.isPropertyAssignment(node) && node.name.getText(sourceFile) === "introduction" && ts.isArrowFunction(node.initializer)) {
+        greetingFunction = node.initializer;
+        return;
+      }
+    } else if (ts.isFunctionDeclaration(node) && node.name?.text === "resolveMaitGreeting") {
+        greetingFunction = node;
+        return;
+    }
+    ts.forEachChild(node, findSource);
+  };
+  findSource(sourceFile);
+  if (!greetingFunction) throw new Error("マイト会話の判定関数を見つけられません。");
+  let target = null;
+  const visit = (node) => {
+    if (target) return;
+    if (ts.isCallExpression(node) && node.expression.getText(sourceFile) === "maitPage") {
+      const allowedVariable = descriptor.context === "introduction" ? "protagonistName" : "protagonist";
+      const lines = asArray(node.arguments[0], "マイト会話ページを見つけられません。").elements.map((line) => conversationSourceLine(line, allowedVariable));
+      if (lines.join("\n") === expectedValue) {
+        const array = node.arguments[0];
+        target = {
+          text: lines.join("\n"),
+          start: array.getStart(sourceFile),
+          end: array.getEnd(),
+          render: (value) => `[${value.split("\n").map(printConversationLine).join(", ")}]`,
+        };
+        return;
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(greetingFunction.body);
+  if (!target) throw new Error("マイト会話台詞を見つけられません。画面を更新してから再試行してください。");
+  return target;
+}
+
 function locateUiTarget(descriptor, sourceFile) {
   if (descriptor.source === "conversation" && descriptor.key.startsWith("conversation.")) {
     const command = findObjectById(sourceFile, descriptor.key.slice("conversation.".length));
@@ -405,21 +574,40 @@ function locateUiTarget(descriptor, sourceFile) {
 function sourceForDescriptor(descriptor) {
   if (descriptor.kind === "event") {
     const file = EVENT_SOURCE_FILES[descriptor.eventId];
-    if (!file) throw new Error("このイベントは保存対象外です。");
-    return file;
+    if (file) return file;
+    if (descriptor.eventId.startsWith("mait-") && descriptor.field === "choice" && (MAIT_APPROACH_CHOICE_IDS.has(descriptor.choiceId) || SHARED_CONTACT_CHOICE_IDS.has(descriptor.choiceId))) {
+      return CONTACT_APPROACHES_FILE;
+    }
+    if (descriptor.eventId.startsWith("mait-") && ["nodePages", "pageText"].includes(descriptor.field)) return CHARACTER_DIALOGUE_SOURCE_FILES["03"];
+    if (descriptor.eventId.startsWith("mait-")) return CHARACTER_EVENT_SOURCE_FILES["03"];
+    throw new Error("このイベントの正式な保存元が登録されていません。");
   }
   if (descriptor.kind === "location") return LOCATIONS_FILE;
   if (descriptor.kind === "bystander") return BYSTANDERS_FILE;
   if (descriptor.kind === "character") return CHARACTERS_FILE;
+  if (descriptor.kind === "conversation") {
+    const file = CHARACTER_DIALOGUE_SOURCE_FILES[descriptor.characterId];
+    if (!file) throw new Error("この会話は保存対象外です。");
+    return file;
+  }
   if (descriptor.kind === "ui") return UI_SOURCE_FILES[descriptor.source];
   throw new Error("不正な保存対象です。");
 }
 
-function locateTarget(descriptor, sourceFile) {
-  if (descriptor.kind === "event") return locateEventTarget(descriptor, sourceFile);
+function locateTarget(descriptor, sourceFile, expectedValue) {
+  if (descriptor.kind === "event") {
+    if (descriptor.eventId.startsWith("mait-") && descriptor.field === "choice") {
+      return locateGeneratedMaitChoiceTarget(descriptor, sourceFile, expectedValue);
+    }
+    if (descriptor.eventId.startsWith("mait-") && ["nodePages", "pageText"].includes(descriptor.field)) {
+      return locateMaitDialoguePageTarget(sourceFile, expectedValue);
+    }
+    return locateEventTarget(descriptor, sourceFile);
+  }
   if (descriptor.kind === "location") return locateLocationTarget(descriptor, sourceFile);
   if (descriptor.kind === "bystander") return locateBystanderTarget(descriptor, sourceFile);
   if (descriptor.kind === "character") return locateCharacterTarget(descriptor, sourceFile);
+  if (descriptor.kind === "conversation") return locateConversationTarget(descriptor, sourceFile, expectedValue);
   return locateUiTarget(descriptor, sourceFile);
 }
 
@@ -461,7 +649,7 @@ export async function saveDeveloperTextChanges(changes) {
     const source = await readFile(fileName, "utf8");
     const file = parse(source, fileName);
     const patches = fileChanges.map((change) => {
-      const target = locateTarget(change.descriptor, file);
+      const target = locateTarget(change.descriptor, file, change.expectedValue);
       if (target.text !== change.expectedValue) throw new Error("元ファイルが更新されています。画面を更新してから再試行してください。");
       return {
         start: target.start ?? target.getStart(file),

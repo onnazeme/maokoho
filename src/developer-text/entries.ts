@@ -1,21 +1,15 @@
 import { getEventPages, type EventChoice, type EventDefinition, type EventNode, type EventPage } from "../game/eventEngine";
-import { dialogueSourceFromRuns, parseLegacyColorMarkup } from "../game/dialogue";
+import { dialogueSourceFromRuns, parseLegacyColorMarkup, type DialoguePageContent } from "../game/dialogue";
 import type { BystanderConversation, LocationDefinition } from "../game/locations";
 import type { EditableTextEntry } from "./types";
-
-const editableEventIds = new Set([
-  "opening-world-introduction",
-  "opening-tournament-introduction",
-  "opening-prologue",
-  "castle-guide-tutorial",
-]);
+import { DEFAULT_PROTAGONIST_NAME } from "../config/gameDefaults";
 
 function eventBase(event: EventDefinition, node: EventNode, pageIndex: number) {
   return { eventId: event.id, nodeId: node.id, pageIndex };
 }
 
-function exposeOpeningVariables(value: string, eventId: string, protagonistName: string) {
-  if (!protagonistName || (eventId !== "opening-tournament-introduction" && eventId !== "opening-prologue")) return value;
+function exposeOpeningVariables(value: string, _eventId: string, protagonistName: string) {
+  if (!protagonistName) return value;
   return value.split(protagonistName).join("\\var[protagonistName]");
 }
 
@@ -41,7 +35,10 @@ export function eventTextEntries(
   choices: EventChoice[],
   protagonistName = "",
 ) {
-  if (!page || !editableEventIds.has(event.id)) return [];
+  // EventDialogue is the single registration boundary for story, interaction,
+  // and future event dialogue. Do not gate this by an event ID whitelist: a
+  // newly added event must appear in the developer editor automatically.
+  if (!page) return [];
   const base = eventBase(event, node, pageIndex);
   const sourceLine = node.lines?.[pageIndex];
   const entries: EditableTextEntry[] = [];
@@ -55,7 +52,7 @@ export function eventTextEntries(
       descriptor: { kind: "event", ...base, field: "speaker" },
     });
   }
-  if (nodePages.length > 0) {
+  if (nodePages.length > 0 && !event.id.startsWith("mait-")) {
     entries.push({
       id: `event:${event.id}:${node.id}:pages`,
       kind: "eventText",
@@ -64,6 +61,16 @@ export function eventTextEntries(
         candidate.lines.map((line) => exposeOpeningVariables(dialogueSourceFromRuns(line), event.id, protagonistName)).join("\n"),
       ).join("\f"),
       descriptor: { kind: "event", ...base, pageIndex: 0, field: "nodePages" },
+    });
+  } else if (nodePages.length > 0) {
+    entries.push({
+      id: `event:${event.id}:${node.id}:${pageIndex}:pageText`,
+      kind: "eventText",
+      label: "台詞",
+      value: page.lines
+        .map((line) => exposeOpeningVariables(dialogueSourceFromRuns(line), event.id, protagonistName))
+        .join("\n"),
+      descriptor: { kind: "event" as const, ...base, field: "pageText" as const },
     });
   } else if (sourceLine && !sourceLine.runs) {
     entries.push({
@@ -153,6 +160,31 @@ export function bystanderTextEntries(conversation: BystanderConversation): Edita
       descriptor: { kind: "bystander" as const, conversationId: conversation.id, turnIndex, field: "text" as const },
     },
   ]);
+}
+
+export function conversationTextEntries(
+  characterId: string,
+  pages: readonly DialoguePageContent[],
+  protagonistName: string,
+  context: "greeting" | "introduction" = "greeting",
+): EditableTextEntry[] {
+  // Only マイト currently has authored conversation source text. Other
+  // characters still use runtime fallback pages and must not expose samples as
+  // editable source text.
+  if (characterId !== "03") return [];
+  const effectiveProtagonistName = protagonistName || DEFAULT_PROTAGONIST_NAME;
+  return pages.map((page, pageIndex) => ({
+    id: `conversation:${characterId}:page:${pageIndex}`,
+    kind: "conversationText" as const,
+    label: `会話台詞（第 ${pageIndex + 1} 頁）`,
+    value: page.lines
+      .map((line) => {
+        const value = dialogueSourceFromRuns(line);
+        return value.split(effectiveProtagonistName).join("\\var[protagonistName]");
+      })
+      .join("\n"),
+    descriptor: { kind: "conversation" as const, characterId, field: "pageText" as const, pageIndex, context },
+  }));
 }
 
 export function characterNameEntry(characterId: string, value: string): EditableTextEntry {

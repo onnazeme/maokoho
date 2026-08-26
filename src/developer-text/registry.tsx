@@ -56,8 +56,11 @@ export function useEditableTextEntries(scopeId: string, entries: EditableTextEnt
   useEffect(() => {
     if (!setScope || !clearScope) return;
     setScope(scopeId, entries);
-    return () => clearScope(scopeId);
   }, [clearScope, entries, scopeId, setScope]);
+  useEffect(() => {
+    if (!clearScope) return;
+    return () => clearScope(scopeId);
+  }, [clearScope, scopeId]);
 }
 
 export function useDeveloperTextRegistry() {

@@ -5,8 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "check:developer-monitor": "tsx scripts/check-developer-monitor.ts",
     "check:dialogue": "tsx scripts/check-dialogue-layout.ts",
-    "build": "npm run check:dialogue && tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json && vite build",
+    "check:conversation": "tsx scripts/check-conversation-core.ts",
+    "build": "npm run check:developer-monitor && npm run check:dialogue && npm run check:conversation && tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json && vite build",
     "preview": "vite preview"
   },
   "dependencies": {

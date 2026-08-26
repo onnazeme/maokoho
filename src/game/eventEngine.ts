@@ -100,6 +100,30 @@ export type EventEffect =
       mood: CharacterMood;
     }
   | {
+      type: "setCharacterRelationshipFlag";
+      characterId: string;
+      flag:
+        | "acquainted"
+        | "rivalBarrier"
+        | "avoidsProtagonist"
+        | "refusedApproach"
+        | "ignoredReversePickup";
+      value: boolean;
+    }
+  | {
+      type: "setCharacterDailyFlag";
+      characterId: string;
+      flag:
+        | "talked"
+        | "talkedInCurrentTimeBand";
+      value: boolean;
+    }
+  | {
+      type: "setDailyFlag";
+      flag: string;
+      value: boolean;
+    }
+  | {
       type: "advanceTurns";
       turns: number;
     }
@@ -109,7 +133,7 @@ export type EventEffect =
     }
   | {
       type: "adjustProtagonistAxis";
-      axis: "activityAxis" | "warmthAxis";
+      axis: "activityAxis" | "coldAxis";
       delta: number;
     };
 
@@ -141,10 +165,10 @@ export interface EventDefinition {
   priority: number;
   presentation: EventPresentation;
   specialEventStyle?: SpecialEventStyle;
+  /** The default uses the shared dialogue layout; only explicit exceptions override it. */
+  dialogueLayout?: "fullScreenNarrative";
   defaultSceneId?: string;
   allowCancel?: boolean;
-  /** Opt in after the event content has been authored to the shared web dialogue standard. */
-  enforceDialogueLayout?: boolean;
   startNodeId: string;
   conditions?: EventCondition[];
   nodes: Record<string, EventNode>;
@@ -161,7 +185,13 @@ export interface ActiveEventRuntime extends EventContext {
   presentation: EventPresentation;
   nodeId: string;
   lineIndex: number;
+  /** Keep the current speaker portrait when a dialogue continues into another node. */
+  portrait?: EventLine["portrait"];
 }
+
+type EventRuntimeContext = EventContext & {
+  portrait?: EventLine["portrait"];
+};
 
 export function getEventPages(node: EventNode): EventPage[] {
   if (node.pages) return node.pages;
@@ -295,6 +325,40 @@ function applyEventEffect(gameState: GameState, effect: EventEffect): GameState 
         },
       };
     }
+    case "setCharacterRelationshipFlag": {
+      const character = requireCharacter(gameState, effect.characterId);
+      return {
+        ...gameState,
+        characters: {
+          ...gameState.characters,
+          [effect.characterId]: {
+            ...character,
+            relationship: {
+              ...character.relationship,
+              [effect.flag]: effect.value,
+            },
+          },
+        },
+      };
+    }
+    case "setCharacterDailyFlag": {
+      const character = requireCharacter(gameState, effect.characterId);
+      return {
+        ...gameState,
+        characters: {
+          ...gameState.characters,
+          [effect.characterId]: {
+            ...character,
+            daily: { ...character.daily, [effect.flag]: effect.value },
+          },
+        },
+      };
+    }
+    case "setDailyFlag":
+      return {
+        ...gameState,
+        dailyFlags: { ...gameState.dailyFlags, [effect.flag]: effect.value },
+      };
     case "advanceTurns":
       return advanceWorldTurns(gameState, effect.turns);
     case "spendMp":
@@ -342,23 +406,24 @@ export function validateEventDefinition(event: EventDefinition) {
     if (pageCount === 0 && !(node.choices?.length)) {
       return `Event ${event.id} node ${nodeId} has no message pages or choices.`;
     }
-    if (event.enforceDialogueLayout) {
-      getEventPages(node).forEach((page, pageIndex) => {
-        errors.push(
-          ...validateDialoguePage(page, {
-            hasPortrait: Boolean(page.portrait),
-            context: `Event ${event.id} node ${nodeId} page ${pageIndex + 1}`,
-          }),
-        );
-      });
-      for (const line of node.lines ?? []) {
-        errors.push(
-          ...validateNoUnclosedColorMarkup(
-            line.text,
-            `Event ${event.id} node ${nodeId}`,
-          ),
-        );
-      }
+    getEventPages(node).forEach((page, pageIndex) => {
+      errors.push(
+        ...validateDialoguePage(page, {
+          hasPortrait: Boolean(page.portrait),
+          maxLines: event.dialogueLayout === "fullScreenNarrative" && !page.portrait
+            ? null
+            : undefined,
+          context: `Event ${event.id} node ${nodeId} page ${pageIndex + 1}`,
+        }),
+      );
+    });
+    for (const line of node.lines ?? []) {
+      errors.push(
+        ...validateNoUnclosedColorMarkup(
+          line.text,
+          `Event ${event.id} node ${nodeId}`,
+        ),
+      );
     }
     if (node.nextNodeId && !event.nodes[node.nextNodeId]) {
       return `Event ${event.id} node ${nodeId} points to an unknown node.`;
@@ -385,12 +450,13 @@ function enterNode(
   event: EventDefinition,
   nodeId: string,
   gameState: GameState,
-  context: EventContext,
+  context: EventRuntimeContext,
 ): EventEngineResult {
   const node = event.nodes[nodeId];
   if (!node) return failure(gameState, `Event node not found: ${nodeId}`);
   try {
     const nextGameState = applyEventEffects(gameState, node.onEnterEffects);
+    const nodePortrait = getEventPages(node).find((page) => page.portrait)?.portrait;
     return {
       gameState: nextGameState,
       runtime: {
@@ -399,6 +465,7 @@ function enterNode(
         presentation: event.presentation,
         nodeId,
         lineIndex: 0,
+        portrait: nodePortrait ?? context.portrait,
       },
       endReason: null,
       error: null,
@@ -454,7 +521,7 @@ export function getCurrentEventPortrait(
   for (let index = Math.min(runtime.lineIndex, pages.length - 1); index >= 0; index -= 1) {
     if (pages[index]?.portrait) return pages[index].portrait;
   }
-  return null;
+  return runtime.portrait ?? null;
 }
 
 function getChoiceNode(

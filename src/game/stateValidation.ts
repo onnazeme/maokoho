@@ -10,7 +10,7 @@ import {
 type UnknownRecord = Record<string, unknown>;
 
 const KINK_TYPES = new Set(["N", "B", "A", "M", "S"]);
-const PREFERRED_TYPES = new Set(["cruel", "cold", "cheerful", "gentle"]);
+const PREFERRED_TYPES = new Set(["dom", "bright", "cool", "gentle"]);
 const MOODS = new Set([
   "normal",
   "happy",
@@ -163,6 +163,8 @@ function validateCharacter(
         "playerBarrier",
         "rivalBarrier",
         "avoidsProtagonist",
+        "refusedApproach",
+        "ignoredReversePickup",
         "resentsProtagonist",
         "hasBeenPlayerServant",
         "hasBeenRivalServant",
@@ -205,7 +207,6 @@ function validateCharacter(
         "dated",
         "discussedServantStatus",
         "ignoredApproach",
-        "refusedApproach",
       ],
       errors,
     );
@@ -241,7 +242,7 @@ export function validateGameState(value: unknown): string[] {
   } else {
     if (typeof value.protagonist.name !== "string") errors.push("protagonist.name must be a string");
     if (value.protagonist.gender !== "female") errors.push("protagonist.gender must be female");
-    for (const fieldName of ["currentMp", "maxMp", "activityAxis", "warmthAxis", "peakCount"] as const) {
+    for (const fieldName of ["currentMp", "maxMp", "activityAxis", "coldAxis", "arousal", "peakCount"] as const) {
       if (!isFiniteNumber(value.protagonist[fieldName])) {
         errors.push(`protagonist.${fieldName} must be finite`);
       }
@@ -282,6 +283,9 @@ export function validateGameState(value: unknown): string[] {
     errors.push("world must be an object");
   } else {
     if (typeof value.world.locationId !== "string") errors.push("world.locationId must be a string");
+    if (value.world.locationPrivacy !== "public" && value.world.locationPrivacy !== "secluded") {
+      errors.push("world.locationPrivacy must be public or secluded");
+    }
     for (const fieldName of ["totalTurns", "dailyRandom", "lastDailyRefreshDay", "singingVenueTurnsRemaining"] as const) {
       if (!isInteger(value.world[fieldName]) || Number(value.world[fieldName]) < 0) {
         errors.push(`world.${fieldName} must be a non-negative integer`);

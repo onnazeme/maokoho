@@ -14,10 +14,18 @@ export function travelToLocation(
   return {
     gameState: {
       ...advanced,
-      world: { ...advanced.world, locationId },
+      world: { ...advanced.world, locationId, locationPrivacy: "public" },
     },
     messageKey: null,
   };
+}
+
+/** A secluded use shares the current location's stable ID and is cleared by travel. */
+export function setLocationPrivacy(
+  gameState: GameState,
+  locationPrivacy: GameState["world"]["locationPrivacy"],
+): GameState {
+  return { ...gameState, world: { ...gameState.world, locationPrivacy } };
 }
 
 export function spendMagicMp(

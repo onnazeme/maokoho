@@ -19,7 +19,7 @@ export const miraSchedule = defineSchedule({
     "06-09": locationSlot("muofaVillageInn", 119, 22, { status: eating }),
     "09-12": locationSlot("mountainPath", 13, 7, { status: atMountainPath, allowedAllegiances: anywhere, hiddenWhenAvoiding: true }),
     "12-15": locationSlot("quingMountainSummit", 12, 5, { status: atSummit, allowedAllegiances: anywhere, hiddenWhenAvoiding: true }),
-    "15-18": locationSlot("eastOfQuingTown", 11, 18, { status: atEastGate, allowedAllegiances: anywhere, hiddenWhenAvoiding: true }),
+    "15-18": locationSlot("quingTownGate", 11, 18, { status: atEastGate, allowedAllegiances: anywhere, hiddenWhenAvoiding: true }),
     "18-21": locationSlot("quingTown", 4, 21, { status: atInnFront, hiddenWhenAvoiding: true }),
     "21-24": locationSlot("muofaVillageInn", 119, 21, { status: inRoom }),
     "00-06": locationSlot("targetHotelRoom", 163, 3, { status: sleeping }),
@@ -30,7 +30,7 @@ export const miraSchedule = defineSchedule({
     when: { kind: "weekday", weekdays: ["sat"] },
     sourceNote: "キャラ位置設定.csv ID18 土曜行；Map016/048",
     slots: {
-      "09-12": locationSlot("southOfQuingTown", 16, 13, { status: atSouthGate, allowedAllegiances: anywhere, hiddenWhenAvoiding: true }),
+      "09-12": locationSlot("quingTownGate", 16, 13, { status: atSouthGate, allowedAllegiances: anywhere, hiddenWhenAvoiding: true }),
       "12-15": locationSlot("forestLake", 48, 4, { status: atForestLake, allowedAllegiances: anywhere, hiddenWhenAvoiding: true }),
       "15-18": locationSlot("forestLake", 48, 13, { status: atForestLakeEast, allowedAllegiances: anywhere, hiddenWhenAvoiding: true }),
     },

@@ -46,7 +46,8 @@ export default function SaveLoadPanel({
   const [initialRead] = useState(() => {
     try {
       return { archive: readSaveArchive(), message: "" };
-    } catch {
+    } catch (error) {
+      console.error("[save] failed to read save archive", error);
       return {
         archive: createEmptySaveArchive(),
         message: t("save.error.read", "セーブデータを読み込めません。"),
@@ -113,7 +114,8 @@ export default function SaveLoadPanel({
       const imported = importSaveArchive(await file.text());
       setArchive(imported);
       setMessage(t("save.notice.imported", "セーブデータを読み込みました。"));
-    } catch {
+    } catch (error) {
+      console.error("[save] failed to save game", error);
       setMessage(
         t("save.error.import", "読み込みに失敗しました。"),
       );

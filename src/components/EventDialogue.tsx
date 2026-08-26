@@ -58,7 +58,7 @@ export default function EventDialogue({
     (pages.length === 0 || runtime.lineIndex === pages.length - 1) && choices.length > 0;
   const editableEntries = useMemo(
     () => eventTextEntries(event, node, runtime.lineIndex, page, choicesReady ? choices : [], gameState.protagonist.name),
-    [choices, choicesReady, event, node, page, runtime.lineIndex],
+    [choices, choicesReady, event, gameState.protagonist.name, node, page, runtime.lineIndex],
   );
   useEditableTextEntries(`event:${event.id}`, editableEntries);
   const narrative = specialEvent && event.specialEventStyle === "narrative";
@@ -94,23 +94,8 @@ export default function EventDialogue({
     );
   }
 
-  return (
-    <section
-      className={specialEvent ? "special-event-shell story-event-shell" : "story-dialogue-mode"}
-      aria-label={specialEvent ? t("event.special", "特殊イベント") : t("event.normal", "イベント")}
-    >
-      {specialEvent && (
-        <div onClick={(clickEvent) => clickEvent.stopPropagation()}>
-          <LocationBanner
-            location={location}
-            backgroundImage={scene.backgroundImage}
-            titleKey={scene.nameKey}
-            titleFallback={scene.japaneseName}
-          />
-        </div>
-      )}
-
-        <DialogueLayout
+  const dialogueLayout = (
+    <DialogueLayout
           className={specialEvent ? "special-event-dialogue" : "event-dialogue"}
           ariaLabel={specialEvent ? t("event.special", "特殊イベント") : t("event.normal", "イベント")}
           onAdvance={advanceFromBlank}
@@ -153,12 +138,24 @@ export default function EventDialogue({
             </div>
           ) : undefined}
         />
+  );
 
-      {!specialEvent && event.allowCancel !== false && (
-        <button className="event-cancel" onClick={(clickEvent) => { clickEvent.stopPropagation(); onCancel(); }}>
-          {t("event.cancel", "イベントを中止する")}
-        </button>
-      )}
+  if (!specialEvent) return dialogueLayout;
+
+  return (
+    <section
+      className="special-event-shell story-event-shell"
+      aria-label={t("event.special", "特殊イベント")}
+    >
+      <div onClick={(clickEvent) => clickEvent.stopPropagation()}>
+        <LocationBanner
+          location={location}
+          backgroundImage={scene.backgroundImage}
+          titleKey={scene.nameKey}
+          titleFallback={scene.japaneseName}
+        />
+      </div>
+      {dialogueLayout}
     </section>
   );
 }

@@ -1,3 +1,8 @@
+import { characterCatalog } from "./characterCatalog";
+import { getWorldClockFromState } from "./time";
+import type { CharacterRuntimeState, GameState } from "./state";
+import { DEFAULT_PROTAGONIST_NAME } from "../config/gameDefaults";
+
 export type DialogueEmphasis = "redBold" | "narration";
 
 export interface DialogueTextRun {
@@ -9,6 +14,112 @@ export interface DialogueTextRun {
 export interface DialoguePageContent {
   /** Each nested entry is one authored display line. */
   lines: DialogueTextRun[][];
+  /** Empty string is a narrator page; omitted keeps the current speaker. */
+  speaker?: string;
+}
+
+/** UI-only comparison for an intentional redraw of two consecutive identical pages. */
+export function areDialoguePagesIdentical(
+  previous: DialoguePageContent | null | undefined,
+  next: DialoguePageContent | null | undefined,
+) {
+  if (!previous || !next || previous.speaker !== next.speaker || previous.lines.length !== next.lines.length) return false;
+  return previous.lines.every((previousLine, lineIndex) => {
+    const nextLine = next.lines[lineIndex];
+    return nextLine !== undefined
+      && previousLine.length === nextLine.length
+      && previousLine.every((previousRun, runIndex) => {
+        const nextRun = nextLine[runIndex];
+        return nextRun !== undefined
+          && previousRun.text === nextRun.text
+          && previousRun.emphasis === nextRun.emphasis
+          && previousRun.scale === nextRun.scale;
+      });
+  });
+}
+
+/** CE3/CE128 relationship-type branch.  The text itself lives in each
+ * character's dialogue file; this resolver owns the shared legacy conditions. */
+export type GreetingRelationshipType = "love" | "desire" | "submission";
+export type GreetingBranch = "servant" | "charmedNegative" | "hostile" | "normal" | "friendly" | "intimate";
+
+export interface CharacterGreetingDialogue {
+  servant: Record<GreetingRelationshipType, readonly string[]>;
+  hostile: readonly string[];
+  normal: readonly string[];
+  friendly: readonly string[];
+  intimate: Record<GreetingRelationshipType, readonly string[]>;
+  expressionByBranch?: Partial<Record<GreetingBranch, number>>;
+  expressionByRelationship?: Partial<Record<`${GreetingBranch}:${GreetingRelationshipType}`, number>>;
+  createPage?: (lines: readonly string[], expression: number) => DialoguePageContent;
+  createFarewellPage?: () => DialoguePageContent;
+}
+
+export interface GreetingResolution {
+  branch: GreetingBranch;
+  relationshipType: GreetingRelationshipType;
+  lines: string[];
+}
+
+/** CE3: V73 uses submission first, then desire, otherwise love on ties. */
+export function resolveGreetingRelationshipType(character: CharacterRuntimeState): GreetingRelationshipType {
+  const { affection, desire, submission, development } = character.parameters;
+  const loveScore = affection + (development.p + development.b) / 2;
+  const desireScore = desire + (development.p + development.b + development.a) / 3;
+  const submissionScore = submission + development.m;
+  if (submissionScore >= loveScore && submissionScore >= desireScore) return "submission";
+  if (desireScore >= loveScore && desireScore >= submissionScore) return "desire";
+  return "love";
+}
+
+/** CE128: shared V1/charm/servant greeting branch, independent of actor text. */
+export function resolveGreetingDialogue(
+  gameState: GameState,
+  characterId: string,
+  dialogue: CharacterGreetingDialogue,
+  endingAfterGreeting = false,
+): DialoguePageContent[] {
+  const character = gameState.characters[characterId];
+  if (!character) throw new Error(`Unknown characterId: ${characterId}`);
+  const protagonist = gameState.protagonist.name || DEFAULT_PROTAGONIST_NAME;
+  const timeGreeting = resolveCharacterTimeGreeting(gameState, characterId);
+  const relationshipType = resolveGreetingRelationshipType(character);
+  const relationScore = character.parameters.affection + character.parameters.desire + character.parameters.submission;
+  const branch: GreetingBranch = character.relationship.charmed && relationScore < -5
+    ? "charmedNegative"
+    : character.relationship.allegiance === "player"
+      ? "servant"
+      : relationScore < -5
+        ? "hostile"
+        : relationScore < 30
+          ? "normal"
+          : relationScore < 120
+            ? "friendly"
+            : "intimate";
+  const sourceLines = branch === "charmedNegative"
+    ? ["…………。"]
+    : branch === "servant"
+      ? dialogue.servant[relationshipType]
+      : branch === "hostile"
+        ? dialogue.hostile
+        : branch === "normal"
+          ? dialogue.normal
+          : branch === "friendly"
+            ? dialogue.friendly
+            : dialogue.intimate[relationshipType];
+  const lines = sourceLines.map((line) => line
+    .replaceAll("{{protagonist}}", protagonist)
+    .replaceAll("{{timeGreeting}}", timeGreeting));
+  const expressionKey = `${branch}:${relationshipType}` as `${GreetingBranch}:${GreetingRelationshipType}`;
+  const expression = dialogue.expressionByRelationship?.[expressionKey]
+    ?? dialogue.expressionByBranch?.[branch]
+    ?? 0;
+  const page = dialogue.createPage
+    ? dialogue.createPage(lines, expression)
+    : { lines: lines.map((line) => [{ text: line }]) };
+  const pages = [page];
+  if (endingAfterGreeting && dialogue.createFarewellPage) pages.push(dialogue.createFarewellPage());
+  return pages;
 }
 
 export const LEGACY_EMPHASIS_COLOR_CODE = 29;
@@ -19,6 +130,16 @@ export const DIALOGUE_MAX_CHARACTERS = {
   withPortrait: 19,
   withoutPortrait: 19,
 } as const;
+
+export function resolveCharacterTimeGreeting(gameState: GameState, characterId: string) {
+  const { hour } = getWorldClockFromState(gameState);
+  if (hour >= 6 && hour < 11) {
+    const speechProfileId = characterCatalog[characterId]?.speechProfileId;
+    return speechProfileId?.endsWith("-polite") ? "おはようございます" : "おはよう";
+  }
+  if (hour >= 11 && hour < 17) return "こんにちは";
+  return "こんばんは";
+}
 
 export function pageFromPlainText(text: string): DialoguePageContent {
   return {
@@ -120,18 +241,21 @@ export function countDialogueCharacters(line: DialogueTextRun[]) {
 
 export function validateDialoguePage(
   page: DialoguePageContent,
-  options: { hasPortrait: boolean; context: string },
+  options: { hasPortrait: boolean; maxLines?: number | null; context: string },
 ) {
   const maximumCharacters = options.hasPortrait
     ? DIALOGUE_MAX_CHARACTERS.withPortrait
     : DIALOGUE_MAX_CHARACTERS.withoutPortrait;
+  const maximumLines = options.maxLines === undefined
+    ? DIALOGUE_MAX_LINES
+    : options.maxLines;
   const errors: string[] = [];
   if (page.lines.length === 0) {
     errors.push(`${options.context} has no display lines.`);
   }
-  if (page.lines.length > DIALOGUE_MAX_LINES) {
+  if (maximumLines !== null && page.lines.length > maximumLines) {
     errors.push(
-      `${options.context} has ${page.lines.length} lines; maximum is ${DIALOGUE_MAX_LINES}.`,
+      `${options.context} has ${page.lines.length} lines; maximum is ${maximumLines}.`,
     );
   }
   page.lines.forEach((line, lineIndex) => {

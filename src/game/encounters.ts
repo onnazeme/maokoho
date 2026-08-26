@@ -1,4 +1,5 @@
 import {
+  meetsEventConditions,
   resolveEventByPriority,
   type EventContext,
   type EventDefinition,
@@ -6,7 +7,33 @@ import {
   type EventTextRun,
 } from "./eventEngine";
 import { assetUrl } from "./assets";
-import type { GameState } from "./state";
+import {
+  advanceWorldTurns,
+  cancelPendingHaremDepartureForCharacter,
+  createInitialGameState,
+  type GameState,
+} from "./state";
+import {
+  createPrologueEvent,
+  createTournamentIntroductionEvent,
+  worldIntroductionEvent,
+} from "../content/story/opening";
+import {
+  MAIT_EVENT_IDS,
+  createMaitFirstContactEvent,
+  createMaitFixedEvent1,
+  createMaitFixedEvent2,
+  createMaitOtherDateEvent,
+  createMaitReversePickupEvent,
+  createMaitSleepingEvent,
+  maitAvoidingEvent,
+  maitBusyEvent,
+  createMaitRivalBarrierEvent,
+} from "../content/characters/03/events";
+import { maitGreetingDialogue, resolveMaitReversePickupRate } from "../content/characters/03/dialogue";
+import { keithGreetingDialogue } from "../content/characters/04/dialogue";
+import { resolveGreetingDialogue, type DialoguePageContent } from "./dialogue";
+import { DEFAULT_PROTAGONIST_NAME } from "../config/gameDefaults";
 
 const text = (value: string): EventTextRun => ({ text: value });
 const red = (value: string): EventTextRun => ({ text: value, emphasis: "redBold" });
@@ -24,7 +51,6 @@ const storyEvents: Record<string, EventDefinition> = {
     id: "castle-guide-tutorial",
     priority: 10,
     presentation: "functionalNpc",
-    enforceDialogueLayout: true,
     defaultSceneId: "castleEntrance",
     startNodeId: "main-menu",
     conditions: [{ type: "location", locationId: "castleEntrance" }],
@@ -187,14 +213,258 @@ const storyEvents: Record<string, EventDefinition> = {
   },
 };
 
-const characterEncounterEventIds: Partial<Record<string, string[]>> = {};
+export type EncounterCandidateKind =
+  | "barrier"
+  | "otherDate"
+  | "fixedEvent"
+  | "miniEvent"
+  | "sleeping"
+  | "avoiding"
+  | "busy"
+  | "reversePickup"
+  | "firstContact"
+  | "conversationFallback";
 
-export function getEventDefinition(eventId: string) {
-  return storyEvents[eventId] ?? null;
+export interface EncounterCandidateDiagnostic {
+  id: string;
+  priority: number;
+  kind: EncounterCandidateKind;
+  source: string;
+  eligible: boolean;
+  reason: string;
+  selected: boolean;
+}
+
+interface EncounterCandidateRule extends Omit<EncounterCandidateDiagnostic, "selected"> {
+  event: EventDefinition | null;
+}
+
+function isMaitSleeping(gameState: GameState, sourceLocationId: string) {
+  const timeBandTurn = gameState.world.totalTurns % 96;
+  return (
+    gameState.characters["03"].activity.sleeping ||
+    (sourceLocationId === "maitHome" &&
+      !gameState.dailyFlags["mait.awakenedFromSleep"] &&
+      (timeBandTurn >= 84 || timeBandTurn < 24))
+  );
+}
+
+function resolveMaitEncounterRules(
+  gameState: GameState,
+  sourceLocationId: string,
+): EncounterCandidateRule[] {
+  const character = gameState.characters["03"];
+  const protagonistName = gameState.protagonist.name || DEFAULT_PROTAGONIST_NAME;
+  const anotherCharacterIsDating = Object.values(gameState.characters).some(
+    (candidate) => candidate.characterId !== "03" && candidate.activity.datingProtagonist,
+  );
+  const sleeping = isMaitSleeping(gameState, sourceLocationId);
+  const busy = character.activity.datingProtagonist || character.activity.inPrivateInteraction;
+  const fixedEvent1Available =
+    sourceLocationId === "quingTown" &&
+    !character.eventProgress.maitFixedEvent1Completed &&
+    !character.relationship.charmed &&
+    !character.daily.talkedInCurrentTimeBand &&
+    !["sad", "fear", "displeased"].includes(character.mood) &&
+    character.parameters.affection > 14;
+  const fixedEvent2Available =
+    sourceLocationId === "quingTown" &&
+    Boolean(character.eventProgress.maitFixedEvent1Completed) &&
+    !character.eventProgress.maitFixedEvent2Completed &&
+    !character.relationship.charmed &&
+    !character.daily.talkedInCurrentTimeBand &&
+    !["sad", "fear", "displeased"].includes(character.mood) &&
+    character.parameters.affection > 39;
+  const reversePickupAvailable =
+    sourceLocationId === "quingTown" &&
+    !character.relationship.acquainted &&
+    !character.relationship.ignoredReversePickup;
+  const reversePickupSelected =
+    reversePickupAvailable && Math.random() * 100 < resolveMaitReversePickupRate(gameState);
+  const contactEvent = !character.relationship.acquainted
+    ? reversePickupSelected
+      ? createMaitReversePickupEvent(protagonistName, gameState)
+      : createMaitFirstContactEvent(protagonistName, gameState, sourceLocationId)
+    : null;
+  const rules: EncounterCandidateRule[] = [
+    {
+      id: MAIT_EVENT_IDS.rivalBarrier,
+      priority: 1000,
+      kind: "barrier",
+      source: "CE 57：ルイヴァのバリア判定",
+      eligible: character.relationship.rivalBarrier,
+      reason: character.relationship.rivalBarrier
+        ? "characters.03.relationship.rivalBarrier = true"
+        : "characters.03.relationship.rivalBarrier = false",
+      event: createMaitRivalBarrierEvent(gameState),
+    },
+    {
+      id: MAIT_EVENT_IDS.otherDate,
+      priority: 900,
+      kind: "otherDate",
+      source: "CE 57／CE 126：他人とデート中の主人公への接触",
+      eligible: anotherCharacterIsDating && !character.activity.datingProtagonist,
+      reason: anotherCharacterIsDating
+        ? character.activity.datingProtagonist
+          ? "characters.03.activity.datingProtagonist = true"
+          : "another character activity.datingProtagonist = true"
+        : "no other character is datingProtagonist",
+      event: createMaitOtherDateEvent(gameState),
+    },
+    {
+      id: MAIT_EVENT_IDS.fixedEvent1,
+      priority: 800,
+      kind: "fixedEvent",
+      source: "Map004 E3 P0 → E31：マイト固定イベント1",
+      eligible: fixedEvent1Available,
+      reason: fixedEvent1Available
+        ? "event 1 prerequisites are satisfied"
+        : "requires quingTown, unfinished event 1, affection > 14, first talk in time band, and no charm/negative mood",
+      event: createMaitFixedEvent1(),
+    },
+    {
+      id: MAIT_EVENT_IDS.fixedEvent2,
+      priority: 800,
+      kind: "fixedEvent",
+      source: "Map004 E2 P2 → E32：マイト固定イベント2",
+      eligible: fixedEvent2Available,
+      reason: fixedEvent2Available
+        ? "event 2 prerequisites are satisfied"
+        : "requires quingTown, completed event 1, affection > 39, first talk in time band, and no charm/negative mood",
+      event: createMaitFixedEvent2(gameState),
+    },
+    {
+      id: MAIT_EVENT_IDS.sleeping,
+      priority: 700,
+      kind: "sleeping",
+      source: "CE 2／Map102 E2：就寝中",
+      eligible: sleeping,
+      reason: sleeping
+        ? "sleeping state or Mait home sleeping time is active"
+        : "sleeping condition is inactive",
+      event: createMaitSleepingEvent(gameState),
+    },
+    {
+      id: MAIT_EVENT_IDS.avoiding,
+      priority: 600,
+      kind: "avoiding",
+      source: "CE 2：主人公を避ける",
+      eligible: character.relationship.avoidsProtagonist,
+      reason: `characters.03.relationship.avoidsProtagonist = ${character.relationship.avoidsProtagonist}`,
+      event: maitAvoidingEvent,
+    },
+    {
+      id: MAIT_EVENT_IDS.busy,
+      priority: 500,
+      kind: "busy",
+      source: "CE 2：デート／個別行動中",
+      eligible: busy,
+      reason: busy
+        ? "characters.03.activity.datingProtagonist or inPrivateInteraction = true"
+        : "busy activity flags are false",
+      event: maitBusyEvent,
+    },
+    {
+      id: "mait-unacquainted-contact",
+      priority: 100,
+      kind: reversePickupSelected ? "reversePickup" : "firstContact",
+      source: reversePickupSelected
+        ? "Map004 E3 → CE 57 → CE 2 → CE 11：逆ナン"
+        : "CE 2 → CE 12：通常の初回搭話（逆ナン不成立後）",
+      eligible: !character.relationship.acquainted,
+      reason: !reversePickupAvailable
+        ? "unacquainted contact entry: reverse-pickup condition is inactive; use ordinary first contact"
+        : `unacquainted contact entry: reverse-pickup roll ${reversePickupSelected ? "succeeded" : "failed"}; selected ${reversePickupSelected ? "reverse pickup" : "ordinary first contact"}`,
+      event: contactEvent,
+    },
+    {
+      id: "mait-conversation-fallback",
+      priority: 0,
+      kind: "conversationFallback",
+      source: "CE 128 → CE 2：一般会話 fallback",
+      eligible: character.relationship.acquainted,
+      reason: `characters.03.relationship.acquainted = ${character.relationship.acquainted}`,
+      event: null,
+    },
+  ];
+  return rules.sort(
+    (left, right) => right.priority - left.priority || left.id.localeCompare(right.id),
+  );
+}
+
+function resolveCharacterEncounterRules(
+  characterId: string,
+  gameState: GameState,
+  sourceLocationId: string,
+) {
+  return characterId === "03"
+    ? resolveMaitEncounterRules(gameState, sourceLocationId)
+    : [];
+}
+
+export function inspectCharacterEncounterCandidates(
+  characterId: string,
+  gameState: GameState,
+  sourceLocationId: string,
+): EncounterCandidateDiagnostic[] {
+  const context: EventContext = {
+    primaryCharacterId: characterId,
+    secondaryCharacterIds: [],
+    sourceLocationId,
+  };
+  const rules = resolveCharacterEncounterRules(characterId, gameState, sourceLocationId);
+  const selectedRule = rules.find((rule) =>
+    rule.eligible && (!rule.event || meetsEventConditions(rule.event.conditions, gameState, context)),
+  );
+  return rules.map((rule) => {
+    const { event: _event, ...diagnostic } = rule;
+    return {
+      ...diagnostic,
+      selected: rule === selectedRule,
+    };
+  });
+}
+
+export function getEventDefinition(eventId: string, gameState?: GameState) {
+  if (eventId === MAIT_EVENT_IDS.firstContact && gameState) {
+    return createMaitFirstContactEvent(
+      gameState.protagonist.name || DEFAULT_PROTAGONIST_NAME,
+      gameState,
+      gameState.world.locationId,
+    );
+  }
+  if (eventId === MAIT_EVENT_IDS.reversePickup && gameState) {
+    return createMaitReversePickupEvent(gameState.protagonist.name || DEFAULT_PROTAGONIST_NAME, gameState);
+  }
+  return storyEvents[eventId] ??
+    (eventId === MAIT_EVENT_IDS.rivalBarrier ? createMaitRivalBarrierEvent(gameState) : null) ??
+    (eventId === MAIT_EVENT_IDS.otherDate ? createMaitOtherDateEvent(gameState) : null) ??
+    (eventId === MAIT_EVENT_IDS.fixedEvent1 ? createMaitFixedEvent1() : null) ??
+    (eventId === MAIT_EVENT_IDS.fixedEvent2 ? createMaitFixedEvent2(gameState) : null) ??
+    (eventId === MAIT_EVENT_IDS.sleeping ? createMaitSleepingEvent(gameState) : null) ??
+    (eventId === MAIT_EVENT_IDS.busy ? maitBusyEvent : null) ??
+    (eventId === MAIT_EVENT_IDS.avoiding ? maitAvoidingEvent : null);
 }
 
 export function getDialogueLayoutCheckEvents() {
-  return Object.values(storyEvents).filter((event) => event.enforceDialogueLayout);
+  const highRelationState = createInitialGameState();
+  highRelationState.characters["03"].parameters.affection = 40;
+  return [
+    worldIntroductionEvent,
+    createTournamentIntroductionEvent("主人公"),
+    createPrologueEvent("主人公"),
+    ...Object.values(storyEvents),
+    createMaitRivalBarrierEvent(),
+    createMaitOtherDateEvent(),
+    createMaitOtherDateEvent(highRelationState),
+    createMaitFixedEvent1(),
+    createMaitFixedEvent2(),
+    createMaitSleepingEvent(),
+    maitBusyEvent,
+    maitAvoidingEvent,
+    createMaitFirstContactEvent("主人公"),
+    createMaitReversePickupEvent("主人公"),
+  ];
 }
 
 export function resolveCharacterEncounter(
@@ -207,8 +477,48 @@ export function resolveCharacterEncounter(
     secondaryCharacterIds: [],
     sourceLocationId,
   };
-  const candidates = (characterEncounterEventIds[characterId] ?? [])
-    .map((eventId) => getEventDefinition(eventId))
-    .filter((event): event is EventDefinition => event !== null);
+  const candidates = resolveCharacterEncounterRules(characterId, gameState, sourceLocationId)
+    .filter((candidate) => candidate.eligible && candidate.event)
+    .map((candidate) => candidate.event!);
   return resolveEventByPriority(candidates, gameState, context);
+}
+
+export function resolveCharacterGreeting(
+  characterId: string,
+  gameState: GameState,
+  endingAfterGreeting = false,
+): DialoguePageContent[] {
+  if (characterId === "03") return resolveGreetingDialogue(gameState, characterId, maitGreetingDialogue, endingAfterGreeting);
+  if (characterId === "04") return resolveGreetingDialogue(gameState, characterId, {
+    ...keithGreetingDialogue,
+    createPage: (lines) => ({ lines: lines.map((line) => [{ text: line }]) }),
+  });
+  return [{ lines: [[{ text: "……" }], [{ text: "…………" }]] }];
+}
+
+export function prepareCharacterConversation(
+  gameState: GameState,
+  characterId: string,
+) {
+  const character = gameState.characters[characterId];
+  if (!character) throw new Error(`Unknown characterId: ${characterId}`);
+  const departureCancelled = cancelPendingHaremDepartureForCharacter(
+    gameState,
+    characterId,
+  );
+  const prepared = {
+    ...departureCancelled,
+    characters: {
+      ...departureCancelled.characters,
+      [characterId]: {
+        ...character,
+        daily: {
+          ...character.daily,
+          talked: true,
+          talkedInCurrentTimeBand: true,
+        },
+      },
+    },
+  };
+  return advanceWorldTurns(prepared, 1);
 }

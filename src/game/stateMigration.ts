@@ -45,6 +45,20 @@ function stringOr(value: unknown, fallback: string) {
   return typeof value === "string" ? value : fallback;
 }
 
+const PREFERRED_PROTAGONIST_TYPE_MIGRATION: Record<string, PreferredProtagonistType> = {
+  cruel: "dom",
+  cold: "cool",
+  cheerful: "bright",
+  gentle: "gentle",
+  dom: "dom",
+  bright: "bright",
+  cool: "cool",
+};
+
+function migratePreferredProtagonistType(value: unknown): PreferredProtagonistType | null {
+  return PREFERRED_PROTAGONIST_TYPE_MIGRATION[String(value)] ?? null;
+}
+
 function migrateVersionOne(value: UnknownRecord): GameState {
   const playthroughId = stringOr(value.playthroughId, "legacy-save");
   const createdAt = stringOr(value.createdAt, new Date(0).toISOString());
@@ -67,9 +81,9 @@ function migrateVersionOne(value: UnknownRecord): GameState {
     oldProtagonist.activityAxis,
     base.protagonist.activityAxis,
   );
-  base.protagonist.warmthAxis = numberOr(
-    oldProtagonist.warmthAxis,
-    base.protagonist.warmthAxis,
+  base.protagonist.coldAxis = numberOr(
+    oldProtagonist.coldAxis,
+    numberOr(oldProtagonist.warmthAxis, base.protagonist.coldAxis),
   );
   base.protagonist.technique = {
     p: numberOr(oldTechnique.p, base.protagonist.technique.p),
@@ -121,10 +135,10 @@ function migrateVersionOne(value: UnknownRecord): GameState {
     if (["N", "B", "A", "M", "S"].includes(String(oldCharacter.kinkType))) {
       target.kinkType = oldCharacter.kinkType as KinkType;
     }
-    if (["cruel", "cold", "cheerful", "gentle"].includes(String(oldCharacter.preferredProtagonistType))) {
-      target.preferredProtagonistType =
-        oldCharacter.preferredProtagonistType as PreferredProtagonistType;
-    }
+    const preferredProtagonistType = migratePreferredProtagonistType(
+      oldCharacter.preferredProtagonistType,
+    );
+    if (preferredProtagonistType) target.preferredProtagonistType = preferredProtagonistType;
     if (typeof oldCharacter.outfitId === "string") {
       target.outfitId = oldCharacter.outfitId;
     }
@@ -257,54 +271,126 @@ function migrateVersionFive(value: UnknownRecord): GameState {
   return migrated as unknown as GameState;
 }
 
+function migrateVersionSix(value: UnknownRecord): GameState {
+  const migrated = structuredClone(value) as UnknownRecord;
+  const characters = isRecord(migrated.characters) ? migrated.characters : {};
+  for (const characterId of characterIds) {
+    const character = isRecord(characters[characterId])
+      ? characters[characterId]
+      : null;
+    if (!character) continue;
+    const daily = isRecord(character.daily) ? character.daily : {};
+    const relationship = isRecord(character.relationship)
+      ? character.relationship
+      : {};
+    character.relationship = {
+      ...relationship,
+      refusedApproach:
+        typeof daily.refusedApproach === "boolean"
+          ? daily.refusedApproach
+          : false,
+    };
+    delete daily.refusedApproach;
+    character.daily = daily;
+  }
+  migrated.schemaVersion = 7;
+  return migrated as unknown as GameState;
+}
+
+function migrateVersionSeven(value: UnknownRecord): GameState {
+  const migrated = structuredClone(value) as UnknownRecord;
+  const characters = isRecord(migrated.characters) ? migrated.characters : {};
+  for (const characterId of characterIds) {
+    const character = isRecord(characters[characterId]) ? characters[characterId] : null;
+    if (!character) continue;
+    const preferredProtagonistType = migratePreferredProtagonistType(
+      character.preferredProtagonistType,
+    );
+    if (preferredProtagonistType) character.preferredProtagonistType = preferredProtagonistType;
+  }
+  const rival = isRecord(migrated.rival) ? migrated.rival : null;
+  if (rival) {
+    const preferredProtagonistType = migratePreferredProtagonistType(
+      rival.preferredProtagonistType,
+    );
+    if (preferredProtagonistType) rival.preferredProtagonistType = preferredProtagonistType;
+  }
+  migrated.schemaVersion = 8;
+  return migrated as unknown as GameState;
+}
+
+function migrateVersionEight(value: UnknownRecord): GameState {
+  const migrated = structuredClone(value) as UnknownRecord;
+  const characters = isRecord(migrated.characters) ? migrated.characters : {};
+  for (const characterId of characterIds) {
+    const character = isRecord(characters[characterId]) ? characters[characterId] : null;
+    if (!character) continue;
+    const relationship = isRecord(character.relationship) ? character.relationship : {};
+    character.relationship = {
+      ...relationship,
+      ignoredReversePickup:
+        typeof relationship.ignoredReversePickup === "boolean"
+          ? relationship.ignoredReversePickup
+          : false,
+    };
+  }
+  migrated.schemaVersion = 9;
+  return migrated as unknown as GameState;
+}
+
+function migrateVersionNine(value: UnknownRecord): GameState {
+  const migrated = structuredClone(value) as UnknownRecord;
+  const world = isRecord(migrated.world) ? migrated.world : {};
+  migrated.world = {
+    ...world,
+    locationPrivacy: world.locationPrivacy === "secluded" ? "secluded" : "public",
+  };
+  migrated.schemaVersion = 10;
+  return migrated as unknown as GameState;
+}
+
+function migrateVersionTen(value: UnknownRecord): GameState {
+  const migrated = structuredClone(value) as UnknownRecord;
+  const protagonist = isRecord(migrated.protagonist) ? migrated.protagonist : {};
+  migrated.protagonist = {
+    ...protagonist,
+    arousal: numberOr(protagonist.arousal, 0),
+  };
+  migrated.schemaVersion = 11;
+  return migrated as unknown as GameState;
+}
+
 export function migrateGameState(value: unknown): GameState {
   if (isGameState(value)) return structuredClone(value);
   if (!isRecord(value)) {
     throw new Error("対応していないセーブデータです：gameState is not an object");
   }
-  if (value.schemaVersion === 1) {
-    const migrated = migrateVersionOne(value);
-    const current = migrateVersionFive(
-      migrateVersionFour(
-        migrateVersionThree(
-          migrateVersionTwo(migrated as unknown as UnknownRecord) as unknown as UnknownRecord,
-        ) as unknown as UnknownRecord,
-      ) as unknown as UnknownRecord,
-    );
-    assertGameState(current);
-    return current;
+  const migrations: Readonly<Record<number, (candidate: UnknownRecord) => GameState>> = {
+    1: migrateVersionOne,
+    2: migrateVersionTwo,
+    3: migrateVersionThree,
+    4: migrateVersionFour,
+    5: migrateVersionFive,
+    6: migrateVersionSix,
+    7: migrateVersionSeven,
+    8: migrateVersionEight,
+    9: migrateVersionNine,
+    10: migrateVersionTen,
+  };
+  let migrated = structuredClone(value) as UnknownRecord;
+  while (migrated.schemaVersion !== GAME_STATE_SCHEMA_VERSION) {
+    const schemaVersion = migrated.schemaVersion;
+    const migrate = typeof schemaVersion === "number" ? migrations[schemaVersion] : undefined;
+    if (!migrate) {
+      throw new Error(
+        `対応していないセーブデータです：schemaVersion ${String(schemaVersion)} は読み込めません。`,
+      );
+    }
+    migrated = migrate(migrated) as unknown as UnknownRecord;
   }
-  if (value.schemaVersion === 2) {
-    const migrated = migrateVersionTwo(value);
-    const current = migrateVersionFive(
-      migrateVersionFour(
-        migrateVersionThree(migrated as unknown as UnknownRecord) as unknown as UnknownRecord,
-      ) as unknown as UnknownRecord,
-    );
-    assertGameState(current);
-    return current;
-  }
-  if (value.schemaVersion === 3) {
-    const migrated = migrateVersionThree(value);
-    const current = migrateVersionFive(
-      migrateVersionFour(migrated as unknown as UnknownRecord) as unknown as UnknownRecord,
-    );
-    assertGameState(current);
-    return current;
-  }
-  if (value.schemaVersion === 4) {
-    const current = migrateVersionFive(migrateVersionFour(value) as unknown as UnknownRecord);
-    assertGameState(current);
-    return current;
-  }
-  if (value.schemaVersion === 5) {
-    const current = migrateVersionFive(value);
-    assertGameState(current);
-    return current;
-  }
-  throw new Error(
-    `対応していないセーブデータです：schemaVersion ${String(value.schemaVersion)} は読み込めません。`,
-  );
+  const current = migrated as unknown as GameState;
+  assertGameState(current);
+  return current;
 }
 
 export function isCurrentGameState(value: unknown): value is GameState {

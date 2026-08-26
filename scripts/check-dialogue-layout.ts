@@ -1,11 +1,7 @@
 import { getDialogueLayoutCheckEvents } from "../src/game/encounters";
-import { PROLOGUE_EVENT_ID, getOpeningEventDefinition } from "../src/content/story/opening";
 import { validateEventDefinition } from "../src/game/eventEngine";
 
-const events = [
-  ...getDialogueLayoutCheckEvents(),
-  getOpeningEventDefinition(PROLOGUE_EVENT_ID, "あいうえおかき"),
-].filter((event): event is NonNullable<typeof event> => event !== null);
+const events = getDialogueLayoutCheckEvents();
 
 const errors = events
   .map((event) => validateEventDefinition(event))

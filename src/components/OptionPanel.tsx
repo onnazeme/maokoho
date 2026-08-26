@@ -98,7 +98,7 @@ export default function OptionPanel({
                 type="button"
                 onClick={onOpenDeveloperTextEditor}
               >
-                {t("developerText.open", "開発用テキスト編集")}
+                {t("developerText.open", "開発用編集・監視")}
               </button>
             )}
             {showReturnToTitle && (

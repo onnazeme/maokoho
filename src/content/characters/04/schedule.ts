@@ -17,7 +17,7 @@ export const keithSchedule = defineSchedule({
     "06-09": locationSlot("keithHouse", 105, 7, { status: eating }),
     "09-12": locationSlot("quingCastleFirstFloorEntrance", 19, 13, { status: nearEntrance, allowedAllegiances: anywhere, hiddenWhenAvoiding: true }),
     "12-15": locationSlot("quingCastleFirstFloorDiningHall", 38, 5, { status: eating, allowedAllegiances: anywhere, hiddenWhenAvoiding: true }),
-    "15-18": locationSlot("eastOfQuingTown", 11, 16, { status: roadside, allowedAllegiances: anywhere, hiddenWhenAvoiding: true }),
+    "15-18": locationSlot("quingTownGate", 11, 16, { status: roadside, allowedAllegiances: anywhere, hiddenWhenAvoiding: true }),
     "18-21": locationSlot("quingCastleFirstFloorEntrance", 19, 13, { status: nearEntrance, allowedAllegiances: anywhere, hiddenWhenAvoiding: true }),
     "21-24": locationSlot("keithHouse", 105, 7, { status: atDesk }),
     "00-06": locationSlot("keithHouse", 105, 7, { status: sleeping }),

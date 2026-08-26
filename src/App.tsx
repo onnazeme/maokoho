@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import ConversationShell from "./components/ConversationShell";
 import FunctionalNpcDialogue from "./components/FunctionalNpcDialogue";
@@ -28,8 +28,14 @@ import {
 } from "./content/story/opening";
 import {
   getEventDefinition,
+  prepareCharacterConversation,
+  resolveCharacterGreeting,
   resolveCharacterEncounter,
 } from "./game/encounters";
+import { MAIT_EVENT_IDS } from "./content/characters/03/events";
+import { maitConversationDialogue } from "./content/characters/03/dialogue";
+import { keithConversationDialogue } from "./content/characters/04/dialogue";
+import { isConversationCommandAvailable, resolveConversationCommand, type CharacterConversationDialogue } from "./game/conversation";
 import {
   advanceEvent,
   cancelEvent,
@@ -48,6 +54,7 @@ import {
 } from "./game/openingFlow";
 import {
   locations,
+  resolveLocationDisplayName,
   type CharacterPresence,
   type Destination,
   type FunctionalNpcPresence,
@@ -63,6 +70,8 @@ import {
   getSaveEligibilityContext,
   openSaveLoadSession,
   restartConversationSession,
+  recordConversationCommand,
+  setConversationCommandLayer,
   advanceConversationSession,
   updateEventSession,
   type GameSession,
@@ -88,6 +97,7 @@ import {
 import { getWorldClock } from "./game/time";
 import { WorldPresence } from "./game/worldPresence";
 import { resolveAtmosphere } from "./game/atmosphere";
+import { DEFAULT_PROTAGONIST_NAME } from "./config/gameDefaults";
 import {
   clearBystanderRotation,
   createBystanderRotation,
@@ -121,7 +131,7 @@ function eventForSession(
     ? getOpeningEventDefinition(
         runtime.eventId,
         protagonistDisplayName,
-      ) ?? getEventDefinition(runtime.eventId)
+      ) ?? getEventDefinition(runtime.eventId, gameState)
     : null;
 }
 
@@ -146,11 +156,15 @@ function App() {
     atmosphere: Atmosphere;
     gameState: GameState;
   } | null>(null);
+  const [previousAtmosphere, setPreviousAtmosphere] = useState<Atmosphere | null>(null);
+  const [atmosphereTransitioning, setAtmosphereTransitioning] = useState(false);
   const [developerTextOpen, setDeveloperTextOpen] = useState(false);
+  const [developerMonitorEpoch, setDeveloperMonitorEpoch] = useState(0);
   const [loadingPhase, setLoadingPhase] = useState<LoadingPhase | null>(null);
   const loadingActionRef = useRef<(() => void) | null>(null);
   const crossfadeActiveRef = useRef(false);
   const bystanderRotationRef = useRef(createBystanderRotation());
+  const developerTextAvailable = isLocalDeveloperTextAvailable();
 
   const runLoadingTransition = (action: () => void) => {
     if (loadingPhase || crossfadeActiveRef.current) return;
@@ -220,6 +234,10 @@ function App() {
   const primaryCharacterId = "interaction" in session
     ? session.interaction.primaryCharacterId
     : null;
+
+  const resetDeveloperMonitor = () => {
+    setDeveloperMonitorEpoch((current) => current + 1);
+  };
   const resolvedAtmosphere = resolveAtmosphere(
     gameState,
     worldPresence,
@@ -230,6 +248,20 @@ function App() {
     ? debugAtmosphereOverride.atmosphere
     : null;
   const atmosphere = debugAtmosphere ?? resolvedAtmosphere;
+  const atmosphereRef = useRef(atmosphere);
+
+  useLayoutEffect(() => {
+    const previous = atmosphereRef.current;
+    if (previous === atmosphere) return;
+    atmosphereRef.current = atmosphere;
+    setPreviousAtmosphere(previous);
+    setAtmosphereTransitioning(true);
+    const timeout = window.setTimeout(() => {
+      setPreviousAtmosphere((current) => (current === previous ? null : current));
+      setAtmosphereTransitioning(false);
+    }, 760);
+    return () => window.clearTimeout(timeout);
+  }, [atmosphere]);
   const searchCandidates = useMemo(
     () => resolveSearchCandidates(gameState),
     [gameState.world.recentSearchedCharacterIds, gameState.world.recentEncounteredCharacterIds, gameState.characters],
@@ -246,7 +278,7 @@ function App() {
   }, [gameState.world.totalTurns]);
   const mp = gameState.protagonist.currentMp;
   const protagonistDisplayName =
-    gameState.protagonist.name || t("protagonist.defaultName", "主人公");
+    gameState.protagonist.name || DEFAULT_PROTAGONIST_NAME;
   const saveContext: SaveEligibilityContext = getSaveEligibilityContext(session);
   const saveEligibility = canSave(saveContext);
   const saveSummary: SaveSummary = {
@@ -310,7 +342,7 @@ function App() {
       startOpeningEvent(
         createPrologueEvent(
           result.gameState.protagonist.name ||
-            t("protagonist.defaultName", "主人公"),
+            DEFAULT_PROTAGONIST_NAME,
         ),
         result.gameState,
       );
@@ -349,8 +381,8 @@ function App() {
       setNotice("");
       setSession(createEventSession(result.runtime!));
     };
-    if (event.presentation === "functionalNpc") applyEvent();
-    else runCrossfade(applyEvent);
+    if (event.presentation === "specialEvent") runCrossfade(applyEvent);
+    else applyEvent();
   };
 
   const selectDestination = (destination: Destination) => {
@@ -368,7 +400,7 @@ function App() {
   };
 
   const beginFunctionalNpcEvent = (npc: FunctionalNpcPresence) => {
-    const event = getEventDefinition(npc.storyEventId);
+    const event = getEventDefinition(npc.storyEventId, gameState);
     if (!event) {
       setNotice(t("exploration.notice.eventPreparing", "このイベントは準備中です。"));
       return;
@@ -380,21 +412,63 @@ function App() {
     });
   };
 
-  const beginCharacterEncounter = (character: CharacterPresence) => {
-    const encounteredState = recordEncounteredCharacter(gameState, character.id);
-    const interaction = createInteraction(character.id, location.id);
-    const event = resolveCharacterEncounter(character.id, gameState, location.id);
+  const beginCharacterInteraction = (
+    character: CharacterPresence,
+    interaction: ReturnType<typeof createInteraction>,
+    sourceState: GameState,
+  ) => {
+    const event = resolveCharacterEncounter(
+      character.id,
+      sourceState,
+      interaction.sourceLocationId,
+    );
     if (event) {
-      beginEvent(event, {
-        primaryCharacterId: character.id,
-        secondaryCharacterIds: interaction.secondaryCharacterIds,
-        sourceLocationId: interaction.sourceLocationId,
-      }, encounteredState);
+      beginEvent(event, interaction, sourceState);
       return;
     }
-    setGameState(encounteredState);
+    const conversationState = prepareCharacterConversation(
+      sourceState,
+      character.id,
+    );
+    const remainsAtLocation = resolveLocationCharacters(
+      interaction.sourceLocationId,
+      WorldPresence.refreshAll(conversationState),
+    ).some((presentCharacter) => presentCharacter.id === character.id);
+    setGameState(conversationState);
     setNotice("");
-    setSession(createConversationSession(interaction, ["……", "…………"]));
+    setSession(
+      createConversationSession(
+        interaction,
+        resolveCharacterGreeting(character.id, conversationState, !remainsAtLocation),
+        character,
+        { endAfterPages: !remainsAtLocation },
+      ),
+    );
+  };
+
+  const beginCharacterEncounter = (character: CharacterPresence) => {
+    const encounteredState = recordEncounteredCharacter(gameState, character.id);
+    beginCharacterInteraction(
+      character,
+      createInteraction(character.id, location.id),
+      encounteredState,
+    );
+  };
+
+  const resumeCharacterEncounter = (
+    interaction: ReturnType<typeof createInteraction>,
+    sourceState: GameState,
+  ) => {
+    const character = resolveLocationCharacters(
+      interaction.sourceLocationId,
+      WorldPresence.refreshAll(sourceState),
+    ).find((presentCharacter) => presentCharacter.id === interaction.primaryCharacterId);
+    if (character) beginCharacterInteraction(character, interaction, sourceState);
+    else {
+      setGameState(sourceState);
+      setSession(createExplorationSession());
+      setNotice(t("event.notice.startFailed", "イベントを開始できません。"));
+    }
   };
 
   const openSearch = () => {
@@ -448,9 +522,19 @@ function App() {
       runLoadingTransition(() => finishEvent(result, event.id));
       return;
     }
+    if (
+      !result.runtime &&
+      !result.error &&
+      event.id === MAIT_EVENT_IDS.rivalBarrier &&
+      session.mode === "encounter" &&
+      result.gameState.characters["03"]?.relationship.rivalBarrier === false
+    ) {
+      resumeCharacterEncounter(session.interaction, result.gameState);
+      return;
+    }
     if (!result.runtime) {
-      if (event.presentation === "functionalNpc") finishEvent(result, event.id);
-      else runCrossfade(() => finishEvent(result, event.id));
+      if (event.presentation === "specialEvent") runCrossfade(() => finishEvent(result, event.id));
+      else finishEvent(result, event.id);
       return;
     }
     finishEvent(result, event.id);
@@ -496,7 +580,11 @@ function App() {
 
   const abortActiveEvent = () => {
     const finish = () => finishEvent(cancelEvent(gameState));
-    if (session.mode === "functionalNpc") finish();
+    const activeEvent = getActiveEventRuntime(session);
+    const event = activeEvent
+      ? eventForSession(session, gameState, protagonistDisplayName)
+      : null;
+    if (!event || event.presentation !== "specialEvent") finish();
     else runCrossfade(finish);
   };
 
@@ -526,11 +614,97 @@ function App() {
       });
       return;
     }
-    setSession(restartConversationSession(session, ["……"]));
+    if (commandId === "compliment") {
+      setSession(setConversationCommandLayer(session, "compliment"));
+      return;
+    }
+    if (commandId === "talk") {
+      setSession(setConversationCommandLayer(session, "talk"));
+      return;
+    }
+    if (commandId === "approach") {
+      setSession(setConversationCommandLayer(session, "approach"));
+      return;
+    }
+    if (commandId === "touch") {
+      setSession(setConversationCommandLayer(session, "touch"));
+      return;
+    }
+    if (commandId === "love") {
+      setSession(setConversationCommandLayer(session, "love"));
+      return;
+    }
+    if (commandId === "tease") {
+      setSession(setConversationCommandLayer(session, "tease"));
+      return;
+    }
+    if (commandId === "back") {
+      const parentLayer = session.conversation.commandLayer === "touch" || session.conversation.commandLayer === "love" || session.conversation.commandLayer === "tease" || session.conversation.commandLayer === "compliment"
+        ? "approach"
+        : "root";
+      setSession(setConversationCommandLayer(session, parentLayer));
+      return;
+    }
+    const dialogueByCharacter: Record<string, CharacterConversationDialogue> = {
+      "03": maitConversationDialogue,
+      "04": keithConversationDialogue,
+    };
+    const dialogue = dialogueByCharacter[session.interaction.primaryCharacterId];
+    const resolvedCommandId = commandId.startsWith("compliment-")
+      ? `compliment:${commandId.slice("compliment-".length)}`
+      : commandId.startsWith("talk-") ? `talk:${commandId.slice("talk-".length)}`
+      : commandId.startsWith("touch-") ? `touch:${commandId.slice("touch-".length)}`
+      : commandId.startsWith("love-") ? `love:${commandId.slice("love-".length)}`
+      : commandId.startsWith("tease-") ? `tease:${commandId.slice("tease-".length)}` : commandId;
+    if (!dialogue || ![
+      "talk:place", "talk:trend", "talk:hobby", "talk:love", "talk:erotic",
+      "touch:subtle", "touch:gentle", "touch:hug", "touch:kiss",
+      "love:hint", "love:joking", "love:pressure", "love:straight", "love:passionate",
+      "tease:light", "tease:scold", "tease:hurt", "tease:eroticCommand", "tease:humiliatingCommand",
+      "compliment:cute", "compliment:kind", "compliment:cool", "compliment:beautiful", "compliment:effort",
+    ].includes(resolvedCommandId)) {
+      return;
+    }
+    const selectedCharacter = gameState.characters[session.interaction.primaryCharacterId];
+    if (!selectedCharacter || !isConversationCommandAvailable(selectedCharacter, resolvedCommandId as import("./game/conversation").ConversationCommandId)) return;
+    const result = resolveConversationCommand(
+      gameState,
+      session.interaction.primaryCharacterId,
+      resolvedCommandId as import("./game/conversation").ConversationCommandId,
+      dialogue,
+      {
+        previousCommandId: session.conversation.previousCommandId,
+        usedPlaceSpecific: session.conversation.usedPlaceSpecific,
+        excitement: session.conversation.excitement,
+        atmosphere,
+        locationId: session.interaction.sourceLocationId,
+        locationName: resolveLocationDisplayName(session.interaction.sourceLocationId, gameState),
+        locationPrivacy: gameState.world.locationPrivacy,
+      },
+    );
+    setGameState(result.gameState);
+    const resultSession = recordConversationCommand(
+      restartConversationSession(session, result.pages),
+      result.commandId,
+      result.excitement,
+      result.usedPlaceSpecific,
+    );
+    // CE24 V28=112: after the third love-expression use, the child menu is
+    // exhausted and the next visible choices are the parent アプローチ menu.
+    if (resolvedCommandId.startsWith("love:")) {
+      const loveTotal = (["hint", "joking", "pressure", "straight", "passionate"] as const)
+        .reduce((sum, id) => sum + (result.gameState.characters[session.interaction.primaryCharacterId].daily.commandCounts[`love:${id}`] ?? 0), 0);
+      if (loveTotal >= 3) {
+        setSession(setConversationCommandLayer(resultSession, "approach"));
+        return;
+      }
+    }
+    setSession(resultSession);
   };
 
   const loadGame = (loadedState: GameState) => {
     runLoadingTransition(() => {
+      resetDeveloperMonitor();
       clearBystanderRotation(bystanderRotationRef.current);
       setGameState(loadedState);
       setSession(createExplorationSession());
@@ -543,6 +717,7 @@ function App() {
   const returnToTitle = () => {
     setOptionOpen(false);
     runLoadingTransition(() => {
+      resetDeveloperMonitor();
       clearBystanderRotation(bystanderRotationRef.current);
       setGameState(createInitialGameState());
       setSession(createExplorationSession());
@@ -598,10 +773,7 @@ function App() {
   );
   const conversationCharacter =
     session.mode === "conversation"
-      ? visibleCharacters.find(
-          (character) =>
-            character.id === session.interaction.primaryCharacterId,
-        ) ?? null
+      ? session.character
       : null;
 
   let content;
@@ -610,6 +782,7 @@ function App() {
       <TitleScreen
         onNewGame={() => {
           runLoadingTransition(() => {
+            resetDeveloperMonitor();
             const newGame = createInitialGameState();
             setTitleLoadOpen(false);
             startOpeningEvent(worldIntroductionEvent, newGame);
@@ -745,10 +918,13 @@ function App() {
     );
   }
 
-  const developerTextAvailable = isLocalDeveloperTextAvailable();
-
   return (
-    <main className="game-shell" data-atmosphere={atmosphere}>
+    <main
+      className="game-shell"
+      data-atmosphere={atmosphere}
+      data-atmosphere-previous={previousAtmosphere ?? "none"}
+      data-atmosphere-transition={atmosphereTransitioning ? "true" : "false"}
+    >
       <div className={`developer-workspace${developerTextOpen ? " is-open" : ""}`}>
       <section className="game-frame" aria-label={t("game.screen", "ゲーム画面")}>
         <div className="screen-content">
@@ -797,9 +973,16 @@ function App() {
           />
         )}
       </section>
-      {developerTextOpen && developerTextAvailable && DeveloperTextEditor && (
+      {developerTextAvailable && DeveloperTextEditor && (
         <Suspense fallback={null}>
-          <DeveloperTextEditor onClose={() => setDeveloperTextOpen(false)} />
+          <DeveloperTextEditor
+            open={developerTextOpen}
+            monitorEpoch={developerMonitorEpoch}
+            gameState={gameState}
+            session={session}
+            onGameStateChange={(nextGameState) => setGameState(nextGameState)}
+            onClose={() => setDeveloperTextOpen(false)}
+          />
         </Suspense>
       )}
       </div>

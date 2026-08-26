@@ -1,5 +1,6 @@
 import type { ActiveEventRuntime } from "./eventEngine";
 import { pageFromPlainText, type DialoguePageContent } from "./dialogue";
+import type { CharacterPresence } from "./locations";
 
 export type AppMode =
   | "exploration"
@@ -21,6 +22,12 @@ export interface ConversationRuntime {
   pages: DialoguePageContent[];
   pageIndex: number;
   commandReady: boolean;
+  endAfterPages?: boolean;
+  commandLayer?: "root" | "talk" | "approach" | "compliment" | "touch" | "love" | "tease";
+  previousCommandId?: import("./conversation").ConversationCommandId | null;
+  excitement?: number;
+  /** CE2/CE132 S125: location-specific conversation was already used this contact. */
+  usedPlaceSpecific?: boolean;
 }
 
 export type GameSession =
@@ -41,6 +48,7 @@ export type GameSession =
   | {
       mode: "conversation";
       interaction: RuntimeInteractionState;
+      character: CharacterPresence;
       conversation: ConversationRuntime;
     }
   | {
@@ -85,13 +93,25 @@ export function createEncounterSession(
 export function createConversationSession(
   interaction: RuntimeInteractionState,
   pages: DialoguePageContent[] | string[],
+  character: CharacterPresence,
+  options: { endAfterPages?: boolean } = {},
 ): GameSession {
   const normalizedPages = normalizeConversationPages(pages);
   if (normalizedPages.length === 0) throw new Error("Conversation requires at least one page.");
   return {
     mode: "conversation",
     interaction,
-    conversation: { pages: normalizedPages, pageIndex: 0, commandReady: false },
+    character,
+    conversation: {
+      pages: normalizedPages,
+      pageIndex: 0,
+      commandReady: !options.endAfterPages && normalizedPages.length === 1,
+      ...(options.endAfterPages ? { endAfterPages: true } : {}),
+      commandLayer: "root",
+      previousCommandId: null,
+      excitement: 0,
+      usedPlaceSpecific: false,
+    },
   };
 }
 
@@ -161,11 +181,13 @@ export function advanceConversationSession(session: GameSession): GameSession {
   }
   const { conversation } = session;
   if (conversation.pageIndex < conversation.pages.length - 1) {
+    const pageIndex = conversation.pageIndex + 1;
     return {
       ...session,
-      conversation: { ...conversation, pageIndex: conversation.pageIndex + 1 },
+      conversation: { ...conversation, pageIndex, commandReady: pageIndex === conversation.pages.length - 1 },
     };
   }
+  if (conversation.endAfterPages) return createExplorationSession();
   return {
     ...session,
     conversation: { ...conversation, commandReady: true },
@@ -181,8 +203,34 @@ export function restartConversationSession(
   if (normalizedPages.length === 0) throw new Error("Conversation requires at least one page.");
   return {
     ...session,
-    conversation: { pages: normalizedPages, pageIndex: 0, commandReady: false },
+    conversation: {
+      ...session.conversation,
+      pages: normalizedPages,
+      pageIndex: 0,
+      commandReady: normalizedPages.length === 1,
+    },
   };
+}
+
+export function recordConversationCommand(
+  session: GameSession,
+  commandId: import("./conversation").ConversationCommandId,
+  excitement: number,
+  usedPlaceSpecific: boolean | undefined = undefined,
+): GameSession {
+  if (session.mode !== "conversation") return session;
+  return {
+    ...session,
+    conversation: { ...session.conversation, previousCommandId: commandId, excitement, ...(usedPlaceSpecific === undefined ? {} : { usedPlaceSpecific }) },
+  };
+}
+
+export function setConversationCommandLayer(
+  session: GameSession,
+  commandLayer: NonNullable<ConversationRuntime["commandLayer"]>,
+): GameSession {
+  if (session.mode !== "conversation") return session;
+  return { ...session, conversation: { ...session.conversation, commandLayer, commandReady: true } };
 }
 
 export function openSaveLoadSession(

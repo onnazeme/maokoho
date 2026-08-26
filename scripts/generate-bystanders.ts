@@ -508,7 +508,7 @@ const conditionedVariants: ConditionedVariant[] = [
     conditions: [
       { kind: "weekday", operator: "notEquals", weekdays: ["wed", "fri"] },
       { kind: "characterExistence", characterId: "04", operator: "equals", value: "present" },
-      { kind: "characterLocation", characterId: "04", locationId: "eastOfQuingTown", operator: "notEquals" },
+      { kind: "characterLocation", characterId: "04", locationId: "quingTownGate", operator: "notEquals" },
     ],
   },
   {
@@ -518,7 +518,7 @@ const conditionedVariants: ConditionedVariant[] = [
     conditions: [
       { kind: "weekday", operator: "notEquals", weekdays: ["wed", "fri"] },
       { kind: "characterExistence", characterId: "04", operator: "equals", value: "present" },
-      { kind: "characterLocation", characterId: "04", locationId: "eastOfQuingTown", operator: "equals" },
+      { kind: "characterLocation", characterId: "04", locationId: "quingTownGate", operator: "equals" },
       { kind: "characterRelationship", characterId: "04", key: "acquainted", operator: "equals", value: true },
     ],
   },
@@ -529,7 +529,7 @@ const conditionedVariants: ConditionedVariant[] = [
     conditions: [
       { kind: "weekday", operator: "notEquals", weekdays: ["wed", "fri"] },
       { kind: "characterExistence", characterId: "04", operator: "equals", value: "present" },
-      { kind: "characterLocation", characterId: "04", locationId: "eastOfQuingTown", operator: "equals" },
+      { kind: "characterLocation", characterId: "04", locationId: "quingTownGate", operator: "equals" },
       { kind: "characterRelationship", characterId: "04", key: "acquainted", operator: "notEquals", value: true },
     ],
   },
@@ -738,6 +738,15 @@ const activeConditionedSourceIds = new Set(
 const activeConditionedVariants = conditionedVariants.filter((variant) =>
   mapIds.includes(parseLegacyId(variant.source).mapId),
 );
+
+// Map016 E16 is the shorter duplicate of Map011 E15's gatekeeper-A dialogue
+// after both maps were merged into quingTownGate. Keep its generated ID reserved
+// so unrelated bystander translation keys remain stable.
+const suppressedMergedBystanderSources = new Set(["map016-event16-page1"]);
+const speakerOverridesBySourceWindow = new Map<string, string>([
+  ["map011-event15-page1:4", "門番の女A"],
+  ["map016-event15-page1:1", "門番の女B"],
+]);
 const activeConditionedGroupVariants = conditionedGroupVariants.filter((variant) =>
   variant.sources.every((source) => mapIds.includes(parseLegacyId(source).mapId)),
 );
@@ -868,14 +877,18 @@ for (const variant of activeConditionedVariants) {
   const selectedTimeBands = (variant.timeBands ?? effective.timeBands).filter((band) => sourceBands.has(band));
   const windows = turnsFromMessageWindows(source.page);
   const selectedWindows = variant.windowIndexes.map((index) => windows[index]).filter((window): window is string[] => Boolean(window));
-  const turns = extractTurnsFromWindows(selectedWindows);
+  const rawTurns = extractTurnsFromWindows(selectedWindows);
+  const speakerOverride = speakerOverridesBySourceWindow.get(`${variant.source}:${variant.windowIndexes.join(",")}`);
+  const turns = speakerOverride ? rawTurns.map((turn) => ({ ...turn, speaker: speakerOverride })) : rawTurns;
   if (turns.length === 0 || selectedTimeBands.length === 0) {
     throw new Error(`Invalid conditioned bystander variant: ${variant.source}`);
   }
+  const id = `bystander-${String(generatedId++).padStart(3, "0")}`;
+  if (suppressedMergedBystanderSources.has(variant.source)) continue;
   generated.push({
     mapId: source.mapId,
     timeBands: selectedTimeBands,
-    id: `bystander-${String(generatedId++).padStart(3, "0")}`,
+    id,
     turns,
     conditions: [...effective.conditions, ...variant.conditions],
   });

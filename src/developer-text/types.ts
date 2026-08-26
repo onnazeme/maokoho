@@ -9,6 +9,7 @@ export type EditableTextKind =
   | "locationObject"
   | "bystanderSpeaker"
   | "bystanderText"
+  | "conversationText"
   | "uiLabel";
 
 export type EditableTextDescriptor =
@@ -17,7 +18,7 @@ export type EditableTextDescriptor =
       eventId: string;
       nodeId: string;
       pageIndex: number;
-      field: "speaker" | "lineText" | "runText" | "nodePages" | "choice";
+      field: "speaker" | "lineText" | "runText" | "nodePages" | "pageText" | "choice";
       lineIndex?: number;
       runIndex?: number;
       choiceId?: string;
@@ -34,6 +35,13 @@ export type EditableTextDescriptor =
       conversationId: string;
       turnIndex: number;
       field: "speaker" | "text";
+    }
+  | {
+      kind: "conversation";
+      characterId: string;
+      field: "pageText";
+      pageIndex: number;
+      context: "greeting" | "introduction";
     }
   | { kind: "ui"; source: "conversation" | "exploration"; key: string };
 

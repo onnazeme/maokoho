@@ -32,7 +32,7 @@ const zhTW: Record<string, string> = {
   "atmosphere.sad": "悲傷",
   "atmosphere.fear": "恐懼",
   "option.returnToTitle": "返回標題",
-  "developerText.open": "開發用文字編輯",
+  "developerText.open": "開發用編輯監測",
   "option.returnToTitle.confirm": "尚未存檔的進度將會消失。要返回標題嗎？",
   "loading.label": "載入中",
   "common.close": "關閉",

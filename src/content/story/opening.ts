@@ -57,7 +57,7 @@ function axisEffects(activityDelta = 0, warmthDelta = 0): EventEffect[] {
   if (warmthDelta !== 0) {
     effects.push({
       type: "adjustProtagonistAxis",
-      axis: "warmthAxis",
+      axis: "coldAxis",
       delta: warmthDelta,
     });
   }
@@ -69,6 +69,7 @@ export const worldIntroductionEvent: EventDefinition = {
   priority: 1000,
   presentation: "specialEvent",
   specialEventStyle: "narrative",
+  dialogueLayout: "fullScreenNarrative",
   defaultSceneId: "openingWorld",
   allowCancel: false,
   startNodeId: "world",
@@ -96,6 +97,7 @@ export function createTournamentIntroductionEvent(
     priority: 1000,
     presentation: "specialEvent",
     specialEventStyle: "narrative",
+    dialogueLayout: "fullScreenNarrative",
     defaultSceneId: "tournament",
     allowCancel: false,
     startNodeId: "tournament",
@@ -119,7 +121,6 @@ export function createPrologueEvent(protagonistName: string): EventDefinition {
     priority: 1000,
     presentation: "specialEvent",
     specialEventStyle: "storyDialogue",
-    enforceDialogueLayout: true,
     defaultSceneId: "throneRoom",
     allowCancel: false,
     startNodeId: "trial-question",
