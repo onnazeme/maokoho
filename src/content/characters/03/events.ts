@@ -419,7 +419,7 @@ export function createMaitFirstContactEvent(
       return { page: maitFirstContactResultDialogue[result.kind], affectionDelta: result.delta };
     },
     acquainted: maitFirstContactResultDialogue.acquainted,
-    profile: maitFirstContactResultDialogue.profile,
+    profile: [maitFirstContactResultDialogue.profile],
     rejected: (wasRefused, homeOrSleep) => wasRefused
       ? homeOrSleep ? maitContactDialogue.rejectedAfterPreviousHomeOrSleep : maitContactDialogue.rejectedAfterPreviousOutdoor
       : homeOrSleep ? maitContactDialogue.rejectedHomeOrSleep : maitContactDialogue.rejected,

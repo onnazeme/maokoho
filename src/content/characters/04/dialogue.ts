@@ -41,7 +41,10 @@ export const keithContactDialogue = {
   bad: narrationKeithPage(["悪い印象を与えた。"]),
   ordinary: narrationKeithPage(["まあまあの印象を与えた。"]),
   acquainted: narrationKeithPage(["キースと知り合った！"]),
-  profile: narrationKeithPage(["シモベ候補：キース", "巷で噂の美男騎士。騎士団のマドン的存在。", "真面目な性格で、騎士団長を尊敬している。"]),
+  profile: [
+    narrationKeithPage(["シモベ候補：キース", "巷で噂の美男騎士。", "騎士団のマドン的存在。"]),
+    narrationKeithPage(["真面目な性格で、", "騎士団長を尊敬している。"]),
+  ],
   /** CE15 cmd98–101: charm/servant/already-talked busy acceptance. */
   busyAccepted: keithPage(["勤務中ですが……仕方ありませんね。", "少しだけなら、まあ……。"], 0),
   /** CE15 cmd404–405: ordinary first busy refusal. */

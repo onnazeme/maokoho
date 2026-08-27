@@ -31,13 +31,40 @@ import {
   createMaitRivalBarrierEvent,
 } from "../content/characters/03/events";
 import { maitGreetingDialogue, resolveMaitReversePickupRate } from "../content/characters/03/dialogue";
-import { keithGreetingDialogue } from "../content/characters/04/dialogue";
-import { KEITH_EVENT_IDS, createKeithBusyEvent, createKeithFirstContactEvent } from "../content/characters/04/events";
+import { keithContactDialogue, keithGreetingDialogue } from "../content/characters/04/dialogue";
+import { createBusyContactEvent, createStandardFirstContactEvent, isDislikedContactApproach, isPreferredContactApproach, resolveStandardFirstContactImpression, resolveStandardFirstContactRate, resolveStandardSecondContactRate } from "./firstContact";
 import { isCharacterWorking } from "./working";
 import { resolveGreetingDialogue, type DialoguePageContent } from "./dialogue";
 import { DEFAULT_PROTAGONIST_NAME } from "../config/gameDefaults";
 
 const text = (value: string): EventTextRun => ({ text: value });
+const KEITH_EVENT_IDS = { firstContact: "keith-first-contact", busy: "keith-busy" } as const;
+
+function createKeithFirstContactEvent(gameState: GameState, sourceLocationId: string): EventDefinition {
+  return createStandardFirstContactEvent({
+    id: KEITH_EVENT_IDS.firstContact,
+    characterId: "04",
+    unknown: keithContactDialogue.unknown,
+    response: (state, approachId, afterRefusal) => afterRefusal ? keithContactDialogue.acceptedAfterRefusal : state && isPreferredContactApproach(state, "04", approachId) ? keithContactDialogue.acceptedPreferred : keithContactDialogue.acceptedDisliked,
+    impression: (state, approachId) => {
+      if (!state) return { page: keithContactDialogue.ordinary, affectionDelta: 0 };
+      const result = resolveStandardFirstContactImpression(state, "04", approachId);
+      return { page: keithContactDialogue[result.kind], affectionDelta: result.affectionDelta };
+    },
+    acquainted: keithContactDialogue.acquainted,
+    profile: keithContactDialogue.profile,
+    rejected: (wasRefused) => wasRefused ? keithContactDialogue.repeatedRejected : keithContactDialogue.rejected,
+    secondRejected: () => keithContactDialogue.secondRejected,
+    isHomeOrSleep: (state, locationId) => locationId === "keithHouse" || Boolean(state?.characters["04"].activity.sleeping),
+    acceptanceRate: (state, approachId) => resolveStandardFirstContactRate(state, "04", approachId),
+    secondAcceptanceRate: (state) => resolveStandardSecondContactRate(state, "04"),
+    responseAffectionDelta: (state, approachId, afterRefusal) => afterRefusal || !state ? 0 : isPreferredContactApproach(state, "04", approachId) ? 3 : isDislikedContactApproach(state, "04", approachId) ? 0 : 1,
+  }, gameState, sourceLocationId);
+}
+
+function createKeithBusyEvent(gameState: GameState): EventDefinition {
+  return createBusyContactEvent(KEITH_EVENT_IDS.busy, "04", gameState, { accepted: keithContactDialogue.busyAccepted, refused: keithContactDialogue.busyRefused, repeatedRefused: keithContactDialogue.busyRepeatedRefused });
+}
 const red = (value: string): EventTextRun => ({ text: value, emphasis: "redBold" });
 const guidePortrait = {
   imageUrl: assetUrl("assets/npcs/castle-guide.png"),

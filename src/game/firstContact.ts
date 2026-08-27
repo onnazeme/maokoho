@@ -1,5 +1,7 @@
 import type { EventDefinition, EventEffect, EventPage } from "./eventEngine";
-import type { GameState } from "./state";
+import type { GameState, PreferredProtagonistType } from "./state";
+import { resolveProtagonistPersonalityType } from "./protagonistPersonality";
+import { isCharacterWorking } from "./working";
 import {
   contactApproaches,
   contactApproachAxisEffects,
@@ -7,6 +9,54 @@ import {
   stateAfterContactApproach,
   type ContactApproachId,
 } from "../content/contactApproaches";
+
+/** CE12/14: the mapping is global; each character supplies only the saved per-round preference. */
+const preferredApproach: Record<PreferredProtagonistType, ContactApproachId> = {
+  dom: "assertive", cool: "cool", bright: "cheerful", gentle: "gentle",
+};
+const dislikedType: Record<PreferredProtagonistType, PreferredProtagonistType> = {
+  dom: "gentle", cool: "bright", bright: "cool", gentle: "dom",
+};
+const dislikedApproach: Record<PreferredProtagonistType, ContactApproachId> = {
+  dom: "gentle", cool: "cheerful", bright: "cool", gentle: "assertive",
+};
+
+export function isPreferredContactApproach(gameState: GameState, characterId: string, approachId: ContactApproachId) {
+  return approachId === preferredApproach[gameState.characters[characterId].preferredProtagonistType];
+}
+export function isDislikedContactApproach(gameState: GameState, characterId: string, approachId: ContactApproachId) {
+  return approachId === dislikedApproach[gameState.characters[characterId].preferredProtagonistType];
+}
+export function resolveStandardFirstContactRate(gameState: GameState, characterId: string, approachId: ContactApproachId) {
+  const character = gameState.characters[characterId];
+  const current = resolveProtagonistPersonalityType(gameState);
+  let rate = current === character.preferredProtagonistType ? 120 : current === dislikedType[character.preferredProtagonistType] ? 70 : 100;
+  if (isPreferredContactApproach(gameState, characterId, approachId)) rate += 30;
+  else if (isDislikedContactApproach(gameState, characterId, approachId)) rate -= 30;
+  // CE12: rigid / cool / tsundere are −20.  Only migrated validation actor 04 is rigid here.
+  if (characterId === "04") rate -= 20;
+  if (isCharacterWorking(gameState, characterId)) rate -= characterId === "04" ? 65 : 50;
+  return Math.max(0, rate);
+}
+export function resolveStandardSecondContactRate(gameState: GameState, characterId: string) {
+  const character = gameState.characters[characterId];
+  const current = resolveProtagonistPersonalityType(gameState);
+  let rate = current === character.preferredProtagonistType ? 140 : current === dislikedType[character.preferredProtagonistType] ? 70 : 110;
+  if (characterId === "04") rate -= 20;
+  if (isCharacterWorking(gameState, characterId)) rate -= characterId === "04" ? 95 : 80;
+  return Math.max(0, rate);
+}
+export function resolveStandardFirstContactImpression(gameState: GameState, characterId: string, approachId: ContactApproachId) {
+  const character = gameState.characters[characterId];
+  const preferred = isPreferredContactApproach(gameState, characterId, approachId);
+  const disliked = isDislikedContactApproach(gameState, characterId, approachId);
+  const current = resolveProtagonistPersonalityType(gameState);
+  if (preferred && current === character.preferredProtagonistType) return { kind: "excellent" as const, affectionDelta: 8 };
+  if (preferred) return { kind: "good" as const, affectionDelta: 4 };
+  if (disliked && current === dislikedType[character.preferredProtagonistType]) return { kind: "terrible" as const, affectionDelta: -5 };
+  if (disliked) return { kind: "bad" as const, affectionDelta: -3 };
+  return { kind: "ordinary" as const, affectionDelta: 2 };
+}
 
 /**
  * CE12's normal first-contact structure.  Character folders supply only
@@ -19,7 +69,8 @@ export interface FirstContactDefinition {
   response: (state: GameState | undefined, approachId: ContactApproachId, afterRefusal: boolean) => EventPage;
   impression: (state: GameState | undefined, approachId: ContactApproachId) => { page: EventPage; affectionDelta: number };
   acquainted: EventPage;
-  profile: EventPage;
+  /** CE12 profile display; a character's legacy profile may require multiple shared narrator pages. */
+  profile: readonly EventPage[];
   rejected: (wasRefused: boolean, homeOrSleep: boolean) => EventPage;
   secondRejected: (homeOrSleep: boolean) => EventPage;
   isHomeOrSleep: (state: GameState | undefined, sourceLocationId: string | null) => boolean;
@@ -69,7 +120,7 @@ export function createStandardFirstContactEvent(
     };
     const pages = (afterRefusal: boolean) => {
       const impression = definition.impression(postChoiceState, approach.id);
-      return [definition.response(postChoiceState, approach.id, afterRefusal), impression.page, definition.acquainted, definition.profile];
+      return [definition.response(postChoiceState, approach.id, afterRefusal), impression.page, definition.acquainted, ...definition.profile];
     };
     nodes[`accepted-${approach.id}`] = { id: `accepted-${approach.id}`, pages: pages(wasRefused), onEnterEffects: acceptedEffects(wasRefused), endReason: "completed" };
     const secondAccepted = !postChoiceState || Math.random() * 100 < definition.secondAcceptanceRate(postChoiceState, sourceLocationId);
