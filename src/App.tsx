@@ -430,6 +430,7 @@ function App() {
       sourceState,
       character.id,
     );
+    const alreadyTalkedToday = sourceState.characters[character.id]?.daily.talked === true;
     const remainsAtLocation = resolveLocationCharacters(
       interaction.sourceLocationId,
       WorldPresence.refreshAll(conversationState),
@@ -439,7 +440,10 @@ function App() {
     setSession(
       createConversationSession(
         interaction,
-        resolveCharacterGreeting(character.id, conversationState, !remainsAtLocation),
+        resolveCharacterGreeting(character.id, conversationState, !remainsAtLocation, {
+          alreadyTalkedToday,
+          locationId: interaction.sourceLocationId,
+        }),
         character,
         { endAfterPages: !remainsAtLocation },
       ),

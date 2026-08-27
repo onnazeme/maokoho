@@ -34,7 +34,7 @@ import { maitGreetingDialogue, resolveMaitReversePickupRate } from "../content/c
 import { keithContactDialogue, keithGreetingDialogue } from "../content/characters/04/dialogue";
 import { createBusyContactEvent, createStandardFirstContactEvent, isDislikedContactApproach, isPreferredContactApproach, resolveStandardFirstContactImpression, resolveStandardFirstContactRate, resolveStandardSecondContactRate } from "./firstContact";
 import { isCharacterWorking } from "./working";
-import { resolveGreetingDialogue, type DialoguePageContent } from "./dialogue";
+import { resolveGreetingDialogue, type DialoguePageContent, type GreetingResolutionOptions } from "./dialogue";
 import { DEFAULT_PROTAGONIST_NAME } from "../config/gameDefaults";
 
 const text = (value: string): EventTextRun => ({ text: value });
@@ -532,6 +532,8 @@ export function getEventDefinition(
 export function getDialogueLayoutCheckEvents() {
   const highRelationState = createInitialGameState();
   highRelationState.characters["03"].parameters.affection = 40;
+  const keithAfterRefusalState = createInitialGameState();
+  keithAfterRefusalState.characters["04"].relationship.refusedApproach = true;
   return [
     worldIntroductionEvent,
     createTournamentIntroductionEvent("主人公"),
@@ -547,6 +549,9 @@ export function getDialogueLayoutCheckEvents() {
     maitAvoidingEvent,
     createMaitFirstContactEvent("主人公"),
     createMaitReversePickupEvent("主人公"),
+    createKeithFirstContactEvent(createInitialGameState(), "castleFront"),
+    createKeithFirstContactEvent(keithAfterRefusalState, "castleFront"),
+    createKeithBusyEvent(createInitialGameState()),
   ];
 }
 
@@ -570,9 +575,10 @@ export function resolveCharacterGreeting(
   characterId: string,
   gameState: GameState,
   endingAfterGreeting = false,
+  options: GreetingResolutionOptions = {},
 ): DialoguePageContent[] {
-  if (characterId === "03") return resolveGreetingDialogue(gameState, characterId, maitGreetingDialogue, endingAfterGreeting);
-  if (characterId === "04") return resolveGreetingDialogue(gameState, characterId, keithGreetingDialogue, endingAfterGreeting);
+  if (characterId === "03") return resolveGreetingDialogue(gameState, characterId, maitGreetingDialogue, endingAfterGreeting, options);
+  if (characterId === "04") return resolveGreetingDialogue(gameState, characterId, keithGreetingDialogue, endingAfterGreeting, options);
   return [{ lines: [[{ text: "……" }], [{ text: "…………" }]] }];
 }
 

@@ -166,6 +166,9 @@ export const maitGreetingDialogue: CharacterGreetingDialogue = {
     desire: ["{{protagonist}}！", "会いに来てくれてうれしいよ！", "はぁ……やっぱり夢より本物のほうが", "もっとかっこいいな……えへへ"],
     submission: ["あっ、{{protagonist}}！　{{timeGreeting}}！", "あの、僕、いい子してたよ。", "ご褒美欲しいな、なんて……。"],
   },
+  /** CE9 cmd94／253: 元気中庸（マイト）同日再会。 */
+  sameDayNonServant: ["また会ったね。"],
+  sameDayServant: ["{{protagonist}}！", "また会いに来てくれてうれしい。"],
   hostile: ["……！　な、なにか用事？", "用が無ければ僕……その……。"],
   normal: ["あ、{{protagonist}}。", "{{timeGreeting}}。"],
   friendly: ["{{timeGreeting}}、{{protagonist}}。", "ちょっとおしゃべりでもする？"],

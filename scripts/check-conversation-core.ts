@@ -4,7 +4,7 @@ import { keithConversationDialogue } from "../src/content/characters/04/dialogue
 import { setLocationPrivacy, travelToLocation } from "../src/game/explorationRules";
 import { migrateGameState } from "../src/game/stateMigration";
 import { resolveAtmosphere } from "../src/game/atmosphere";
-import type { WorldPresence } from "../src/game/worldPresence";
+import { WorldPresence } from "../src/game/worldPresence";
 import { advanceConversationSession, createConversationSession, createInteraction, restartConversationSession } from "../src/game/runtime";
 import { advanceWorldTurns, createInitialGameState, type GameState, type RandomSource } from "../src/game/state";
 import { DEFAULT_PROTAGONIST_NAME } from "../src/config/gameDefaults";
@@ -68,13 +68,37 @@ expect(greetingTextFor(maitBase, "03").includes(`あ、${DEFAULT_PROTAGONIST_NAM
 expect(greetingTextFor(withCharacter(maitBase, "03", { parameters: { ...maitBase.characters["03"].parameters, affection: 30 } }), "03").includes(`こんにちは、${DEFAULT_PROTAGONIST_NAME}。\nちょっとおしゃべりでもする？`), "Mait CE128 friendly branch must use its distinct invitation");
 expect(greetingTextFor(withCharacter(maitBase, "03", { parameters: { ...maitBase.characters["03"].parameters, affection: 120 } }), "03").includes(`やあ、${DEFAULT_PROTAGONIST_NAME}！\nおしゃべり大歓迎だよ♪`), "Mait CE128 intimate love branch must use the legacy lines");
 expect(greetingTextFor(withCharacter(maitBase, "03", { parameters: { ...maitBase.characters["03"].parameters, affection: 40, desire: 80, submission: 0 }, }), "03").includes("今日もかっこいいね！"), "Mait CE3 desire-dominant type must use the desire intimate lines");
+expect(
+  greetingTextFor(withCharacter(maitBase, "03", { daily: { ...maitBase.characters["03"].daily, talked: true } }), "03").includes("また会ったね。"),
+  "Mait CE9 must use the same-day non-servant repeat greeting when State17 was already set",
+);
+expect(
+  greetingTextFor(withCharacter(maitBase, "03", { daily: { ...maitBase.characters["03"].daily, talked: true }, relationship: { ...maitBase.characters["03"].relationship, allegiance: "player" } }), "03").includes("また会いに来てくれてうれしい。"),
+  "Mait CE9 must use the same-day servant repeat greeting when State17 was already set",
+);
 const maitServantGreeting = greetingTextFor(withCharacter(maitBase, "03", { parameters: { ...maitBase.characters["03"].parameters, affection: 50, desire: 50, submission: 50 }, relationship: { ...maitBase.characters["03"].relationship, allegiance: "player" } }), "03");
 expect(["会いに来てくれてうれしいよ！", "僕、いい子してたよ。", "会っただけで、なんでこんなに"].some((line) => maitServantGreeting.includes(line)), "Mait CE128 servant branch must override relation thresholds");
 expect(greetingTextFor(withCharacter(maitBase, "03", { parameters: { ...maitBase.characters["03"].parameters, affection: -3, desire: -2, submission: -2 } }), "03").includes("な、なにか用事？"), "Mait CE128 hostile branch must trigger below -5");
 expect(greetingTextFor(withCharacter(maitBase, "03", { parameters: { ...maitBase.characters["03"].parameters, affection: -3, desire: -2, submission: -2 }, relationship: { ...maitBase.characters["03"].relationship, charmed: true } }), "03") === "…………。", "CE128 charmed negative branch must use the shared blank response");
 expect(resolveGreetingRelationshipType({ ...maitBase.characters["03"], parameters: { ...maitBase.characters["03"].parameters, affection: 0, desire: 0, submission: 0, development: { a: 0, b: 0, p: 0, m: 0 } } }) === "submission", "CE3 all-zero tie must preserve submission-first precedence");
-expect(greetingTextFor(maitBase, "04").includes(`おや？　${DEFAULT_PROTAGONIST_NAME}。\n私の研究に協力する気になったかい？`), "Keith CE128 normal branch must use its actor-specific lines");
-expect(greetingTextFor(withCharacter(maitBase, "04", { parameters: { ...maitBase.characters["04"].parameters, affection: 30 } }), "04").includes("何かご用ですか？"), "Keith CE128 friendly branch must use the time-greeting response");
+expect(greetingTextFor(maitBase, "04").includes(`こんにちは。\n何かご用ですか？`), "Keith CE128 normal branch must use Actor04's time-greeting lines");
+expect(greetingTextFor(withCharacter(maitBase, "04", { parameters: { ...maitBase.characters["04"].parameters, affection: 30 } }), "04").includes("どうかしましたか？"), "Keith CE128 friendly branch must use Actor04's legacy response");
+expect(
+  greetingTextFor(withCharacter(maitBase, "04", { daily: { ...maitBase.characters["04"].daily, talked: true } }), "04").includes("まだ何かご用でしょうか。"),
+  "Keith CE9 must use the same-day non-servant repeat greeting when State17 was already set",
+);
+expect(
+  greetingTextFor(withCharacter(maitBase, "04", { daily: { ...maitBase.characters["04"].daily, talked: true }, relationship: { ...maitBase.characters["04"].relationship, allegiance: "player" } }), "04").includes("今日は、一緒に居てくれる日ですか？"),
+  "Keith CE9 must use the same-day servant repeat greeting when State17 was already set",
+);
+expect(
+  resolveGreetingDialogue(withCharacter(maitBase, "03", { daily: { ...maitBase.characters["03"].daily, talked: true } }), "03", maitGreetingDialogue, false, { locationId: "brothelCabaretTavern", alreadyTalkedToday: true }).some((page) => page.lines.flat().some((run) => run.text.includes("また会ったね。"))),
+  "CE9's repeat greeting must remain active outside the legacy Map107 room exception",
+);
+const mondayAtSeventeen = { ...maitBase, world: { ...maitBase.world, totalTurns: 68 } };
+const keithWorkPlacement = WorldPresence.refreshAll(mondayAtSeventeen).getCharacterPlacement("04");
+expect(keithWorkPlacement?.kind === "location" && keithWorkPlacement.locationId === "quingTownGate", "Keith Monday 17:00 must be present at the legacy Map011 work location");
+expect(keithWorkPlacement?.kind === "location" && keithWorkPlacement.outfitId === "2", "Keith Monday 17:00 must use the legacy work portrait variant");
 
 function dialogueFor(characterId: "03" | "04"): CharacterConversationDialogue {
   return characterId === "03" ? maitConversationDialogue : keithConversationDialogue;

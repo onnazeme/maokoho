@@ -1,4 +1,5 @@
 import { characterCatalog } from "./characterCatalog";
+import { locations } from "./locations";
 import { getWorldClockFromState } from "./time";
 import type { CharacterRuntimeState, GameState } from "./state";
 import { DEFAULT_PROTAGONIST_NAME } from "../config/gameDefaults";
@@ -45,6 +46,9 @@ export type GreetingBranch = "servant" | "charmedNegative" | "hostile" | "normal
 
 export interface CharacterGreetingDialogue {
   servant: Record<GreetingRelationshipType, readonly string[]>;
+  /** CE9 State17 repeat greeting; this branch is shared and only text is character-owned. */
+  sameDayNonServant: readonly string[];
+  sameDayServant: readonly string[];
   hostile: readonly string[];
   normal: readonly string[];
   friendly: readonly string[];
@@ -53,6 +57,13 @@ export interface CharacterGreetingDialogue {
   expressionByRelationship?: Partial<Record<`${GreetingBranch}:${GreetingRelationshipType}`, number>>;
   createPage?: (lines: readonly string[], expression: number) => DialoguePageContent;
   createFarewellPage?: () => DialoguePageContent;
+}
+
+export interface GreetingResolutionOptions {
+  /** State17 must be sampled before the conversation writes the current visit. */
+  alreadyTalkedToday?: boolean;
+  /** Stable location ID used for CE9's Map107 exception. */
+  locationId?: string;
 }
 
 export interface GreetingResolution {
@@ -78,12 +89,16 @@ export function resolveGreetingDialogue(
   characterId: string,
   dialogue: CharacterGreetingDialogue,
   endingAfterGreeting = false,
+  options: GreetingResolutionOptions = {},
 ): DialoguePageContent[] {
   const character = gameState.characters[characterId];
   if (!character) throw new Error(`Unknown characterId: ${characterId}`);
   const protagonist = gameState.protagonist.name || DEFAULT_PROTAGONIST_NAME;
   const timeGreeting = resolveCharacterTimeGreeting(gameState, characterId);
   const relationshipType = resolveGreetingRelationshipType(character);
+  const alreadyTalkedToday = options.alreadyTalkedToday ?? character.daily.talked;
+  const sameDayRepeat = alreadyTalkedToday === true
+    && !(options.locationId !== undefined && locations[options.locationId]?.sourceMapIds?.includes(107) === true);
   const relationScore = character.parameters.affection + character.parameters.desire + character.parameters.submission;
   const branch: GreetingBranch = character.relationship.charmed && relationScore < -5
     ? "charmedNegative"
@@ -96,8 +111,12 @@ export function resolveGreetingDialogue(
           : relationScore < 120
             ? "friendly"
             : "intimate";
-  const sourceLines = branch === "charmedNegative"
-    ? ["…………。"]
+  const sourceLines = sameDayRepeat
+    ? character.relationship.allegiance === "player"
+      ? dialogue.sameDayServant
+      : dialogue.sameDayNonServant
+    : branch === "charmedNegative"
+      ? ["…………。"]
     : branch === "servant"
       ? dialogue.servant[relationshipType]
       : branch === "hostile"
@@ -111,9 +130,11 @@ export function resolveGreetingDialogue(
     .replaceAll("{{protagonist}}", protagonist)
     .replaceAll("{{timeGreeting}}", timeGreeting));
   const expressionKey = `${branch}:${relationshipType}` as `${GreetingBranch}:${GreetingRelationshipType}`;
-  const expression = dialogue.expressionByRelationship?.[expressionKey]
-    ?? dialogue.expressionByBranch?.[branch]
-    ?? 0;
+  const expression = sameDayRepeat
+    ? 0
+    : dialogue.expressionByRelationship?.[expressionKey]
+      ?? dialogue.expressionByBranch?.[branch]
+      ?? 0;
   const page = dialogue.createPage
     ? dialogue.createPage(lines, expression)
     : { lines: lines.map((line) => [{ text: line }]) };

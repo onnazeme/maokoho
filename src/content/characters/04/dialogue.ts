@@ -10,6 +10,9 @@ export const keithGreetingDialogue: CharacterGreetingDialogue = {
     desire: ["{{protagonist}}、あなたが僕を", "男にしてくれた女性です。僕はもう、", "あなたに出会う前の僕には戻れません……。"],
     submission: ["待っていました。", "会いに来てくれてありがとうございます。"],
   },
+  /** CE9 cmd121／280–281: 堅物敬語（キース）同日再会。 */
+  sameDayNonServant: ["ん？　よく会いますね。", "まだ何かご用でしょうか。"],
+  sameDayServant: ["また会いましたね。", "今日は、一緒に居てくれる日ですか？"],
   hostile: ["……！　あ、あなたは……", "どうしてまた……。"],
   normal: ["{{timeGreeting}}。", "何かご用ですか？"],
   friendly: ["{{timeGreeting}}、{{protagonist}}。", "どうかしましたか？"],
