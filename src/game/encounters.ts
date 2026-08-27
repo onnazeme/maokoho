@@ -495,7 +495,11 @@ export function inspectCharacterEncounterCandidates(
   });
 }
 
-export function getEventDefinition(eventId: string, gameState?: GameState) {
+export function getEventDefinition(
+  eventId: string,
+  gameState?: GameState,
+  sourceLocationId?: string,
+) {
   if (eventId === MAIT_EVENT_IDS.firstContact && gameState) {
     return createMaitFirstContactEvent(
       gameState.protagonist.name || DEFAULT_PROTAGONIST_NAME,
@@ -505,6 +509,15 @@ export function getEventDefinition(eventId: string, gameState?: GameState) {
   }
   if (eventId === MAIT_EVENT_IDS.reversePickup && gameState) {
     return createMaitReversePickupEvent(gameState.protagonist.name || DEFAULT_PROTAGONIST_NAME, gameState);
+  }
+  if (eventId === KEITH_EVENT_IDS.firstContact && gameState) {
+    return createKeithFirstContactEvent(
+      gameState,
+      sourceLocationId ?? gameState.world.locationId,
+    );
+  }
+  if (eventId === KEITH_EVENT_IDS.busy && gameState) {
+    return createKeithBusyEvent(gameState);
   }
   return storyEvents[eventId] ??
     (eventId === MAIT_EVENT_IDS.rivalBarrier ? createMaitRivalBarrierEvent(gameState) : null) ??

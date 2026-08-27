@@ -132,7 +132,7 @@ function eventForSession(
     ? getOpeningEventDefinition(
         runtime.eventId,
         protagonistDisplayName,
-      ) ?? getEventDefinition(runtime.eventId, gameState)
+      ) ?? getEventDefinition(runtime.eventId, gameState, runtime.sourceLocationId)
     : null;
 }
 
