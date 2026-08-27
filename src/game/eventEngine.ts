@@ -115,7 +115,8 @@ export type EventEffect =
       characterId: string;
       flag:
         | "talked"
-        | "talkedInCurrentTimeBand";
+        | "talkedInCurrentTimeBand"
+        | "busyRefusedInCurrentTimeBand";
       value: boolean;
     }
   | {

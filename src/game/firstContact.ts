@@ -96,7 +96,7 @@ export function createBusyContactEvent(
 ): EventDefinition {
   const character = gameState.characters[characterId];
   const accepts = character.relationship.charmed || character.relationship.allegiance === "player" || character.daily.talked;
-  const refusalPage = character.relationship.refusedApproach ? pages.repeatedRefused : pages.refused;
+  const refusalPage = character.daily.busyRefusedInCurrentTimeBand ? pages.repeatedRefused : pages.refused;
   return {
     id,
     priority: 500,
@@ -106,7 +106,7 @@ export function createBusyContactEvent(
       busy: {
         id: "busy",
         pages: [accepts ? pages.accepted : refusalPage],
-        onEnterEffects: accepts ? [{ type: "setCharacterDailyFlag", characterId, flag: "talked", value: true }] : [{ type: "setCharacterRelationshipFlag", characterId, flag: "refusedApproach", value: true }],
+        onEnterEffects: accepts ? [{ type: "setCharacterDailyFlag", characterId, flag: "talked", value: true }] : [{ type: "setCharacterDailyFlag", characterId, flag: "busyRefusedInCurrentTimeBand", value: true }],
         endReason: accepts ? "completed" : "declined",
       },
     },

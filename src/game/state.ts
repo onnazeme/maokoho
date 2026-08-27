@@ -73,6 +73,8 @@ export interface CharacterDailyState {
   trained: boolean;
   talked: boolean;
   talkedInCurrentTimeBand: boolean;
+  /** CE15 busy-refusal latch; cleared at each migrated three-hour time boundary. */
+  busyRefusedInCurrentTimeBand: boolean;
   dated: boolean;
   discussedServantStatus: boolean;
   ignoredApproach: boolean;
@@ -369,6 +371,7 @@ function createCharacterState(
       trained: false,
       talked: false,
       talkedInCurrentTimeBand: false,
+      busyRefusedInCurrentTimeBand: false,
       dated: false,
       discussedServantStatus: false,
       ignoredApproach: false,
@@ -506,6 +509,7 @@ function applyTimeBandEffects(
         daily: {
           ...character.daily,
           talkedInCurrentTimeBand: false,
+          busyRefusedInCurrentTimeBand: false,
           commandCounts: {},
         },
       };
@@ -620,6 +624,7 @@ function applyDailyReset(
           trained: false,
           talked: false,
           talkedInCurrentTimeBand: false,
+          busyRefusedInCurrentTimeBand: false,
           dated: false,
           discussedServantStatus: false,
           ignoredApproach: false,
