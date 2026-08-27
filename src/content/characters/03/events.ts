@@ -24,6 +24,7 @@ import {
   contactFollowUpChoices,
   stateAfterContactApproach,
 } from "../../contactApproaches";
+import { createStandardFirstContactEvent } from "../../../game/firstContact";
 
 export const MAIT_EVENT_IDS = {
   rivalBarrier: "mait-rival-barrier",
@@ -403,115 +404,34 @@ function firstContactResultPages(
   ];
 }
 
-function firstContactAcceptanceEffects(
-  gameState: GameState | undefined,
-  approachId: (typeof contactApproaches)[number]["id"],
-  afterRefusal: boolean,
-): EventEffect[] {
-  const preferred = gameState ? isMaitPreferredApproach(gameState, approachId) : false;
-  const disliked = gameState ? isMaitDislikedApproach(gameState, approachId) : false;
-  const responseDelta = afterRefusal ? 0 : preferred ? 3 : disliked ? 0 : 1;
-  const impression = gameState
-    ? resolveMaitFirstImpression(gameState, approachId, "active")
-    : { delta: 0 };
-  return [
-    { type: "setCharacterRelationshipFlag", characterId, flag: "acquainted", value: true },
-    { type: "setCharacterRelationshipFlag", characterId, flag: "refusedApproach", value: false },
-    ...(responseDelta === 0
-      ? []
-      : [{ type: "adjustRelationship" as const, characterId, stat: "affection" as const, delta: responseDelta }]),
-    ...(impression.delta === 0
-      ? []
-      : [{ type: "adjustRelationship" as const, characterId, stat: "affection" as const, delta: impression.delta }]),
-  ];
-}
-
 export function createMaitFirstContactEvent(
   _protagonistName: string,
   gameState?: GameState,
   sourceLocationId: string | null = null,
 ): EventDefinition {
-  const homeOrSleep = sourceLocationId === "maitHome" || Boolean(gameState?.characters[characterId].activity.sleeping);
-  const nodes: EventDefinition["nodes"] = {
-    prompt: {
-      id: "prompt",
-      pages: [maitContactDialogue.unknown],
-      choices: [
-        ...contactApproaches.map((approach) => {
-        const postChoiceState = gameState && stateAfterContactApproach(gameState, approach.id);
-        const accepted = !postChoiceState || Math.random() * 100 <
-          resolveMaitContactAcceptanceRate(postChoiceState, approach.id, sourceLocationId);
-        return {
-          id: approach.id,
-          label: approach.label,
-          effects: [...contactApproachAxisEffects(approach.id), { type: "advanceTurns", turns: 1 } as const],
-          nextNodeId: accepted ? `accepted-${approach.id}` : `rejected-${approach.id}`,
-        };
-        }),
-        { id: "leave", label: "やめておく", endReason: "declined" },
-      ],
-    },
-  };
-
-  for (const approach of contactApproaches) {
-    const postChoiceState = gameState && stateAfterContactApproach(gameState, approach.id);
-    const wasRefused = Boolean(gameState?.characters[characterId].relationship.refusedApproach);
-    nodes[`accepted-${approach.id}`] = {
-      id: `accepted-${approach.id}`,
-      pages: firstContactResultPages(postChoiceState, approach.id, wasRefused),
-      onEnterEffects: firstContactAcceptanceEffects(postChoiceState, approach.id, wasRefused),
-      endReason: "completed",
-    };
-    const secondAccepted = !postChoiceState || Math.random() * 100 <
-      resolveMaitSecondContactAcceptanceRate(postChoiceState, sourceLocationId);
-    nodes[`rejected-${approach.id}`] = {
-      id: `rejected-${approach.id}`,
-      pages: [
-        wasRefused
-          ? homeOrSleep
-            ? maitContactDialogue.rejectedAfterPreviousHomeOrSleep
-            : maitContactDialogue.rejectedAfterPreviousOutdoor
-          : homeOrSleep
-            ? maitContactDialogue.rejectedHomeOrSleep
-            : maitContactDialogue.rejected,
-      ],
-      choices: [
-        {
-          ...contactFollowUpChoices.persist,
-          effects: [
-            { type: "setCharacterRelationshipFlag", characterId, flag: "refusedApproach", value: true },
-          ],
-          nextNodeId: secondAccepted ? `accepted-retry-${approach.id}` : `second-rejected-${approach.id}`,
-        },
-        {
-          ...contactFollowUpChoices.leave,
-          effects: [
-            { type: "setCharacterRelationshipFlag", characterId, flag: "refusedApproach", value: true },
-          ],
-          endReason: "declined",
-        },
-      ],
-    };
-    nodes[`accepted-retry-${approach.id}`] = {
-      id: `accepted-retry-${approach.id}`,
-      pages: firstContactResultPages(postChoiceState, approach.id, true),
-      onEnterEffects: firstContactAcceptanceEffects(postChoiceState, approach.id, true),
-      endReason: "completed",
-    };
-    nodes[`second-rejected-${approach.id}`] = {
-      id: `second-rejected-${approach.id}`,
-      pages: [homeOrSleep ? maitContactDialogue.rejectedAfterPreviousHomeOrSleep : maitContactDialogue.secondRejected],
-      endReason: "declined",
-    };
-  }
-
-  return {
+  return createStandardFirstContactEvent({
     id: MAIT_EVENT_IDS.firstContact,
-    priority: 100,
-    presentation: "interaction",
-    startNodeId: "prompt",
-    nodes,
-  };
+    characterId,
+    unknown: maitContactDialogue.unknown,
+    response: (state, approachId, afterRefusal) => firstContactResultPages(state, approachId, afterRefusal)[0],
+    impression: (state, approachId) => {
+      const result = state ? resolveMaitFirstImpression(state, approachId, "active") : { kind: "ordinary" as const, delta: 0 };
+      return { page: maitFirstContactResultDialogue[result.kind], affectionDelta: result.delta };
+    },
+    acquainted: maitFirstContactResultDialogue.acquainted,
+    profile: maitFirstContactResultDialogue.profile,
+    rejected: (wasRefused, homeOrSleep) => wasRefused
+      ? homeOrSleep ? maitContactDialogue.rejectedAfterPreviousHomeOrSleep : maitContactDialogue.rejectedAfterPreviousOutdoor
+      : homeOrSleep ? maitContactDialogue.rejectedHomeOrSleep : maitContactDialogue.rejected,
+    secondRejected: (homeOrSleep) => homeOrSleep ? maitContactDialogue.rejectedAfterPreviousHomeOrSleep : maitContactDialogue.secondRejected,
+    isHomeOrSleep: (state, locationId) => locationId === "maitHome" || Boolean(state?.characters[characterId].activity.sleeping),
+    acceptanceRate: resolveMaitContactAcceptanceRate,
+    secondAcceptanceRate: resolveMaitSecondContactAcceptanceRate,
+    responseAffectionDelta: (state, approachId, afterRefusal) => {
+      if (!state || afterRefusal) return 0;
+      return isMaitPreferredApproach(state, approachId) ? 3 : isMaitDislikedApproach(state, approachId) ? 0 : 1;
+    },
+  }, gameState, sourceLocationId);
 }
 
 export function createMaitReversePickupEvent(

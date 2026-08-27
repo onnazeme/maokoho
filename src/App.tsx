@@ -29,6 +29,7 @@ import {
 import {
   getEventDefinition,
   prepareCharacterConversation,
+  resolveCharacterFarewell,
   resolveCharacterGreeting,
   resolveCharacterEncounter,
 } from "./game/encounters";
@@ -601,17 +602,13 @@ function App() {
   const chooseConversationCommand = (commandId: string) => {
     if (session.mode !== "conversation") return;
     if (commandId === "end") {
-      const returnWithoutTransition =
-        session.interaction.primaryCharacterId === "03";
-      if (returnWithoutTransition) {
-        setSession(createExplorationSession());
-        setNotice("");
-        return;
-      }
-      runCrossfade(() => {
-        setSession(createExplorationSession());
-        setNotice("");
-      });
+      setSession(createConversationSession(
+        session.interaction,
+        resolveCharacterFarewell(session.interaction.primaryCharacterId),
+        session.character,
+        { endAfterPages: true },
+      ));
+      setNotice("");
       return;
     }
     if (commandId === "compliment") {

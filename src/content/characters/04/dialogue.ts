@@ -1,22 +1,71 @@
 import type { CharacterConversationDialogue } from "../../../game/conversation";
 import type { CharacterGreetingDialogue } from "../../../game/dialogue";
+import { assetUrl } from "../../../game/assets";
+import type { EventPage } from "../../../game/eventEngine";
 
-/** CE128 cmd 3881–3977. Branch conditions are resolved in the shared dialogue module. */
+/** CE128 cmd 100–183 (旧版 Actor04 キース). Branch conditions are resolved in the shared dialogue module. */
 export const keithGreetingDialogue: CharacterGreetingDialogue = {
   servant: {
-    love: ["やあ、{{protagonist}}", "最近、肌の調子がとってもいいんだ。", "やはり恋が最強の美肌魔法だね。"],
-    desire: ["正直言って私は経験豊富な方だけど、", "良すぎてズルいと思うくらい、", "{{protagonist}}とは", "お体の相性が今までで一番いい。"],
-    submission: ["自分がご主人様のシモベであることを", "意識すると、ドキドキするんだ。", "普段、人の上に立つ立場にいるからこそ", "強くそう感じるかもしれないね。"],
+    love: ["{{protagonist}}、", "何か手伝えることはありますか？", "僕はあなたの", "力になりたいんです。"],
+    desire: ["{{protagonist}}、あなたが僕を", "男にしてくれた女性です。僕はもう、", "あなたに出会う前の僕には戻れません……。"],
+    submission: ["待っていました。", "会いに来てくれてありがとうございます。"],
   },
-  hostile: ["今、君の相手をする気も気力もないよ。"],
-  normal: ["おや？　{{protagonist}}。", "私の研究に協力する気になったかい？"],
-  friendly: ["{{timeGreeting}}。", "何かご用ですか？"],
+  hostile: ["……！　あ、あなたは……", "どうしてまた……。"],
+  normal: ["{{timeGreeting}}。", "何かご用ですか？"],
+  friendly: ["{{timeGreeting}}、{{protagonist}}。", "どうかしましたか？"],
   intimate: {
-    love: ["私を君の彼男にして？　って", "もし私が言ったら、", "{{protagonist}}、君はどうする？", "……フフッ、やだなぁ、ちょっとした冗談だよ。"],
-    desire: ["ねえ、{{protagonist}}って、", "意外と遊び人だったんだね。", "ま、そこも君の魅力なんだけど、", "ただ第一印象とずいぶん違うなって思った。"],
-    submission: ["正直、{{protagonist}}がここまで", "とんでもない女の子だとは思わなかったよ。", "やはり君は興味深い。"],
+    love: ["{{timeGreeting}}、{{protagonist}}。", "いつも気軽に話しかけてくれて", "うれしいです。"],
+    desire: ["{{timeGreeting}}、{{protagonist}}。", "いつも色々教えてくれて", "ありがとうございます。"],
+    submission: ["{{timeGreeting}}、{{protagonist}}。", "いつも気にかけてくれて", "ありがとうございます。"],
   },
+  createPage: (lines, expression) => keithPage(lines, expression),
+  /** CE63 cmd67–70: 堅物敬語（スアン、キース）. */
+  createFarewellPage: () => keithPage(["それじゃあ、また。"], 0),
 };
+
+/** CE12 / CE18 / CE63.  The event sequence itself is shared in game/firstContact.ts. */
+export const keithContactDialogue = {
+  unknown: keithPage(["…………。"], 0, "？？？"),
+  acceptedPreferred: keithPage(["……！　な、なんですか、いきなり……。", "会ったことはないはず……ですよね？"], 0, "？？？"),
+  acceptedDisliked: keithPage(["いきなりなんですか？", "……おかしな女性ですね。"], 2, "？？？"),
+  acceptedAfterRefusal: keithPage(["……！　そんなことを言うなんて、", "おかしな女性ですね。"], 2, "？？？"),
+  /** CE17 cmd1185–1187: normal first refusal. */
+  rejected: keithPage(["すみません。お断りします。"], 2, "？？？"),
+  /** CE17 cmd519–522: refused before, first contact of the day. */
+  repeatedRejected: keithPage(["またあなたですか。", "迷惑ですよ。"], 2, "？？？"),
+  /** CE17 cmd296–301: second refusal after 食い下がる. */
+  secondRejected: keithPage(["正直言って、", "あなたのような軽薄な女性には", "こうかんが持てません。", "もう近づかないでください。"], 2, "？？？"),
+  excellent: narrationKeithPage(["超バッチリな印象を与えた！"]),
+  good: narrationKeithPage(["バッチリ良い印象を与えた！"]),
+  terrible: narrationKeithPage(["最悪な印象を与えた。"]),
+  bad: narrationKeithPage(["悪い印象を与えた。"]),
+  ordinary: narrationKeithPage(["まあまあの印象を与えた。"]),
+  acquainted: narrationKeithPage(["キースと知り合った！"]),
+  profile: narrationKeithPage(["シモベ候補：キース", "巷で噂の美男騎士。騎士団のマドン的存在。", "真面目な性格で、騎士団長を尊敬している。"]),
+  /** CE15 cmd98–101: charm/servant/already-talked busy acceptance. */
+  busyAccepted: keithPage(["勤務中ですが……仕方ありませんね。", "少しだけなら、まあ……。"], 0),
+  /** CE15 cmd404–405: ordinary first busy refusal. */
+  busyRefused: keithPage(["勤務中ですので、後にしてください。"], 2),
+  /** CE15 cmd265–268: repeat busy refusal. */
+  busyRepeatedRefused: keithPage(["……勤務中です。", "そういうのは本当に困るのでやめてください。"], 2),
+} as const;
+
+export function keithPage(lines: readonly string[], expression = 0, speaker: string | null = "キース"): EventPage {
+  return {
+    ...(speaker ? { speaker } : {}),
+    lines: lines.map((line) => [{ text: line }]),
+    portrait: {
+      imageUrl: assetUrl(`assets/characters/04/portraits/0/${expression}_${["futuu", "good", "bad", "kowai", "sulk", "shy", "edge", "ecstasy"][expression] ?? "futuu"}.webp`),
+      faceIndex: 0,
+      alt: "キース",
+      layout: "single",
+    },
+  };
+}
+
+function narrationKeithPage(lines: readonly string[]): EventPage {
+  return { lines: lines.map((line) => [{ text: line, emphasis: "narration" as const }]) };
+}
 
 /** Legacy sources: CE26 cmd 239～243; CE38 result blocks cmd 344～2907. */
 export const keithConversationDialogue: CharacterConversationDialogue = {

@@ -32,6 +32,8 @@ import {
 } from "../content/characters/03/events";
 import { maitGreetingDialogue, resolveMaitReversePickupRate } from "../content/characters/03/dialogue";
 import { keithGreetingDialogue } from "../content/characters/04/dialogue";
+import { KEITH_EVENT_IDS, createKeithBusyEvent, createKeithFirstContactEvent } from "../content/characters/04/events";
+import { isCharacterWorking } from "./working";
 import { resolveGreetingDialogue, type DialoguePageContent } from "./dialogue";
 import { DEFAULT_PROTAGONIST_NAME } from "../config/gameDefaults";
 
@@ -392,6 +394,45 @@ function resolveMaitEncounterRules(
   );
 }
 
+/** CE57 → CE12/CE15 common entry, with Keith's schedule-derived work condition. */
+function resolveKeithEncounterRules(
+  gameState: GameState,
+  sourceLocationId: string,
+): EncounterCandidateRule[] {
+  const character = gameState.characters["04"];
+  const working = isCharacterWorking(gameState, "04");
+  const firstContact = !character.relationship.acquainted;
+  return [
+    {
+      id: KEITH_EVENT_IDS.firstContact,
+      priority: 100,
+      kind: "firstContact",
+      source: "CE57 → CE12：通常の初回搭話",
+      eligible: firstContact,
+      reason: `characters.04.relationship.acquainted = ${character.relationship.acquainted}`,
+      event: firstContact ? createKeithFirstContactEvent(gameState, sourceLocationId) : null,
+    },
+    {
+      id: KEITH_EVENT_IDS.busy,
+      priority: 50,
+      kind: "busy",
+      source: "CE57 → CE15：勤務中の知り合いへの接触",
+      eligible: !firstContact && working,
+      reason: working ? "current schedule placement has legacy work outfit 2" : "current schedule placement is not work",
+      event: !firstContact && working ? createKeithBusyEvent(gameState) : null,
+    },
+    {
+      id: "keith-conversation-fallback",
+      priority: 0,
+      kind: "conversationFallback",
+      source: "CE128 → CE2：一般会話 fallback",
+      eligible: character.relationship.acquainted && !working,
+      reason: character.relationship.acquainted ? "acquainted and not in work branch" : "not acquainted",
+      event: null,
+    },
+  ];
+}
+
 function resolveCharacterEncounterRules(
   characterId: string,
   gameState: GameState,
@@ -399,7 +440,9 @@ function resolveCharacterEncounterRules(
 ) {
   return characterId === "03"
     ? resolveMaitEncounterRules(gameState, sourceLocationId)
-    : [];
+    : characterId === "04"
+      ? resolveKeithEncounterRules(gameState, sourceLocationId)
+      : [];
 }
 
 export function inspectCharacterEncounterCandidates(
@@ -489,11 +532,18 @@ export function resolveCharacterGreeting(
   endingAfterGreeting = false,
 ): DialoguePageContent[] {
   if (characterId === "03") return resolveGreetingDialogue(gameState, characterId, maitGreetingDialogue, endingAfterGreeting);
-  if (characterId === "04") return resolveGreetingDialogue(gameState, characterId, {
-    ...keithGreetingDialogue,
-    createPage: (lines) => ({ lines: lines.map((line) => [{ text: line }]) }),
-  });
+  if (characterId === "04") return resolveGreetingDialogue(gameState, characterId, keithGreetingDialogue, endingAfterGreeting);
   return [{ lines: [[{ text: "……" }], [{ text: "…………" }]] }];
+}
+
+/** CE63 is shared in timing; each character supplies only its verified farewell text. */
+export function resolveCharacterFarewell(characterId: string): DialoguePageContent[] {
+  const page = characterId === "03"
+    ? maitGreetingDialogue.createFarewellPage?.()
+    : characterId === "04"
+      ? keithGreetingDialogue.createFarewellPage?.()
+      : undefined;
+  return page ? [page] : [{ lines: [[{ text: "……" }]] }];
 }
 
 export function prepareCharacterConversation(
