@@ -29,7 +29,6 @@ import {
 import {
   getEventDefinition,
   prepareCharacterConversation,
-  resolveCharacterFarewell,
   resolveCharacterGreeting,
   resolveCharacterEncounter,
 } from "./game/encounters";
@@ -602,12 +601,7 @@ function App() {
   const chooseConversationCommand = (commandId: string) => {
     if (session.mode !== "conversation") return;
     if (commandId === "end") {
-      setSession(createConversationSession(
-        session.interaction,
-        resolveCharacterFarewell(session.interaction.primaryCharacterId),
-        session.character,
-        { endAfterPages: true },
-      ));
+      setSession(createExplorationSession());
       setNotice("");
       return;
     }
