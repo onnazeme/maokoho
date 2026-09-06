@@ -12,7 +12,8 @@ import DialoguePageContent from "./DialoguePageContent";
 import DialogueLayout from "./DialogueLayout";
 import { eventChoiceKey, eventPageLineKey, useI18n } from "../i18n";
 import { eventTextEntries } from "../developer-text/entries";
-import { useEditableTextEntries } from "../developer-text/registry";
+import { useDeveloperTextOverrides } from "../developer-text/registry";
+import { liveEventPage, liveValue } from "../developer-text/live";
 import { useMemo } from "react";
 
 interface FunctionalNpcDialogueProps {
@@ -44,18 +45,27 @@ export default function FunctionalNpcDialogue({
     () => eventTextEntries(event, node, runtime.lineIndex, page, choicesReady ? choices : [], gameState.protagonist.name),
     [choices, choicesReady, event, node, page, runtime.lineIndex],
   );
-  useEditableTextEntries(`functional-event:${event.id}`, editableEntries);
-  const translatedSpeaker = page?.speaker
-    ? t(`event.${event.id}.${node.id}.page.${runtime.lineIndex}.speaker`, page.speaker)
+  const developerTextOverrides = useDeveloperTextOverrides();
+  const livePage = useMemo(
+    () => page ? liveEventPage(page, editableEntries, developerTextOverrides, gameState.protagonist.name) : null,
+    [developerTextOverrides, editableEntries, gameState.protagonist.name, page],
+  );
+  const translatedSpeaker = livePage?.speaker
+    ? liveValue(
+        developerTextOverrides,
+        `event:${event.id}:${node.id}:${runtime.lineIndex}:speaker`,
+        t(`event.${event.id}.${node.id}.page.${runtime.lineIndex}.speaker`, livePage.speaker),
+      )
     : "";
 
   return (
     <DialogueLayout
+      developerText={{ scopeId: `functional-event:${event.id}`, entries: editableEntries }}
       className="functional-dialogue"
       ariaLabel={t("conversation.screen", "会話")}
       onAdvance={onAdvance}
       advanceDisabled={choicesReady}
-      portrait={page && (portrait || translatedSpeaker) ? (
+      portrait={livePage && (portrait || translatedSpeaker) ? (
         <span
           className={`dialogue-portrait-face ${portrait ? "has-image" : ""}`}
           style={
@@ -79,9 +89,9 @@ export default function FunctionalNpcDialogue({
         </span>
       ) : undefined}
       speaker={translatedSpeaker || undefined}
-      message={page ? (
+      message={livePage ? (
         <DialoguePageContent
-            lines={page.lines}
+            lines={livePage.lines}
             renderRun={(run, lineIndex, runIndex) => (
               <span className={run.emphasis === "redBold" ? "event-text-red-bold" : run.emphasis === "narration" ? "event-text-narration" : undefined} style={run.scale ? { fontSize: `${run.scale}em` } : undefined} key={runIndex}>
                 {t(eventPageLineKey(event.id, node.id, runtime.lineIndex, lineIndex, runIndex), run.text, { protagonistName: gameState.protagonist.name })}
@@ -92,8 +102,12 @@ export default function FunctionalNpcDialogue({
       choices={choicesReady ? (
           <div className="dialogue-choice-grid">
             {choices.map((choice) => (
-              <button key={choice.id} onClick={() => onChoose(choice.id)}>
-                {t(eventChoiceKey(event.id, node.id, choice.id), choice.label)}
+              <button key={choice.id} onClick={() => onChoose(choice.id)} disabled={choice.disabled === true}>
+                {liveValue(
+                  developerTextOverrides,
+                  `event:${event.id}:${node.id}:choice:${choice.id}`,
+                  t(eventChoiceKey(event.id, node.id, choice.id), choice.label),
+                )}
               </button>
             ))}
           </div>

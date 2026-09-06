@@ -1,6 +1,7 @@
 import type { ActiveEventRuntime } from "./eventEngine";
 import { pageFromPlainText, type DialoguePageContent } from "./dialogue";
 import type { CharacterPresence } from "./locations";
+import type { DepartureReason } from "./departure";
 
 export type AppMode =
   | "exploration"
@@ -16,6 +17,10 @@ export interface RuntimeInteractionState {
   primaryCharacterId: string;
   secondaryCharacterIds: string[];
   sourceLocationId: string;
+  /** Outfit fixed when the character was selected from the exploration presence. */
+  portraitVariant?: string;
+  /** CE2 S74; discarded when this interaction ends. */
+  wokenDuringContact?: boolean;
 }
 
 export interface ConversationRuntime {
@@ -23,9 +28,17 @@ export interface ConversationRuntime {
   pageIndex: number;
   commandReady: boolean;
   endAfterPages?: boolean;
+  /** CE19/20: a character is leaving the current location. */
+  departure?: "offer" | "extended" | "finalChoice";
+  /** CE60 reason captured from the schedule boundary that started departure. */
+  departureReason?: DepartureReason;
+  /** CE20 V48: absolute turn when the one-time 12-turn extension expires. */
+  departureExtensionEndsAtTurn?: number;
   commandLayer?: "root" | "talk" | "approach" | "compliment" | "touch" | "love" | "tease";
   previousCommandId?: import("./conversation").ConversationCommandId | null;
   excitement?: number;
+  /** Legacy V41: temporary arousal of the current interaction target. */
+  targetArousal: number;
   /** CE2/CE132 S125: location-specific conversation was already used this contact. */
   usedPlaceSpecific?: boolean;
 }
@@ -75,11 +88,14 @@ export function createInteraction(
   primaryCharacterId: string,
   sourceLocationId: string,
   secondaryCharacterIds: string[] = [],
+  portraitVariant?: string,
 ): RuntimeInteractionState {
   return {
     primaryCharacterId,
     secondaryCharacterIds: [...secondaryCharacterIds],
     sourceLocationId,
+    wokenDuringContact: false,
+    ...(portraitVariant ? { portraitVariant } : {}),
   };
 }
 
@@ -94,7 +110,12 @@ export function createConversationSession(
   interaction: RuntimeInteractionState,
   pages: DialoguePageContent[] | string[],
   character: CharacterPresence,
-  options: { endAfterPages?: boolean } = {},
+  options: {
+    endAfterPages?: boolean;
+    departure?: ConversationRuntime["departure"];
+    departureReason?: DepartureReason;
+    departureExtensionEndsAtTurn?: number;
+  } = {},
 ): GameSession {
   const normalizedPages = normalizeConversationPages(pages);
   if (normalizedPages.length === 0) throw new Error("Conversation requires at least one page.");
@@ -107,9 +128,15 @@ export function createConversationSession(
       pageIndex: 0,
       commandReady: !options.endAfterPages && normalizedPages.length === 1,
       ...(options.endAfterPages ? { endAfterPages: true } : {}),
+      ...(options.departure ? { departure: options.departure } : {}),
+      ...(options.departureReason ? { departureReason: options.departureReason } : {}),
+      ...(options.departureExtensionEndsAtTurn !== undefined
+        ? { departureExtensionEndsAtTurn: options.departureExtensionEndsAtTurn }
+        : {}),
       commandLayer: "root",
       previousCommandId: null,
       excitement: 0,
+      targetArousal: 0,
       usedPlaceSpecific: false,
     },
   };
@@ -148,11 +175,12 @@ export function createEventSession(runtime: ActiveEventRuntime): GameSession {
   }
   return {
     mode: "encounter",
-    interaction: createInteraction(
+    interaction: { ...createInteraction(
       runtime.primaryCharacterId,
       runtime.sourceLocationId,
       runtime.secondaryCharacterIds,
-    ),
+      runtime.portraitVariant,
+    ), wokenDuringContact: runtime.wokenDuringContact ?? false },
     activeEvent: runtime,
   };
 }
@@ -172,7 +200,7 @@ export function updateEventSession(
     ? { mode: "functionalNpc", activeEvent: runtime }
     : session.mode === "specialEvent"
     ? { mode: "specialEvent", activeEvent: runtime }
-    : { ...session, activeEvent: runtime };
+    : { ...session, interaction: { ...session.interaction, wokenDuringContact: runtime.wokenDuringContact ?? false }, activeEvent: runtime };
 }
 
 export function advanceConversationSession(session: GameSession): GameSession {
@@ -184,7 +212,7 @@ export function advanceConversationSession(session: GameSession): GameSession {
     const pageIndex = conversation.pageIndex + 1;
     return {
       ...session,
-      conversation: { ...conversation, pageIndex, commandReady: pageIndex === conversation.pages.length - 1 },
+      conversation: { ...conversation, pageIndex, commandReady: !conversation.endAfterPages && pageIndex === conversation.pages.length - 1 },
     };
   }
   if (conversation.endAfterPages) return createExplorationSession();
@@ -197,6 +225,12 @@ export function advanceConversationSession(session: GameSession): GameSession {
 export function restartConversationSession(
   session: GameSession,
   pages: DialoguePageContent[] | string[],
+  options: {
+    endAfterPages?: boolean;
+    departure?: ConversationRuntime["departure"];
+    departureReason?: DepartureReason;
+    departureExtensionEndsAtTurn?: number;
+  } = {},
 ): GameSession {
   if (session.mode !== "conversation") return session;
   const normalizedPages = normalizeConversationPages(pages);
@@ -207,7 +241,13 @@ export function restartConversationSession(
       ...session.conversation,
       pages: normalizedPages,
       pageIndex: 0,
-      commandReady: normalizedPages.length === 1,
+      commandReady: !options.endAfterPages && normalizedPages.length === 1,
+      ...(options.endAfterPages ? { endAfterPages: true } : { endAfterPages: undefined }),
+      ...(options.departure ? { departure: options.departure } : { departure: undefined }),
+      ...(options.departureReason ? { departureReason: options.departureReason } : { departureReason: undefined }),
+      ...(options.departureExtensionEndsAtTurn !== undefined
+        ? { departureExtensionEndsAtTurn: options.departureExtensionEndsAtTurn }
+        : {}),
     },
   };
 }
@@ -217,11 +257,18 @@ export function recordConversationCommand(
   commandId: import("./conversation").ConversationCommandId,
   excitement: number,
   usedPlaceSpecific: boolean | undefined = undefined,
+  targetArousalDelta = 0,
 ): GameSession {
   if (session.mode !== "conversation") return session;
   return {
     ...session,
-    conversation: { ...session.conversation, previousCommandId: commandId, excitement, ...(usedPlaceSpecific === undefined ? {} : { usedPlaceSpecific }) },
+    conversation: {
+      ...session.conversation,
+      previousCommandId: commandId,
+      excitement,
+      targetArousal: Math.max(0, session.conversation.targetArousal + targetArousalDelta),
+      ...(usedPlaceSpecific === undefined ? {} : { usedPlaceSpecific }),
+    },
   };
 }
 

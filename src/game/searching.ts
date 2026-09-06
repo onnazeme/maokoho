@@ -131,7 +131,8 @@ export function resolveLocationCharacters(
       id: characterId,
       name: definition.name,
       portraitLabel: definition.name.slice(0, 1),
-      portraitImage: assetUrl(`assets/characters/${characterId}/portraits/0/0_futuu.webp`),
+      portraitVariant: placement?.kind === "location" ? placement.outfitId : "0",
+      portraitImage: assetUrl(`assets/characters/${characterId}/portraits/${placement?.kind === "location" ? placement.outfitId : "0"}/0_futuu.webp`),
       status: placement?.kind === "location" ? placement.status.japanese : undefined,
       statusKey: placement?.kind === "location" ? placement.status.key : undefined,
     };

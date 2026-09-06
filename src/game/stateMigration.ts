@@ -351,12 +351,86 @@ function migrateVersionNine(value: UnknownRecord): GameState {
 
 function migrateVersionTen(value: UnknownRecord): GameState {
   const migrated = structuredClone(value) as UnknownRecord;
-  const protagonist = isRecord(migrated.protagonist) ? migrated.protagonist : {};
-  migrated.protagonist = {
-    ...protagonist,
-    arousal: numberOr(protagonist.arousal, 0),
-  };
   migrated.schemaVersion = 11;
+  return migrated as unknown as GameState;
+}
+
+/**
+ * Schema 11 incorrectly persisted legacy V41 on the protagonist. V41 is the
+ * current target's temporary interaction arousal and belongs to runtime only.
+ */
+function migrateVersionEleven(value: UnknownRecord): GameState {
+  const migrated = structuredClone(value) as UnknownRecord;
+  const protagonist = isRecord(migrated.protagonist) ? migrated.protagonist : {};
+  delete protagonist.arousal;
+  migrated.protagonist = protagonist;
+  migrated.schemaVersion = 12;
+  return migrated as unknown as GameState;
+}
+
+/** CE15's refusal latch belongs to one map entry, not a three-hour time band. */
+function migrateVersionTwelve(value: UnknownRecord): GameState {
+  const migrated = structuredClone(value) as UnknownRecord;
+  const characters = isRecord(migrated.characters) ? migrated.characters : {};
+  for (const characterId of characterIds) {
+    const character = isRecord(characters[characterId]) ? characters[characterId] : null;
+    if (!character) continue;
+    const daily = isRecord(character.daily) ? character.daily : {};
+    daily.busyRefusedSinceMapEntry = typeof daily.busyRefusedInCurrentTimeBand === "boolean"
+      ? daily.busyRefusedInCurrentTimeBand
+      : false;
+    delete daily.busyRefusedInCurrentTimeBand;
+    character.daily = daily;
+  }
+  migrated.schemaVersion = 13;
+  return migrated as unknown as GameState;
+}
+
+/**
+ * Schema 13 confused the scene-only CE22 「気まずい」 atmosphere with a
+ * character mood.  No legacy actor state represents that value, so old web
+ * saves return it to the neutral character mood while retaining all other
+ * character data.
+ */
+function migrateVersionThirteen(value: UnknownRecord): GameState {
+  const migrated = structuredClone(value) as UnknownRecord;
+  const characters = isRecord(migrated.characters) ? migrated.characters : {};
+  for (const characterId of characterIds) {
+    const character = isRecord(characters[characterId]) ? characters[characterId] : null;
+    if (character?.mood === "awkward") character.mood = "normal";
+  }
+  migrated.schemaVersion = 14;
+  return migrated as unknown as GameState;
+}
+
+/** The old Mait-only daily latch incorrectly made every subsequent contact awake. */
+function migrateVersionFourteen(value: UnknownRecord): GameState {
+  const migrated = structuredClone(value);
+  const characters = isRecord(migrated.characters) ? migrated.characters : {};
+  for (const character of Object.values(characters)) {
+    if (isRecord(character) && isRecord(character.activity)) character.activity.awakeUntilScheduleRefresh = false;
+  }
+  if (isRecord(migrated.dailyFlags)) delete migrated.dailyFlags["mait.awakenedFromSleep"];
+  migrated.schemaVersion = 15;
+  return migrated as unknown as GameState;
+}
+
+/** CE115 State43 was previously folded into the generic avoidance flag. */
+function migrateVersionFifteen(value: UnknownRecord): GameState {
+  const migrated = structuredClone(value) as UnknownRecord;
+  const characters = isRecord(migrated.characters) ? migrated.characters : {};
+  for (const character of Object.values(characters)) {
+    if (!isRecord(character)) continue;
+    const relationship = isRecord(character.relationship) ? character.relationship : {};
+    character.relationship = {
+      ...relationship,
+      awkwardWithProtagonist:
+        typeof relationship.awkwardWithProtagonist === "boolean"
+          ? relationship.awkwardWithProtagonist
+          : false,
+    };
+  }
+  migrated.schemaVersion = 16;
   return migrated as unknown as GameState;
 }
 
@@ -376,6 +450,11 @@ export function migrateGameState(value: unknown): GameState {
     8: migrateVersionEight,
     9: migrateVersionNine,
     10: migrateVersionTen,
+    11: migrateVersionEleven,
+    12: migrateVersionTwelve,
+    13: migrateVersionThirteen,
+    14: migrateVersionFourteen,
+    15: migrateVersionFifteen,
   };
   let migrated = structuredClone(value) as UnknownRecord;
   while (migrated.schemaVersion !== GAME_STATE_SCHEMA_VERSION) {

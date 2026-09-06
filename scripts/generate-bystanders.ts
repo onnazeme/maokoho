@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { locationIdBySourceMap } from "../src/game/locations";
 
 type LegacyCommand = { code: number; indent: number | null; parameters?: unknown[] };
 type LegacyPage = {
@@ -27,12 +28,16 @@ type WeekdayId = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
 type RuntimeCondition =
   | { kind: "weekday"; operator: "equals" | "notEquals"; weekdays: WeekdayId[] }
   | { kind: "dailyRandomModulo"; modulus: number; remainders: number[] }
+  | { kind: "locationVisitRandomModulo"; selectorKey: string; modulus: number; remainders: number[] }
+  | { kind: "worldEventProgress"; key: string; operator: "equals" | "notEquals"; value: boolean | number | string }
   | { kind: "characterEventProgress"; characterId: string; key: string; operator: "equals" | "notEquals"; value: boolean | number | string }
   | { kind: "characterRelationship"; characterId: string; key: "acquainted" | "hasBeenPlayerServant" | "avoidsProtagonist"; operator: "equals" | "notEquals"; value: boolean }
   | { kind: "characterActivity"; characterId: string; key: "inTrainingRoom"; operator: "equals" | "notEquals"; value: boolean }
   | { kind: "characterExistence"; characterId: string; operator: "equals" | "notEquals"; value: "present" | "eliminated" }
   | { kind: "characterLocation"; characterId: string; locationId: string; operator: "equals" | "notEquals" }
   | { kind: "characterLocationSlot"; characterId: string; locationId: string; slot: 1 | 2 | 3; operator: "equals" | "notEquals" };
+type RuntimeEffect =
+  | { kind: "setWorldEventProgress"; key: string; value: boolean | number | string };
 type LegacyConversation = {
   legacyId: string;
   mapId: number;
@@ -55,6 +60,27 @@ const mapIds = [
   96, 101, 104, 115, 119, 120, 121, 126, 127, 129, 130, 131, 132, 133, 134, 136,
   137, 138, 139, 162, 167, 168, 170, 173, 178, 182, 184,
 ];
+
+// Household members, domestic staff and occupants of private guest rooms use
+// the same runtime pool as public bystanders, but are deliberately enumerated.
+// Private maps also contain character/story events whose sprites resemble mob
+// graphics, so they must never be admitted by the broad public-map scan.
+const privateBystanderSourceIds = [
+  "map102-event9-page1", "map102-event10-page1",
+  "map105-event9-page1", "map105-event10-page1",
+  "map108-event14-page1",
+  "map110-event10-page1",
+  "map114-event5-page1",
+  "map150-event9-page1",
+  "map151-event10-page1", "map151-event11-page1",
+  "map152-event10-page1", "map152-event11-page1",
+  "map156-event9-page1", "map156-event10-page1",
+  "map159-event10-page1", "map159-event11-page1",
+  "map161-event9-page1", "map161-event10-page1",
+  "map179-event19-page1", "map179-event20-page1",
+  "map186-event10-page2",
+  "map187-event1-page1", "map187-event15-page1",
+] as const;
 const timeBands: { id: TimeBand; legacyV58: number }[] = [
   { id: "00-06", legacyV58: 0 },
   { id: "06-09", legacyV58: 1 },
@@ -97,6 +123,12 @@ const groupDefinitions: string[][] = [
 function readJson<T>(filePath: string): T {
   return JSON.parse(fs.readFileSync(filePath, "utf8")) as T;
 }
+
+const legacyActorNames = new Map(
+  readJson<({ id: number; name: string } | null)[]>(path.resolve(process.cwd(), "../data/Actors.json"))
+    .filter((actor): actor is { id: number; name: string } => Boolean(actor))
+    .map((actor) => [actor.id, actor.name] as const),
+);
 
 function parseLegacyId(id: string) {
   const match = /^map(\d+)-event(\d+)-page(\d+)$/.exec(id);
@@ -260,6 +292,13 @@ function resolveTimeBands(map: LegacyMap, mapId: number, page: LegacyPage) {
       // V158-derived V1 branch only chooses S35/S36, so dailyRandom is kept
       // as a runtime condition on the grouped conversations below.
       selectedBands = timeBands.filter(({ legacyV58 }) => legacyV58 >= 2 && legacyV58 <= 4);
+    } else if (mapId === 161 && condition.switch1Id === 38) {
+      // Map161 S38 is Monday V58=1 OR Sunday V58=5. The weekday half is
+      // preserved on the explicit variants below; this is the time-band union.
+      selectedBands = timeBands.filter(({ legacyV58 }) => legacyV58 === 1 || legacyV58 === 5);
+    } else if (mapId === 161 && condition.switch1Id === 39) {
+      // Map161 S39 is Sunday V58=6.
+      selectedBands = timeBands.filter(({ legacyV58 }) => legacyV58 === 6);
     } else {
       const target = new Set([condition.switch1Id]);
       selectedBands = timeBands
@@ -291,6 +330,11 @@ function parseSpeakerAndText(raw: string, previousSpeaker: string) {
   const marker = /^\\n<([^>]+)>/u.exec(text);
   const speaker = marker?.[1] ?? previousSpeaker;
   if (marker) text = text.slice(marker[0].length);
+  text = text.replace(/\\n\[(\d+)\]/giu, (_match, actorId: string) => {
+    const actorName = legacyActorNames.get(Number(actorId));
+    if (!actorName) throw new Error(`Unknown actor-name escape in bystander dialogue: ${actorId}`);
+    return actorName;
+  });
   text = text.replace(/\\n/gu, "").replace(/[\r\n]/gu, "");
   return { speaker, text: text.trim() };
 }
@@ -371,15 +415,11 @@ function render(value: unknown, indent = 0): string {
 const whitelist = readWhitelist();
 const conditionedSourceIds = new Set([
   "map001-event27-page1",
-  "map102-event9-page1", "map102-event10-page1",
-  "map105-event9-page1", "map105-event10-page1",
   "map135-event20-page1",
   "map011-event15-page1",
   "map016-event15-page1", "map016-event16-page1",
   "map019-event15-page1", "map019-event16-page1", "map019-event17-page1",
   "map104-event10-page1", "map104-event11-page1",
-  "map108-event14-page1",
-  "map114-event5-page1",
   "map082-event12-page1", "map082-event13-page1",
   "map048-event8-page1", "map048-event9-page1", "map048-event10-page1", "map048-event11-page1",
 ]);
@@ -395,6 +435,124 @@ type ConditionedGroupVariant = {
   conditions: RuntimeCondition[];
   timeBands?: TimeBand[];
 };
+type InPlaceConditionedVariant = {
+  windowIndexes: number[];
+  conditions: RuntimeCondition[];
+  timeBands?: TimeBand[];
+  effects?: RuntimeEffect[];
+};
+
+// Map038 E7-E10 start with date-partner reactions (V90=4 Keith, V90=7 captain)
+// that terminate the legacy event immediately. The exploration pool has no date
+// partner, so keep only the subsequent V90=0 branches here. E8/E10 additionally
+// branch on whether Keith has been eliminated.
+const inPlaceConditionedVariants = new Map<string, InPlaceConditionedVariant[]>([
+  // Internal V58 branches are mutually exclusive dialogue, not consecutive lines.
+  ["map018-event19-page1", [
+    { windowIndexes: [0], timeBands: ["06-09"], conditions: [] },
+    { windowIndexes: [1], timeBands: ["18-21"], conditions: [] },
+  ]],
+  ["map062-event25-page1", [
+    { windowIndexes: [0], timeBands: ["00-06", "06-09", "21-24"], conditions: [] },
+    { windowIndexes: [1], timeBands: ["09-12", "12-15", "15-18", "18-21"], conditions: [] },
+  ]],
+  // Map081 chooses one of four arena patterns per map visit. Both spectators
+  // share the same selector so their 3:1 branch always agrees.
+  ["map081-event27-page1", [
+    { windowIndexes: [0], conditions: [{ kind: "locationVisitRandomModulo", selectorKey: "map081-arena-pattern", modulus: 4, remainders: [0, 2, 3] }] },
+    { windowIndexes: [1], conditions: [{ kind: "locationVisitRandomModulo", selectorKey: "map081-arena-pattern", modulus: 4, remainders: [1] }] },
+  ]],
+  ["map081-event28-page1", [
+    { windowIndexes: [0], conditions: [{ kind: "locationVisitRandomModulo", selectorKey: "map081-arena-pattern", modulus: 4, remainders: [0, 2, 3] }] },
+    { windowIndexes: [1], conditions: [{ kind: "locationVisitRandomModulo", selectorKey: "map081-arena-pattern", modulus: 4, remainders: [1] }] },
+  ]],
+  ["map096-event12-page1", [
+    { windowIndexes: [0], conditions: [{ kind: "characterExistence", characterId: "06", operator: "equals", value: "eliminated" }] },
+    {
+      windowIndexes: [1],
+      conditions: [
+        { kind: "characterExistence", characterId: "06", operator: "notEquals", value: "eliminated" },
+        { kind: "characterEventProgress", characterId: "06", key: "transferredToMuofaChurch", operator: "notEquals", value: true },
+      ],
+    },
+    {
+      windowIndexes: [2],
+      conditions: [
+        { kind: "characterExistence", characterId: "06", operator: "notEquals", value: "eliminated" },
+        { kind: "characterEventProgress", characterId: "06", key: "transferredToMuofaChurch", operator: "equals", value: true },
+      ],
+    },
+  ]],
+  // The second Map096 branch only occurs while a demon character accompanies
+  // the protagonist on a date. Ordinary exploration keeps the base line.
+  ["map096-event15-page1", [
+    { windowIndexes: [0], conditions: [] },
+  ]],
+  ["map120-event1-page1", [
+    {
+      windowIndexes: [0, 1],
+      conditions: [{ kind: "worldEventProgress", key: "muofaBrotherRecruitmentKnown", operator: "notEquals", value: true }],
+      effects: [{ kind: "setWorldEventProgress", key: "muofaBrotherRecruitmentKnown", value: true }],
+    },
+    {
+      windowIndexes: [0],
+      conditions: [{ kind: "worldEventProgress", key: "muofaBrotherRecruitmentKnown", operator: "equals", value: true }],
+    },
+  ]],
+  // The conditional branch only turns the sprite; its sole message is already
+  // outside the unavailable time branch selected by this page.
+  ["map131-event12-page1", [
+    { windowIndexes: [0], conditions: [] },
+  ]],
+  ["map131-event15-page1", [
+    { windowIndexes: [0], conditions: [{ kind: "characterExistence", characterId: "19", operator: "equals", value: "eliminated" }] },
+    { windowIndexes: [1], conditions: [{ kind: "characterExistence", characterId: "19", operator: "notEquals", value: "eliminated" }] },
+  ]],
+  ["map132-event6-page1", [
+    { windowIndexes: [0], conditions: [{ kind: "characterExistence", characterId: "19", operator: "equals", value: "eliminated" }] },
+    { windowIndexes: [1], conditions: [{ kind: "characterExistence", characterId: "19", operator: "notEquals", value: "eliminated" }] },
+  ]],
+  ["map167-event8-page1", [
+    { windowIndexes: [0], conditions: [{ kind: "characterExistence", characterId: "29", operator: "equals", value: "eliminated" }] },
+    { windowIndexes: [1], conditions: [{ kind: "characterExistence", characterId: "29", operator: "notEquals", value: "eliminated" }] },
+  ]],
+  // V90 owner/date reactions are outside ordinary exploration.
+  ["map173-event8-page1", [
+    { windowIndexes: [1], conditions: [] },
+  ]],
+  ["map173-event28-page1", [
+    { windowIndexes: [1], timeBands: ["06-09", "09-12"], conditions: [] },
+    { windowIndexes: [2], timeBands: ["00-06", "12-15", "15-18", "18-21", "21-24"], conditions: [] },
+  ]],
+  ["map178-event11-page1", [
+    { windowIndexes: [0], conditions: [{ kind: "characterRelationship", characterId: "43", key: "acquainted", operator: "equals", value: true }] },
+    { windowIndexes: [1], conditions: [{ kind: "characterRelationship", characterId: "43", key: "acquainted", operator: "notEquals", value: true }] },
+  ]],
+  ["map038-event7-page1", [
+    { windowIndexes: [2, 3], conditions: [] },
+  ]],
+  ["map038-event8-page1", [
+    { windowIndexes: [2, 3], conditions: [{ kind: "characterExistence", characterId: "04", operator: "equals", value: "eliminated" }] },
+    { windowIndexes: [4, 5], conditions: [{ kind: "characterExistence", characterId: "04", operator: "notEquals", value: "eliminated" }] },
+  ]],
+  ["map038-event9-page1", [
+    { windowIndexes: [2, 3], conditions: [] },
+  ]],
+  ["map038-event10-page1", [
+    { windowIndexes: [2, 3], conditions: [{ kind: "characterExistence", characterId: "04", operator: "equals", value: "eliminated" }] },
+    { windowIndexes: [4, 5], conditions: [{ kind: "characterExistence", characterId: "04", operator: "notEquals", value: "eliminated" }] },
+  ]],
+]);
+
+// These adjacent map events form one exchange, but keep the first source's
+// numeric ID and reserve the following source's ID so unrelated keys do not move.
+const inPlaceConversationGroups = new Map<string, string[][]>([
+  ["map038-event25-page1", [["map038-event25-page1", "map038-event26-page1"]]],
+  ["map095-event11-page1", [["map095-event11-page1", "map095-event12-page1"]]],
+]);
+const inPlaceConversationGroupFollowers = new Set(
+  [...inPlaceConversationGroups.values()].flat().flatMap((sources) => sources.slice(1)),
+);
 const conditionedVariants: ConditionedVariant[] = [
   {
     source: "map001-event27-page1",
@@ -406,89 +564,6 @@ const conditionedVariants: ConditionedVariant[] = [
     windowIndexes: [1],
     conditions: [{ kind: "weekday", operator: "notEquals", weekdays: ["mon"] }],
   },
-  {
-    source: "map102-event9-page1",
-    windowIndexes: [0],
-    conditions: [
-      { kind: "characterRelationship", characterId: "03", key: "acquainted", operator: "equals", value: true },
-      { kind: "characterActivity", characterId: "03", key: "inTrainingRoom", operator: "equals", value: true },
-    ],
-  },
-  {
-    source: "map102-event9-page1",
-    windowIndexes: [1],
-    conditions: [
-      { kind: "characterRelationship", characterId: "03", key: "acquainted", operator: "equals", value: true },
-      { kind: "characterActivity", characterId: "03", key: "inTrainingRoom", operator: "notEquals", value: true },
-    ],
-  },
-  {
-    source: "map102-event9-page1",
-    windowIndexes: [2],
-    conditions: [{ kind: "characterRelationship", characterId: "03", key: "acquainted", operator: "notEquals", value: true }],
-  },
-  {
-    source: "map102-event10-page1",
-    windowIndexes: [0],
-    conditions: [
-      { kind: "characterRelationship", characterId: "03", key: "acquainted", operator: "equals", value: true },
-      { kind: "characterActivity", characterId: "03", key: "inTrainingRoom", operator: "equals", value: true },
-    ],
-  },
-  {
-    source: "map102-event10-page1",
-    windowIndexes: [1],
-    conditions: [
-      { kind: "characterRelationship", characterId: "03", key: "acquainted", operator: "equals", value: true },
-      { kind: "characterActivity", characterId: "03", key: "inTrainingRoom", operator: "notEquals", value: true },
-    ],
-  },
-  {
-    source: "map102-event10-page1",
-    windowIndexes: [2],
-    conditions: [{ kind: "characterRelationship", characterId: "03", key: "acquainted", operator: "notEquals", value: true }],
-  },
-  {
-    source: "map105-event9-page1",
-    windowIndexes: [0],
-    conditions: [{ kind: "characterRelationship", characterId: "04", key: "acquainted", operator: "equals", value: true }],
-  },
-  {
-    source: "map105-event9-page1",
-    windowIndexes: [1],
-    conditions: [{ kind: "characterRelationship", characterId: "16", key: "acquainted", operator: "equals", value: true }],
-  },
-  {
-    source: "map105-event9-page1",
-    windowIndexes: [2],
-    conditions: [
-      { kind: "characterRelationship", characterId: "04", key: "acquainted", operator: "notEquals", value: true },
-      { kind: "characterRelationship", characterId: "16", key: "acquainted", operator: "notEquals", value: true },
-    ],
-  },
-  ...(["06-09", "09-12", "18-21"] as TimeBand[]).flatMap((timeBand, index) => [
-    {
-      source: "map105-event10-page1",
-      windowIndexes: [index],
-      timeBands: [timeBand],
-      conditions: [{ kind: "characterRelationship", characterId: "04", key: "acquainted", operator: "equals", value: true }],
-    },
-    {
-      source: "map105-event10-page1",
-      windowIndexes: [index + 3],
-      timeBands: [timeBand],
-      conditions: [{ kind: "characterRelationship", characterId: "16", key: "acquainted", operator: "equals", value: true }],
-    },
-    {
-      source: "map105-event10-page1",
-      windowIndexes: [index + 6],
-      timeBands: [timeBand],
-      conditions: [
-        { kind: "characterRelationship", characterId: "04", key: "acquainted", operator: "notEquals", value: true },
-        { kind: "characterRelationship", characterId: "16", key: "acquainted", operator: "notEquals", value: true },
-      ],
-    },
-  ]),
   {
     source: "map135-event20-page1",
     windowIndexes: [0],
@@ -669,6 +744,129 @@ const conditionedVariants: ConditionedVariant[] = [
     windowIndexes: [0],
     conditions: [],
   },
+];
+
+function acquaintanceAndTrainingVariants(source: string, characterId: string): ConditionedVariant[] {
+  return [
+    {
+      source,
+      windowIndexes: [0],
+      conditions: [
+        { kind: "characterRelationship", characterId, key: "acquainted", operator: "equals", value: true },
+        { kind: "characterActivity", characterId, key: "inTrainingRoom", operator: "equals", value: true },
+      ],
+    },
+    {
+      source,
+      windowIndexes: [1],
+      conditions: [
+        { kind: "characterRelationship", characterId, key: "acquainted", operator: "equals", value: true },
+        { kind: "characterActivity", characterId, key: "inTrainingRoom", operator: "notEquals", value: true },
+      ],
+    },
+    {
+      source,
+      windowIndexes: [2],
+      conditions: [{ kind: "characterRelationship", characterId, key: "acquainted", operator: "notEquals", value: true }],
+    },
+  ];
+}
+
+function acquaintanceVariants(source: string, characterId: string): ConditionedVariant[] {
+  return [
+    {
+      source,
+      windowIndexes: [0],
+      conditions: [{ kind: "characterRelationship", characterId, key: "acquainted", operator: "equals", value: true }],
+    },
+    {
+      source,
+      windowIndexes: [1],
+      conditions: [{ kind: "characterRelationship", characterId, key: "acquainted", operator: "notEquals", value: true }],
+    },
+  ];
+}
+
+function trainingRoomVariants(source: string, characterId: string): ConditionedVariant[] {
+  return [
+    {
+      source,
+      windowIndexes: [0],
+      conditions: [{ kind: "characterActivity", characterId, key: "inTrainingRoom", operator: "equals", value: true }],
+    },
+    {
+      source,
+      windowIndexes: [1],
+      conditions: [{ kind: "characterActivity", characterId, key: "inTrainingRoom", operator: "notEquals", value: true }],
+    },
+  ];
+}
+
+function existenceVariants(source: string, characterId: string): ConditionedVariant[] {
+  return [
+    {
+      source,
+      windowIndexes: [0],
+      conditions: [{ kind: "characterExistence", characterId, operator: "equals", value: "eliminated" }],
+    },
+    {
+      source,
+      windowIndexes: [1],
+      conditions: [{ kind: "characterExistence", characterId, operator: "notEquals", value: "eliminated" }],
+    },
+  ];
+}
+
+const privateConditionedVariants: ConditionedVariant[] = [
+  ...acquaintanceAndTrainingVariants("map102-event9-page1", "03"),
+  ...acquaintanceAndTrainingVariants("map102-event10-page1", "03"),
+  {
+    source: "map105-event9-page1",
+    windowIndexes: [0],
+    conditions: [{ kind: "characterRelationship", characterId: "04", key: "acquainted", operator: "equals", value: true }],
+  },
+  {
+    source: "map105-event9-page1",
+    windowIndexes: [1],
+    conditions: [
+      { kind: "characterRelationship", characterId: "04", key: "acquainted", operator: "notEquals", value: true },
+      { kind: "characterRelationship", characterId: "16", key: "acquainted", operator: "equals", value: true },
+    ],
+  },
+  {
+    source: "map105-event9-page1",
+    windowIndexes: [2],
+    conditions: [
+      { kind: "characterRelationship", characterId: "04", key: "acquainted", operator: "notEquals", value: true },
+      { kind: "characterRelationship", characterId: "16", key: "acquainted", operator: "notEquals", value: true },
+    ],
+  },
+  ...(["06-09", "09-12", "18-21"] as TimeBand[]).flatMap((timeBand, index): ConditionedVariant[] => [
+    {
+      source: "map105-event10-page1",
+      windowIndexes: [index],
+      timeBands: [timeBand],
+      conditions: [{ kind: "characterRelationship", characterId: "04", key: "acquainted", operator: "equals", value: true }],
+    },
+    {
+      source: "map105-event10-page1",
+      windowIndexes: [index + 3],
+      timeBands: [timeBand],
+      conditions: [
+        { kind: "characterRelationship", characterId: "04", key: "acquainted", operator: "notEquals", value: true },
+        { kind: "characterRelationship", characterId: "16", key: "acquainted", operator: "equals", value: true },
+      ],
+    },
+    {
+      source: "map105-event10-page1",
+      windowIndexes: [index + 6],
+      timeBands: [timeBand],
+      conditions: [
+        { kind: "characterRelationship", characterId: "04", key: "acquainted", operator: "notEquals", value: true },
+        { kind: "characterRelationship", characterId: "16", key: "acquainted", operator: "notEquals", value: true },
+      ],
+    },
+  ]),
   {
     source: "map108-event14-page1",
     windowIndexes: [0],
@@ -695,16 +893,76 @@ const conditionedVariants: ConditionedVariant[] = [
     conditions: [],
   },
   {
-    source: "map114-event5-page1",
+    source: "map110-event10-page1",
     windowIndexes: [0],
-    conditions: [{ kind: "characterRelationship", characterId: "42", key: "acquainted", operator: "equals", value: true }],
+    conditions: [{ kind: "characterRelationship", characterId: "41", key: "acquainted", operator: "equals", value: true }],
   },
   {
-    source: "map114-event5-page1",
+    source: "map110-event10-page1",
     windowIndexes: [1],
-    conditions: [{ kind: "characterRelationship", characterId: "42", key: "acquainted", operator: "notEquals", value: true }],
+    conditions: [
+      { kind: "characterRelationship", characterId: "41", key: "acquainted", operator: "notEquals", value: true },
+      { kind: "worldEventProgress", key: "metMarkAtCabaret", operator: "equals", value: true },
+    ],
   },
+  {
+    source: "map110-event10-page1",
+    windowIndexes: [2],
+    conditions: [
+      { kind: "characterRelationship", characterId: "41", key: "acquainted", operator: "notEquals", value: true },
+      { kind: "worldEventProgress", key: "metMarkAtCabaret", operator: "notEquals", value: true },
+    ],
+  },
+  ...acquaintanceVariants("map114-event5-page1", "42"),
+  ...acquaintanceAndTrainingVariants("map150-event9-page1", "35"),
+  ...acquaintanceAndTrainingVariants("map151-event10-page1", "31"),
+  ...acquaintanceAndTrainingVariants("map151-event11-page1", "31"),
+  ...acquaintanceAndTrainingVariants("map152-event10-page1", "38"),
+  ...acquaintanceAndTrainingVariants("map152-event11-page1", "38"),
+  ...acquaintanceAndTrainingVariants("map156-event9-page1", "20"),
+  ...acquaintanceAndTrainingVariants("map156-event10-page1", "20"),
+  ...acquaintanceAndTrainingVariants("map159-event10-page1", "24"),
+  ...acquaintanceAndTrainingVariants("map159-event11-page1", "24"),
+  ...(["06-09", "18-21"] as TimeBand[]).flatMap((timeBand): ConditionedVariant[] =>
+    trainingRoomVariants("map161-event9-page1", "23").map((variant) => ({
+      ...variant,
+      timeBands: [timeBand],
+      conditions: [
+        { kind: "weekday", operator: "equals", weekdays: [timeBand === "06-09" ? "mon" : "sun"] },
+        ...variant.conditions,
+      ],
+    })),
+  ),
+  ...trainingRoomVariants("map161-event10-page1", "23").map((variant) => ({
+    ...variant,
+    timeBands: ["21-24"],
+    conditions: [{ kind: "weekday", operator: "equals", weekdays: ["sun"] }, ...variant.conditions],
+  })),
+  { source: "map179-event19-page1", windowIndexes: [0], conditions: [] },
+  { source: "map179-event20-page1", windowIndexes: [0], conditions: [] },
+  ...existenceVariants("map186-event10-page2", "40"),
+  ...existenceVariants("map187-event1-page1", "44"),
+  ...existenceVariants("map187-event15-page1", "44"),
 ];
+
+// Message windows excluded here belong to date-companion reactions. They are
+// not ordinary exploration dialogue and will be reconnected with the date
+// system instead of being silently discarded by the bystander generator.
+const intentionallyExcludedWindowIndexesBySource = new Map<string, number[]>([
+  ["map011-event15-page1", [0]],
+  ["map016-event15-page1", [0]],
+  ["map016-event16-page1", [0]],
+  ["map019-event15-page1", [0, 1]],
+  ["map019-event16-page1", [0, 1]],
+  ["map019-event17-page1", [0, 1]],
+  ["map038-event7-page1", [0, 1]],
+  ["map038-event8-page1", [0, 1]],
+  ["map038-event9-page1", [0, 1]],
+  ["map038-event10-page1", [0, 1]],
+  ["map096-event15-page1", [1, 2]],
+  ["map173-event8-page1", [0]],
+  ["map173-event28-page1", [0]],
+]);
 
 const leisurelandWeekdays: WeekdayId[] = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 const conditionedGroupVariants: ConditionedGroupVariant[] = [
@@ -743,6 +1001,10 @@ const activeConditionedVariants = conditionedVariants.filter((variant) =>
 // after both maps were merged into quingTownGate. Keep its generated ID reserved
 // so unrelated bystander translation keys remain stable.
 const suppressedMergedBystanderSources = new Set(["map016-event16-page1"]);
+// Map108 E14 repeats the maid introduction in adjacent legacy branches with
+// only 「この」 added. Keep the natural window 4 version and reserve the
+// omitted window 3 ID so every later bystander translation key stays stable.
+const suppressedConditionedVariantKeys = new Set(["map108-event14-page1:3"]);
 const speakerOverridesBySourceWindow = new Map<string, string>([
   ["map011-event15-page1:4", "門番の女A"],
   ["map016-event15-page1:1", "門番の女B"],
@@ -750,11 +1012,20 @@ const speakerOverridesBySourceWindow = new Map<string, string>([
 const activeConditionedGroupVariants = conditionedGroupVariants.filter((variant) =>
   variant.sources.every((source) => mapIds.includes(parseLegacyId(source).mapId)),
 );
+const privateVariantSourceIds = new Set(privateConditionedVariants.map((variant) => variant.source));
+const missingPrivateVariants = privateBystanderSourceIds.filter((source) => !privateVariantSourceIds.has(source));
+if (missingPrivateVariants.length > 0) {
+  throw new Error(`Private bystander sources lack conditioned variants: ${missingPrivateVariants.join(", ")}`);
+}
+const sourceMapIds = [...new Set([
+  ...mapIds,
+  ...privateBystanderSourceIds.map((source) => parseLegacyId(source).mapId),
+])];
 const maps = new Map<number, LegacyMap>();
-for (const mapId of mapIds) maps.set(mapId, readJson<LegacyMap>(path.resolve(process.cwd(), `../data/Map${String(mapId).padStart(3, "0")}.json`)));
+for (const mapId of sourceMapIds) maps.set(mapId, readJson<LegacyMap>(path.resolve(process.cwd(), `../data/Map${String(mapId).padStart(3, "0")}.json`)));
 
 const conversations = new Map<string, LegacyConversation>();
-for (const legacyId of whitelist) {
+for (const legacyId of [...whitelist, ...privateBystanderSourceIds]) {
   const { mapId, eventId, pageIndex } = parseLegacyId(legacyId);
   const map = maps.get(mapId);
   const event = map?.events.find((item) => item?.id === eventId);
@@ -772,6 +1043,52 @@ for (const legacyId of whitelist) {
     timeBands: resolveTimeBands(map, mapId, page),
     conditions: resolveRuntimeConditions(map, mapId, page),
   });
+}
+
+const resolvedDialogueBranchSources = new Set([
+  ...activeConditionedSourceIds,
+  ...inPlaceConditionedVariants.keys(),
+  ...activeConditionedGroupVariants.flatMap((variant) => variant.sources),
+  ...privateVariantSourceIds,
+]);
+const unresolvedDialogueBranchSources = [...conversations.values()]
+  .filter((source) => source.page.list.some((command) => command.code === 111))
+  .filter((source) => !resolvedDialogueBranchSources.has(source.legacyId))
+  .map((source) => source.legacyId);
+if (unresolvedDialogueBranchSources.length > 0) {
+  throw new Error(
+    `Bystander pages contain unresolved internal dialogue branches: ${unresolvedDialogueBranchSources.join(", ")}`,
+  );
+}
+
+for (const source of conversations.values()) {
+  if (!source.page.list.some((command) => command.code === 111)) continue;
+  const coveredIndexes = new Set<number>();
+  for (const variant of inPlaceConditionedVariants.get(source.legacyId) ?? []) {
+    variant.windowIndexes.forEach((index) => coveredIndexes.add(index));
+  }
+  for (const variant of [...activeConditionedVariants, ...privateConditionedVariants]) {
+    if (variant.source !== source.legacyId) continue;
+    variant.windowIndexes.forEach((index) => coveredIndexes.add(index));
+  }
+  for (const variant of activeConditionedGroupVariants) {
+    const sourceIndex = variant.sources.indexOf(source.legacyId);
+    if (sourceIndex < 0) continue;
+    variant.windowIndexes[sourceIndex].forEach((index) => coveredIndexes.add(index));
+  }
+  const excludedIndexes = new Set(intentionallyExcludedWindowIndexesBySource.get(source.legacyId) ?? []);
+  const overlappingIndexes = [...coveredIndexes].filter((index) => excludedIndexes.has(index));
+  const windowCount = turnsFromMessageWindows(source.page).length;
+  const missingIndexes = Array.from({ length: windowCount }, (_unused, index) => index)
+    .filter((index) => !coveredIndexes.has(index) && !excludedIndexes.has(index));
+  const invalidIndexes = [...coveredIndexes, ...excludedIndexes]
+    .filter((index) => index < 0 || index >= windowCount);
+  if (overlappingIndexes.length > 0 || missingIndexes.length > 0 || invalidIndexes.length > 0) {
+    throw new Error(
+      `Bystander branch window coverage is invalid for ${source.legacyId}: `
+      + `missing=${missingIndexes.join(",")} overlap=${overlappingIndexes.join(",")} invalid=${invalidIndexes.join(",")}`,
+    );
+  }
 }
 
 type PageDescriptor = {
@@ -833,7 +1150,14 @@ function effectiveSource(source: LegacyConversation) {
 }
 
 const groupedLegacyIds = new Set(groupDefinitions.flat());
-const generated: { mapId: number; timeBands: TimeBand[]; id: string; turns: Turn[]; conditions: RuntimeCondition[] }[] = [];
+const generated: {
+  mapId: number;
+  timeBands: TimeBand[];
+  id: string;
+  turns: Turn[];
+  conditions: RuntimeCondition[];
+  effects?: RuntimeEffect[];
+}[] = [];
 let generatedId = 1;
 for (const group of groupDefinitions) {
   const sources = group.map((legacyId) => conversations.get(legacyId));
@@ -861,38 +1185,91 @@ for (const legacyId of whitelist) {
   const source = conversations.get(legacyId);
   if (!source) throw new Error(`Missing conversation source: ${legacyId}`);
   const effective = effectiveSource(source);
+  const id = `bystander-${String(generatedId++).padStart(3, "0")}`;
+  if (inPlaceConversationGroupFollowers.has(legacyId)) continue;
+  const inPlaceGroups = inPlaceConversationGroups.get(legacyId);
+  if (inPlaceGroups) {
+    for (const group of inPlaceGroups) {
+      const sources = group.map((sourceId) => conversations.get(sourceId));
+      if (sources.some((entry) => !entry)) throw new Error(`Missing in-place conversation group source: ${group.join(", ")}`);
+      const validSources = sources as LegacyConversation[];
+      const effectiveSources = validSources.map(effectiveSource);
+      const timeKeys = new Set(effectiveSources.map(({ timeBands: bands }) => JSON.stringify(bands)));
+      const conditionKeys = new Set(effectiveSources.map(({ conditions }) => JSON.stringify(conditions)));
+      if (timeKeys.size > 1 || conditionKeys.size > 1) {
+        throw new Error(`In-place conversation group conditions differ: ${group.join(", ")}`);
+      }
+      generated.push({
+        mapId: source.mapId,
+        timeBands: effective.timeBands,
+        id,
+        turns: validSources.flatMap((entry) => entry.turns),
+        conditions: effective.conditions,
+      });
+    }
+    continue;
+  }
+  const inPlaceVariants = inPlaceConditionedVariants.get(legacyId);
+  if (inPlaceVariants) {
+    const windows = turnsFromMessageWindows(source.page);
+    inPlaceVariants.forEach((variant, variantIndex) => {
+      const sourceBands = new Set(effective.timeBands);
+      const selectedTimeBands = (variant.timeBands ?? effective.timeBands)
+        .filter((band) => sourceBands.has(band));
+      const selectedWindows = variant.windowIndexes
+        .map((index) => windows[index])
+        .filter((window): window is string[] => Boolean(window));
+      const turns = extractTurnsFromWindows(selectedWindows);
+      if (turns.length === 0 || selectedTimeBands.length === 0) {
+        throw new Error(`Invalid in-place bystander variant: ${legacyId}`);
+      }
+      generated.push({
+        mapId: source.mapId,
+        timeBands: selectedTimeBands,
+        id: variantIndex === 0 ? id : `${id}-${variantIndex + 1}`,
+        turns,
+        conditions: [...effective.conditions, ...variant.conditions],
+        ...(variant.effects ? { effects: variant.effects } : {}),
+      });
+    });
+    continue;
+  }
   generated.push({
     mapId: source.mapId,
     timeBands: effective.timeBands,
-    id: `bystander-${String(generatedId++).padStart(3, "0")}`,
+    id,
     turns: source.turns,
     conditions: effective.conditions,
   });
 }
-for (const variant of activeConditionedVariants) {
-  const source = conversations.get(variant.source);
-  if (!source) throw new Error(`Missing conditioned conversation source: ${variant.source}`);
-  const effective = effectiveSource(source);
-  const sourceBands = new Set(effective.timeBands);
-  const selectedTimeBands = (variant.timeBands ?? effective.timeBands).filter((band) => sourceBands.has(band));
-  const windows = turnsFromMessageWindows(source.page);
-  const selectedWindows = variant.windowIndexes.map((index) => windows[index]).filter((window): window is string[] => Boolean(window));
-  const rawTurns = extractTurnsFromWindows(selectedWindows);
-  const speakerOverride = speakerOverridesBySourceWindow.get(`${variant.source}:${variant.windowIndexes.join(",")}`);
-  const turns = speakerOverride ? rawTurns.map((turn) => ({ ...turn, speaker: speakerOverride })) : rawTurns;
-  if (turns.length === 0 || selectedTimeBands.length === 0) {
-    throw new Error(`Invalid conditioned bystander variant: ${variant.source}`);
+function appendConditionedVariants(variants: readonly ConditionedVariant[]) {
+  for (const variant of variants) {
+    const source = conversations.get(variant.source);
+    if (!source) throw new Error(`Missing conditioned conversation source: ${variant.source}`);
+    const effective = effectiveSource(source);
+    const sourceBands = new Set(effective.timeBands);
+    const selectedTimeBands = (variant.timeBands ?? effective.timeBands).filter((band) => sourceBands.has(band));
+    const windows = turnsFromMessageWindows(source.page);
+    const selectedWindows = variant.windowIndexes.map((index) => windows[index]).filter((window): window is string[] => Boolean(window));
+    const rawTurns = extractTurnsFromWindows(selectedWindows);
+    const speakerOverride = speakerOverridesBySourceWindow.get(`${variant.source}:${variant.windowIndexes.join(",")}`);
+    const turns = speakerOverride ? rawTurns.map((turn) => ({ ...turn, speaker: speakerOverride })) : rawTurns;
+    if (turns.length === 0 || selectedTimeBands.length === 0) {
+      throw new Error(`Invalid conditioned bystander variant: ${variant.source}`);
+    }
+    const id = `bystander-${String(generatedId++).padStart(3, "0")}`;
+    const variantKey = `${variant.source}:${variant.windowIndexes.join(",")}`;
+    if (suppressedMergedBystanderSources.has(variant.source) || suppressedConditionedVariantKeys.has(variantKey)) continue;
+    generated.push({
+      mapId: source.mapId,
+      timeBands: selectedTimeBands,
+      id,
+      turns,
+      conditions: [...effective.conditions, ...variant.conditions],
+    });
   }
-  const id = `bystander-${String(generatedId++).padStart(3, "0")}`;
-  if (suppressedMergedBystanderSources.has(variant.source)) continue;
-  generated.push({
-    mapId: source.mapId,
-    timeBands: selectedTimeBands,
-    id,
-    turns,
-    conditions: [...effective.conditions, ...variant.conditions],
-  });
 }
+appendConditionedVariants(activeConditionedVariants);
 for (const variant of activeConditionedGroupVariants) {
   const sources = variant.sources.map((legacyId) => conversations.get(legacyId));
   if (sources.some((source) => !source)) throw new Error(`Missing conditioned conversation group source: ${variant.sources.join(", ")}`);
@@ -925,142 +1302,186 @@ for (const variant of activeConditionedGroupVariants) {
   });
 }
 
-const byMap = new Map<number, typeof generated>();
+if (generatedId !== 544) {
+  throw new Error(`Existing bystander ID sequence changed; expected the next private ID to be 544, received ${generatedId}`);
+}
+appendConditionedVariants(privateConditionedVariants);
+
+// These lines were revised through the developer text editor after their
+// initial legacy import. Regeneration must preserve the published source text
+// instead of silently reverting it to the raw RPG Maker message windows.
+const publishedTurnOverridesById = new Map<string, Turn[]>([
+  ["bystander-010", [{ speaker: "町民の婆さん", text: "大昔のクイング地方の人は魔族と敵対していて、何度も戦いが繰り広げられたそうだ。今は和解して、すごく平和だけどね。" }]],
+  ["bystander-011", [{ speaker: "観光客の女", text: "ここがクイング町かぁ。宿屋が結構大きいな。" }]],
+  ["bystander-012", [{ speaker: "町民の男", text: "この池ってなんで柵とかが無いんだろうね。絶対今まで落ちた人が何人もいるでしょ。酔っぱらいとか。" }]],
+  ["bystander-013", [{ speaker: "町民の女", text: "この町は優秀な騎士団に守られているから、魔物に襲われる心配もなく、観光に最適だよ。俺のおすすめスポットは……桃パラって店かな。女なら一度は行かないと。" }]],
+  ["bystander-014", [{ speaker: "町民の男", text: "馬車はよく利用しますが、満員馬車は本当に最悪なんです。特に男性にとって。はぁ……チアンがよくても、チカンはいなくならないんですね。" }]],
+  ["bystander-061", [{ speaker: "門番", text: "魔王城に門番は本当にひつようなのかな？\n 魔王より強い魔族なんかいないし……。" }]],
+  ["bystander-095", [
+    { speaker: "騎士の女Ａ", text: "俺はどっちかっつーと団長派だ。普段あんな感じの男団長がベッドで可愛く鳴くところを想像したら、めっちゃ興奮しねぇか？" },
+    { speaker: "騎士の女Ｂ", text: "お前、相変わらずのゲテモノずきだな（笑）" },
+  ]],
+  ["bystander-096-2", [
+    { speaker: "騎士の女Ａ", text: "キースさんはもう騎士団のアイドルと化してるから、抜け駆けするなら、相当な覚悟がないと。" },
+    { speaker: "騎士の女Ｂ", text: "過激なファンに刺されたりすんの？　こえぇな。" },
+  ]],
+  ["bystander-097", [
+    { speaker: "兵士の女Ａ", text: "気が強い男ほど本当は女に守って欲しいという欲求を抱えているらしいぜ。" },
+    { speaker: "兵士の女Ｂ", text: "気ぃ強い男って、征服欲そそるよな。" },
+  ]],
+  ["bystander-098-2", [
+    { speaker: "騎士の女Ａ", text: "キースちゃんを自分の男にしてえな～。あいつ、なかなかガード硬えわ。" },
+    { speaker: "騎士の女Ｂ", text: "はいはい。お前、いつもそれ言ってるな。" },
+  ]],
+  ["bystander-099", [{ speaker: "騎士の女", text: "ここはいつも騒がしいな。でも料理がうまいから我慢できる。" }]],
+  ["bystander-100", [{ speaker: "兵士の女", text: "食堂のおじちゃんは兵士達にとってお父さんみたいな存在だ。" }]],
+  ["bystander-103", [{ speaker: "兵士の女", text: "もぐもぐ、むしゃむしゃ……。" }]],
+  ["bystander-104", [
+    { speaker: "兵士長", text: "この前、生理痛が３日連続ですげぇ来たんだよ。もう、冷や汗だっらだら、手も震えっぱなしでよ。それでも耐え抜いて、その３日の間は賊を３人も捕らえたんだぜ？" },
+    { speaker: "兵士の女", text: "おおっ、さすが隊長！　よっ！　女の中の女！" },
+  ]],
+  ["bystander-007", [{ speaker: "町民の女", text: "桃パラでスッキリしてぇな、だが金がねぇんだわこれが……。" }]],
+  ["bystander-563", [{ speaker: "メイドの男", text: "旦那様はお仕事の都合でしばらく不在です。旦那様に何かご用があればまた別日にお願いします。" }]],
+  ["bystander-566", [{ speaker: "メイドの男", text: "はい、わたくしはこのお屋敷のメイドです。まあ、このカッコを見ればわかりますよね。" }]],
+  ["bystander-494-2", [{ speaker: "温泉宿のおじさん", text: "お客様。こちらへの立ち入りはご連慮ください。" }]],
+  ["bystander-137", [{ speaker: "女", text: "\\color[red]{病気}になりたくなかったらあそこの毒の洞窟には近づくなよ。明らかに人体に悪そうな気体が漂っている。" }]],
+  ["bystander-522", [{ speaker: "兵士の女", text: "騎士団執務室はあちらです。" }]],
+  ["bystander-524", [{ speaker: "城務めの男", text: "食堂はあちらです。城に勤める人たちがあそこの食堂を利用しています。" }]],
+  ["bystander-527", [{ speaker: "騎士の女", text: "ここは音が響く。あまり大声で話さないように。" }]],
+]);
+for (const entry of generated) {
+  const override = publishedTurnOverridesById.get(entry.id);
+  if (override) entry.turns = override;
+}
+
+const locations = new Map<string, Array<{
+  id: string;
+  when: { kind: "all"; conditions: unknown[] };
+  effects?: RuntimeEffect[];
+  turns: Array<Turn & { speakerKey: string; textKey: string }>;
+}>>();
 for (const entry of generated.filter((candidate) => candidate.timeBands.length > 0)) {
-  const entries = byMap.get(entry.mapId) ?? [];
-  entries.push(entry);
-  byMap.set(entry.mapId, entries);
-}
-
-const pools = [...byMap.entries()].map(([mapId, entries]) => {
-  const byTime = new Map<string, typeof entries>();
-  for (const entry of entries) {
-    const key = entry.timeBands.join(",");
-    const bucket = byTime.get(key) ?? [];
-    bucket.push(entry);
-    byTime.set(key, bucket);
-  }
-  return [mapId, [...byTime.values()].map((bucket) => ({
-    timeBands: bucket[0].timeBands,
-    conversations: bucket.map((entry) => ({
-      id: entry.id,
-      ...(entry.conditions.length > 0 ? { conditions: entry.conditions } : {}),
-      turns: entry.turns.map((turn, turnIndex) => ({
-        speaker: turn.speaker,
-        text: turn.text,
-        speakerKey: `bystander.${entry.id}.turn.${turnIndex}.speaker`,
-        textKey: `bystander.${entry.id}.turn.${turnIndex}.text`,
-      })),
+  const locationId = locationIdBySourceMap[entry.mapId];
+  if (!locationId) throw new Error(`Missing locationId for bystander source Map${String(entry.mapId).padStart(3, "0")}.`);
+  const items = locations.get(locationId) ?? [];
+  items.push({
+    id: entry.id,
+    when: {
+      kind: "all",
+      conditions: [
+        { kind: "timeBand", operator: "in", timeBands: entry.timeBands },
+        ...entry.conditions,
+      ],
+    },
+    ...(entry.effects ? { effects: entry.effects } : {}),
+    turns: entry.turns.map((turn, turnIndex) => ({
+      speaker: turn.speaker,
+      text: turn.text,
+      speakerKey: `bystander.${entry.id}.turn.${turnIndex}.speaker`,
+      textKey: `bystander.${entry.id}.turn.${turnIndex}.text`,
     })),
-  }))] as const;
-});
-
-const output = `import type { BystanderCondition, BystanderConversation, LocationDefinition } from "./locations";
-import type { GameState } from "./state";
-import { getWorldClock, type TimeBandId } from "./time";
-import { WorldPresence } from "./worldPresence";
-
-export type { BystanderConversation } from "./locations";
-
-export interface BystanderTimePool {
-  timeBands: readonly TimeBandId[];
-  conversations: readonly BystanderConversation[];
+  });
+  locations.set(locationId, items);
 }
 
-const bystanderPoolsByMap: Readonly<Record<number, readonly BystanderTimePool[]>> = ${render(Object.fromEntries(pools), 0)};
+const catalog = {
+  version: 1,
+  locations: Object.fromEntries(locations),
+};
 
-function meetsBystanderCondition(
-  condition: BystanderCondition,
-  gameState: GameState,
-  clock: ReturnType<typeof getWorldClock>,
-  presence: WorldPresence,
-) {
-  if (condition.kind === "weekday") {
-    const matches = condition.weekdays.includes(clock.weekdayId);
-    return condition.operator === "equals" ? matches : !matches;
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+function validateCanonicalCondition(value: unknown, source: string): void {
+  if (!isRecord(value) || typeof value.kind !== "string") {
+    throw new Error(`Invalid canonical bystander condition: ${source}`);
   }
-  if (condition.kind === "dailyRandomModulo") {
-    const matches = condition.remainders.includes(gameState.world.dailyRandom % condition.modulus);
-    return matches;
+  if (value.kind === "all" || value.kind === "any") {
+    if (!Array.isArray(value.conditions)) throw new Error(`Invalid composite condition: ${source}`);
+    value.conditions.forEach((condition, index) => validateCanonicalCondition(condition, `${source}.conditions[${index}]`));
+    return;
   }
-  if (condition.kind === "characterLocation") {
-    const placement = presence.getCharacterPlacement(condition.characterId);
-    const atLocation = placement?.kind === "location" && placement.locationId === condition.locationId;
-    return condition.operator === "equals" ? atLocation : !atLocation;
+  if (value.kind === "not") {
+    validateCanonicalCondition(value.condition, `${source}.condition`);
+    return;
   }
-  if (condition.kind === "characterLocationSlot") {
-    const characterAtSlot = presence.getCharactersAt(condition.locationId)[condition.slot - 1];
-    const occupiesSlot = characterAtSlot === condition.characterId;
-    return condition.operator === "equals" ? occupiesSlot : !occupiesSlot;
+  const supportedLeafKinds = new Set([
+    "always",
+    "never",
+    "timeBand",
+    "weekday",
+    "dailyRandomModulo",
+    "locationVisitRandomModulo",
+    "worldEventProgress",
+    "characterEventProgress",
+    "characterRelationship",
+    "characterActivity",
+    "characterExistence",
+    "characterLocation",
+    "characterLocationSlot",
+    "stateValue",
+  ]);
+  if (!supportedLeafKinds.has(value.kind)) throw new Error(`Unsupported canonical condition kind: ${source}.${value.kind}`);
+}
+
+function validateCanonicalCatalog(catalogFile: string): number {
+  if (!fs.existsSync(catalogFile)) throw new Error(`Missing canonical bystander catalog: ${catalogFile}`);
+  const parsed: unknown = JSON.parse(fs.readFileSync(catalogFile, "utf8"));
+  if (!isRecord(parsed) || parsed.version !== 1 || !isRecord(parsed.locations)) {
+    throw new Error("Invalid canonical bystander catalog root.");
   }
-  const character = gameState.characters[condition.characterId];
-  if (!character) return false;
-  let actual: boolean | string | number | undefined;
-  if (condition.kind === "characterEventProgress") actual = character.eventProgress[condition.key];
-  if (condition.kind === "characterRelationship") actual = character.relationship[condition.key];
-  if (condition.kind === "characterActivity") actual = character.activity[condition.key];
-  if (condition.kind === "characterExistence") actual = character.existence;
-  return condition.operator === "equals" ? actual === condition.value : actual !== condition.value;
-}
-
-export interface BystanderRotationState {
-  bags: Record<string, string[]>;
-  lastByKey: Record<string, string | undefined>;
-}
-
-export function createBystanderRotation(): BystanderRotationState {
-  return { bags: {}, lastByKey: {} };
-}
-
-export function clearBystanderRotation(rotation: BystanderRotationState) {
-  rotation.bags = {};
-  rotation.lastByKey = {};
-}
-
-export function resolveBystanderConversations(location: LocationDefinition, gameState: GameState) {
-  const clock = getWorldClock(gameState.world.totalTurns);
-  const presence = WorldPresence.refreshAll(gameState);
-  const pools = (location.sourceMapIds ?? []).flatMap((mapId) => bystanderPoolsByMap[mapId] ?? []);
-  const seen = new Set<string>();
-  return pools
-    .filter((pool) => pool.timeBands.includes(clock.timeBand))
-    .flatMap((pool) => pool.conversations)
-    .filter((conversation) => (conversation.conditions ?? []).every((condition) => meetsBystanderCondition(condition, gameState, clock, presence)))
-    .filter((conversation) => {
-      if (seen.has(conversation.id)) return false;
-      seen.add(conversation.id);
-      return true;
+  const knownLocationIds = new Set(Object.values(locationIdBySourceMap));
+  const ids = new Set<string>();
+  const textKeys = new Set<string>();
+  let itemCount = 0;
+  for (const [locationId, rawItems] of Object.entries(parsed.locations)) {
+    if (!knownLocationIds.has(locationId)) throw new Error(`Unknown locationId in canonical bystander catalog: ${locationId}`);
+    if (!Array.isArray(rawItems)) throw new Error(`Invalid canonical bystander location list: ${locationId}`);
+    rawItems.forEach((rawItem, itemIndex) => {
+      const source = `${locationId}[${itemIndex}]`;
+      if (!isRecord(rawItem) || typeof rawItem.id !== "string" || rawItem.id.length === 0) {
+        throw new Error(`Invalid canonical bystander item: ${source}`);
+      }
+      if (ids.has(rawItem.id)) throw new Error(`Duplicate canonical bystander id: ${rawItem.id}`);
+      ids.add(rawItem.id);
+      validateCanonicalCondition(rawItem.when, `${source}.when`);
+      if (!Array.isArray(rawItem.turns) || rawItem.turns.length === 0) {
+        throw new Error(`Canonical bystander item has no turns: ${source}`);
+      }
+      rawItem.turns.forEach((rawTurn, turnIndex) => {
+        if (!isRecord(rawTurn)
+          || typeof rawTurn.speaker !== "string"
+          || typeof rawTurn.text !== "string"
+          || typeof rawTurn.speakerKey !== "string"
+          || typeof rawTurn.textKey !== "string") {
+          throw new Error(`Invalid canonical bystander turn: ${source}.turns[${turnIndex}]`);
+        }
+        for (const key of [rawTurn.speakerKey, rawTurn.textKey]) {
+          if (textKeys.has(key)) throw new Error(`Duplicate canonical bystander text key: ${key}`);
+          textKeys.add(key);
+        }
+      });
+      itemCount += 1;
     });
-}
-
-export function drawBystanderConversation(
-  location: LocationDefinition,
-  gameState: GameState,
-  rotation: BystanderRotationState,
-  random: () => number = Math.random,
-): BystanderConversation | null {
-  const available = resolveBystanderConversations(location, gameState);
-  if (available.length === 0) return null;
-  const clock = getWorldClock(gameState.world.totalTurns);
-  const key = location.id + "|" + clock.timeBand + "|" + available.map((entry) => entry.id).join(",");
-  const entryById = new Map(available.map((entry) => [entry.id, entry]));
-  let bag = rotation.bags[key]?.filter((id) => entryById.has(id)) ?? [];
-  if (bag.length === 0) {
-    bag = available.map((entry) => entry.id);
-    for (let index = bag.length - 1; index > 0; index -= 1) {
-      const swapIndex = Math.floor(random() * (index + 1));
-      [bag[index], bag[swapIndex]] = [bag[swapIndex], bag[index]];
-    }
-    const lastId = rotation.lastByKey[key];
-    if (bag.length > 1 && bag[0] === lastId) [bag[0], bag[1]] = [bag[1], bag[0]];
   }
-  const selectedId = bag.shift();
-  if (!selectedId) return null;
-  rotation.bags[key] = bag;
-  rotation.lastByKey[key] = selectedId;
-  return entryById.get(selectedId) ?? null;
+  const tavernItems = parsed.locations.quingTownTavern;
+  if (!Array.isArray(tavernItems)) throw new Error("Missing quingTownTavern canonical bystander list.");
+  const oddThoughts = tavernItems.find((item) => isRecord(item) && item.id === "bystander-289");
+  if (!isRecord(oddThoughts) || !Array.isArray(oddThoughts.turns) || oddThoughts.turns.length !== 2) {
+    throw new Error("Map095 E11/E12 must remain one two-turn bystander-289 item.");
+  }
+  if (ids.has("bystander-290")) throw new Error("bystander-290 must remain reserved after the Map095 E11/E12 merge.");
+  return itemCount;
 }
-`;
 
-fs.writeFileSync(path.resolve(process.cwd(), "src/game/bystanders.ts"), output, "utf8");
-console.log(`Generated ${generated.length} conversation groups from ${whitelist.length} legacy pages.`);
+const catalogPath = path.resolve(process.cwd(), "src/content/bystanders/catalog.json");
+const checkOnly = process.argv.includes("--check-conditions");
+const forceImport = process.argv.includes("--force-import");
+if (!checkOnly && (!fs.existsSync(catalogPath) || forceImport)) {
+  fs.mkdirSync(path.dirname(catalogPath), { recursive: true });
+  fs.writeFileSync(catalogPath, `${JSON.stringify(catalog, null, 2)}\n`, "utf8");
+}
+const canonicalItemCount = validateCanonicalCatalog(catalogPath);
+console.log(`Validated ${generated.length} conversation groups from ${whitelist.length} legacy pages.`);
+console.log(`Canonical catalog: ${catalogPath} (${canonicalItemCount} items${fs.existsSync(catalogPath) && !forceImport ? ", preserved" : ""})`);

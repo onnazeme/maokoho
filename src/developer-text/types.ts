@@ -10,6 +10,7 @@ export type EditableTextKind =
   | "bystanderSpeaker"
   | "bystanderText"
   | "conversationText"
+  | "presenceStatus"
   | "uiLabel";
 
 export type EditableTextDescriptor =
@@ -22,6 +23,13 @@ export type EditableTextDescriptor =
       lineIndex?: number;
       runIndex?: number;
       choiceId?: string;
+      /** Identifies a generated character page when its speaker is edited. */
+      pageText?: string;
+      sourceCharacterId?: string;
+      sourceChoiceGroup?: "contactApproaches";
+      sourceCharacterEventId?: string;
+      sourceEventRootKind?: "factory" | "variable";
+      sourceEventRootName?: string;
     }
   | { kind: "character"; characterId: string }
   | {
@@ -38,11 +46,20 @@ export type EditableTextDescriptor =
     }
   | {
       kind: "conversation";
+      source: "character";
       characterId: string;
       field: "pageText";
-      pageIndex: number;
-      context: "greeting" | "introduction";
+      exportName: string;
+      path: Array<string | number>;
     }
+  | {
+      kind: "conversation";
+      source: "common";
+      field: "pageText";
+      exportName: string;
+      path: Array<string | number>;
+    }
+  | { kind: "scheduleStatus"; characterId: string; statusKey: string }
   | { kind: "ui"; source: "conversation" | "exploration"; key: string };
 
 export interface EditableTextEntry {

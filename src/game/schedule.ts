@@ -31,6 +31,16 @@ export interface ScheduleLocationSlot {
   locationId: string;
   source: LegacyPresenceSource;
   status: PresenceStatusDefinition;
+  /** Character portrait/outfit variant while this schedule slot is active. */
+  outfitId?: string;
+  /** True only while the character is actually on duty; this is independent of their outfit. */
+  onDuty?: boolean;
+  /** Legacy State 31: a schedule fact, never inferred from the display text. */
+  sleeping?: boolean;
+  /** Common CE60 departure branch used when this slot starts. */
+  arrivalReason?: "otherDestination" | "returnHome" | "goOut" | "work" | "sleep" | "school";
+  /** Marks the character's own home without comparing character IDs in dialogue flow. */
+  isHome?: boolean;
   /** Defaults to independent only, matching legacy State 2/3 checks. */
   allowedAllegiances?: readonly CharacterAllegiance[];
   /** Legacy State 15 removed the character from this map when true. */
@@ -61,8 +71,29 @@ export interface ScheduleOverride {
 export interface CharacterScheduleDefinition {
   characterId: string;
   sourceNote: string;
+  /** Legacy map IDs treated as familiar in CE132 place talk. */
+  familiarSourceMapIds?: readonly number[];
   base: ScheduleSlots;
   overrides?: readonly ScheduleOverride[];
+}
+
+export function isScheduleHomeLocation(
+  definition: CharacterScheduleDefinition | undefined,
+  locationId: string | undefined,
+) {
+  if (!definition || !locationId) return false;
+  const slots = [
+    ...Object.values(definition.base),
+    ...(definition.overrides ?? []).flatMap((override) => Object.values(override.slots)),
+  ];
+  return slots.some((slot) => slot?.locationId === locationId && slot.isHome === true);
+}
+
+export function isScheduleFamiliarMap(
+  definition: CharacterScheduleDefinition | undefined,
+  sourceMapId: number | undefined,
+) {
+  return sourceMapId !== undefined && definition?.familiarSourceMapIds?.includes(sourceMapId) === true;
 }
 
 export type CharacterPlacement =
@@ -72,6 +103,9 @@ export type CharacterPlacement =
       locationId: string;
       status: PresenceStatusDefinition;
       source: LegacyPresenceSource;
+      outfitId: string;
+      onDuty: boolean;
+      sleeping: boolean;
     }
   | { kind: "playerHarem"; characterId: string }
   | { kind: "rivalHarem"; characterId: string }
@@ -142,7 +176,7 @@ function matchesCondition(
   }
 }
 
-function resolveScheduleSlot(
+export function resolveScheduleSlot(
   definition: CharacterScheduleDefinition,
   gameState: GameState,
   clock: WorldClock,
@@ -220,5 +254,8 @@ export function resolveCharacterPlacement(
     locationId: slot.locationId,
     status: slot.status,
     source: slot.source,
+    outfitId: slot.outfitId ?? character.outfitId,
+    onDuty: slot.onDuty ?? false,
+    sleeping: slot.sleeping ?? false,
   };
 }

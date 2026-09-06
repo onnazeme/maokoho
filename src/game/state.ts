@@ -2,7 +2,7 @@ import { characterCatalog, characterIds } from "./characterCatalog";
 import { getWorldClock } from "./time";
 import { DEFAULT_PROTAGONIST_NAME } from "../config/gameDefaults";
 
-export const GAME_STATE_SCHEMA_VERSION = 11;
+export const GAME_STATE_SCHEMA_VERSION = 16;
 export const MINUTES_PER_TURN = 15;
 export const RELATIONSHIP_VALUE_MIN = -100;
 export const RELATIONSHIP_VALUE_MAX = 100;
@@ -21,8 +21,7 @@ export type CharacterMood =
   | "fear"
   | "displeased"
   | "fluttered"
-  | "erotic"
-  | "awkward";
+  | "erotic";
 export type ExpressionId = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
 export type CharacterAllegiance = "independent" | "player" | "rival";
 export type CharacterExistence = "present" | "eliminated";
@@ -51,6 +50,8 @@ export interface CharacterRelationshipState {
   playerBarrier: boolean;
   rivalBarrier: boolean;
   avoidsProtagonist: boolean;
+  /** CE115 / Actor State 43: contact remains awkward after the triggering event. */
+  awkwardWithProtagonist: boolean;
   refusedApproach: boolean;
   /** CE 11 / Actor State 9: the protagonist ignored this character's reverse pickup. */
   ignoredReversePickup: boolean;
@@ -64,6 +65,8 @@ export interface CharacterRelationshipState {
 
 export interface CharacterActivityState {
   sleeping: boolean;
+  /** CE2 State31 removal for servants; reset by a map/schedule refresh. */
+  awakeUntilScheduleRefresh: boolean;
   inTrainingRoom: boolean;
   datingProtagonist: boolean;
   inPrivateInteraction: boolean;
@@ -73,8 +76,8 @@ export interface CharacterDailyState {
   trained: boolean;
   talked: boolean;
   talkedInCurrentTimeBand: boolean;
-  /** CE15 busy-refusal latch; cleared at each migrated three-hour time boundary. */
-  busyRefusedInCurrentTimeBand: boolean;
+  /** CE15 busy-refusal latch; cleared whenever the protagonist enters a map. */
+  busyRefusedSinceMapEntry: boolean;
   dated: boolean;
   discussedServantStatus: boolean;
   ignoredApproach: boolean;
@@ -138,8 +141,6 @@ export interface ProtagonistState {
   maxMp: number;
   activityAxis: number;
   coldAxis: number;
-  /** Legacy V41（欲情）。CE37's erotic command results modify this directly. */
-  arousal: number;
   peakCount: number;
   technique: {
     p: number;
@@ -352,6 +353,7 @@ function createCharacterState(
       playerBarrier: false,
       rivalBarrier: false,
       avoidsProtagonist: false,
+      awkwardWithProtagonist: false,
       refusedApproach: false,
       ignoredReversePickup: false,
       resentsProtagonist: false,
@@ -363,6 +365,7 @@ function createCharacterState(
     },
     activity: {
       sleeping: false,
+      awakeUntilScheduleRefresh: false,
       inTrainingRoom: false,
       datingProtagonist: false,
       inPrivateInteraction: false,
@@ -371,7 +374,7 @@ function createCharacterState(
       trained: false,
       talked: false,
       talkedInCurrentTimeBand: false,
-      busyRefusedInCurrentTimeBand: false,
+      busyRefusedSinceMapEntry: false,
       dated: false,
       discussedServantStatus: false,
       ignoredApproach: false,
@@ -420,7 +423,6 @@ export function createInitialGameState(options: NewGameOptions = {}): GameState 
       maxMp: 100,
       activityAxis: 0,
       coldAxis: 0,
-      arousal: 0,
       peakCount: 0,
       technique: { p: 100, b: 100, a: 100 },
     },
@@ -506,10 +508,10 @@ function applyTimeBandEffects(
         character.activity.datingProtagonist || character.activity.inPrivateInteraction;
       let nextCharacter = {
         ...character,
+        activity: { ...character.activity, awakeUntilScheduleRefresh: false },
         daily: {
           ...character.daily,
           talkedInCurrentTimeBand: false,
-          busyRefusedInCurrentTimeBand: false,
           commandCounts: {},
         },
       };
@@ -624,7 +626,7 @@ function applyDailyReset(
           trained: false,
           talked: false,
           talkedInCurrentTimeBand: false,
-          busyRefusedInCurrentTimeBand: false,
+          busyRefusedSinceMapEntry: false,
           dated: false,
           discussedServantStatus: false,
           ignoredApproach: false,
@@ -649,6 +651,26 @@ function applyDailyReset(
       lastDailyRefreshDay: nextClock.day,
       dailyRandom: random.nextIntInclusive(1, 100),
     },
+  };
+}
+
+/** CE15: the repeated busy-refusal latch is local to the current map entry. */
+export function clearCharacterMapEntryFlags(gameState: GameState): GameState {
+  return {
+    ...gameState,
+    characters: Object.fromEntries(
+      Object.entries(gameState.characters).map(([characterId, character]) => [
+        characterId,
+        {
+          ...character,
+          activity: { ...character.activity, awakeUntilScheduleRefresh: false },
+          daily: {
+            ...character.daily,
+            busyRefusedSinceMapEntry: false,
+          },
+        },
+      ]),
+    ),
   };
 }
 

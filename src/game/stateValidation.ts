@@ -19,7 +19,6 @@ const MOODS = new Set([
   "displeased",
   "fluttered",
   "erotic",
-  "awkward",
 ]);
 const ALLEGIANCES = new Set(["independent", "player", "rival"]);
 const EXISTENCE_VALUES = new Set(["present", "eliminated"]);
@@ -163,6 +162,7 @@ function validateCharacter(
         "playerBarrier",
         "rivalBarrier",
         "avoidsProtagonist",
+        "awkwardWithProtagonist",
         "refusedApproach",
         "ignoredReversePickup",
         "resentsProtagonist",
@@ -178,7 +178,7 @@ function validateCharacter(
   validateBooleanFields(
     value.activity,
     `${path}.activity`,
-    ["sleeping", "inTrainingRoom", "datingProtagonist", "inPrivateInteraction"],
+    ["sleeping", "awakeUntilScheduleRefresh", "inTrainingRoom", "datingProtagonist", "inPrivateInteraction"],
     errors,
   );
   validateBooleanFields(
@@ -204,6 +204,7 @@ function validateCharacter(
         "trained",
         "talked",
         "talkedInCurrentTimeBand",
+        "busyRefusedSinceMapEntry",
         "dated",
         "discussedServantStatus",
         "ignoredApproach",
@@ -242,7 +243,7 @@ export function validateGameState(value: unknown): string[] {
   } else {
     if (typeof value.protagonist.name !== "string") errors.push("protagonist.name must be a string");
     if (value.protagonist.gender !== "female") errors.push("protagonist.gender must be female");
-    for (const fieldName of ["currentMp", "maxMp", "activityAxis", "coldAxis", "arousal", "peakCount"] as const) {
+    for (const fieldName of ["currentMp", "maxMp", "activityAxis", "coldAxis", "peakCount"] as const) {
       if (!isFiniteNumber(value.protagonist[fieldName])) {
         errors.push(`protagonist.${fieldName} must be finite`);
       }

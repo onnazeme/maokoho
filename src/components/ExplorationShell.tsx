@@ -14,8 +14,9 @@ import GameHud from "./GameHud";
 import BystanderDialogue from "./BystanderDialogue";
 import { useI18n } from "../i18n";
 import { resolveBystanderConversations } from "../game/bystanders";
-import { locationTextEntries, uiLabelEntry } from "../developer-text/entries";
-import { useEditableTextEntries } from "../developer-text/registry";
+import { locationTextEntries, presenceStatusTextEntry, uiLabelEntry } from "../developer-text/entries";
+import { liveValue } from "../developer-text/live";
+import { useDeveloperTextOverrides, useEditableTextEntries } from "../developer-text/registry";
 
 interface ExplorationShellProps {
   location: LocationDefinition;
@@ -53,6 +54,8 @@ const explorationUiText = {
   load: "ロード",
   option: "オプション",
   magicNone: "使わない",
+  crowdPublic: "周囲の声に注意を向く",
+  crowdPrivate: "話を聞く",
 } as const;
 
 function searchResultText(
@@ -116,6 +119,7 @@ export default function ExplorationShell({
   onOpenOption,
 }: ExplorationShellProps) {
   const { t } = useI18n();
+  const developerTextOverrides = useDeveloperTextOverrides();
   const [magicOpen, setMagicOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchName, setSearchName] = useState("");
@@ -127,16 +131,25 @@ export default function ExplorationShell({
   const travelDestinations = [...location.travelDestinations].sort(
     (left, right) => Number(Boolean(left.carriage)) - Number(Boolean(right.carriage)),
   );
+  const crowdAction = location.spaceType === "private"
+    ? { key: "exploration.crowd.private", japanese: explorationUiText.crowdPrivate, label: "探索行動：私人場所の話を聞く" }
+    : { key: "exploration.crowd.listen", japanese: explorationUiText.crowdPublic, label: "探索行動：周囲の声" };
   const editableEntries = useMemo(() => [
     ...locationTextEntries(location),
     uiLabelEntry("exploration", "exploration.magic", explorationUiText.magic, "探索行動：魔法"),
     uiLabelEntry("exploration", "exploration.save", explorationUiText.save, "探索行動：存檔"),
     uiLabelEntry("exploration", "exploration.load", explorationUiText.load, "探索行動：讀檔"),
     uiLabelEntry("exploration", "menu.option", explorationUiText.option, "探索行動：選項"),
+    uiLabelEntry("exploration", crowdAction.key, crowdAction.japanese, crowdAction.label),
     ...(magicOpen ? [
       uiLabelEntry("exploration", "exploration.magic.none", explorationUiText.magicNone, "魔法選項：不使用"),
     ] : []),
-  ], [location, magicOpen]);
+    ...characters.flatMap((character) =>
+      character.status && character.statusKey
+        ? [presenceStatusTextEntry(character.id, character.statusKey, character.status)]
+        : []
+    ),
+  ], [characters, crowdAction.japanese, crowdAction.key, crowdAction.label, location, magicOpen]);
   useEditableTextEntries("exploration", editableEntries);
 
   const chooseDestination = (destination: Destination) => {
@@ -165,7 +178,7 @@ export default function ExplorationShell({
             onClearNotice();
           }}
         >
-          {t("exploration.crowd.listen", "周囲の声に注意を向く")}
+          {t(crowdAction.key, crowdAction.japanese)}
         </button>
         {observedConversation && (
           <BystanderDialogue conversation={observedConversation} />
@@ -295,13 +308,19 @@ export default function ExplorationShell({
             <div className="portrait-list">
               {characters.map((character) => {
                 const name = t(`character.${character.id}.name`, character.name);
-                const visibleStatus = character.status
+                const statusEntry = character.status && character.statusKey
+                  ? presenceStatusTextEntry(character.id, character.statusKey, character.status)
+                  : null;
+                const localizedStatus = character.status
                   ? t(
                       character.statusKey ??
                         `location.${location.id}.character.${character.id}.status`,
                       character.status,
                     )
                   : null;
+                const visibleStatus = statusEntry && localizedStatus
+                  ? liveValue(developerTextOverrides, statusEntry.id, localizedStatus)
+                  : localizedStatus;
                 return (
                   <button
                     className="portrait-card"

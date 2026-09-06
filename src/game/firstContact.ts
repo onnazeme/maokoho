@@ -1,10 +1,15 @@
 import type { EventDefinition, EventEffect, EventPage } from "./eventEngine";
 import type { GameState, PreferredProtagonistType } from "./state";
 import { resolveProtagonistPersonalityType } from "./protagonistPersonality";
-import { isCharacterWorking } from "./working";
+import { isCharacterOnDuty } from "./working";
+import { characterCatalog } from "./characterCatalog";
+import { characterScheduleDefinitions } from "../content/characters/scheduleRegistry";
+import { isScheduleHomeLocation } from "./schedule";
+import { isCharacterSleeping } from "./sleeping";
 import {
   contactApproaches,
   contactApproachAxisEffects,
+  busyContactChoices,
   contactFollowUpChoices,
   stateAfterContactApproach,
   type ContactApproachId,
@@ -27,35 +32,66 @@ export function isPreferredContactApproach(gameState: GameState, characterId: st
 export function isDislikedContactApproach(gameState: GameState, characterId: string, approachId: ContactApproachId) {
   return approachId === dislikedApproach[gameState.characters[characterId].preferredProtagonistType];
 }
-export function resolveStandardFirstContactRate(gameState: GameState, characterId: string, approachId: ContactApproachId) {
+function hasGuardedContactProfile(characterId: string) {
+  const speechProfileId = characterCatalog[characterId]?.speechProfileId;
+  return speechProfileId?.startsWith("stern-") === true
+    || speechProfileId?.startsWith("cool-") === true
+    || speechProfileId?.startsWith("strong-") === true;
+}
+export function resolveStandardFirstContactRate(gameState: GameState, characterId: string, approachId: ContactApproachId, sourceLocationId: string | null = null) {
   const character = gameState.characters[characterId];
+  if (isCharacterSleeping(gameState, characterId) || isScheduleHomeLocation(characterScheduleDefinitions[characterId], sourceLocationId ?? undefined)) return 0;
   const current = resolveProtagonistPersonalityType(gameState);
   let rate = current === character.preferredProtagonistType ? 120 : current === dislikedType[character.preferredProtagonistType] ? 70 : 100;
   if (isPreferredContactApproach(gameState, characterId, approachId)) rate += 30;
   else if (isDislikedContactApproach(gameState, characterId, approachId)) rate -= 30;
-  // CE12: rigid / cool / tsundere are −20.  Only migrated validation actor 04 is rigid here.
-  if (characterId === "04") rate -= 20;
-  if (isCharacterWorking(gameState, characterId)) rate -= characterId === "04" ? 65 : 50;
+  const guarded = hasGuardedContactProfile(characterId);
+  // CE12: rigid / cool / tsundere are −20; work penalties use the same current speech profile fact.
+  if (guarded) rate -= 20;
+  if (isCharacterOnDuty(gameState, characterId)) rate -= guarded ? 65 : 50;
   return Math.max(0, rate);
 }
-export function resolveStandardSecondContactRate(gameState: GameState, characterId: string) {
+export function resolveStandardSecondContactRate(gameState: GameState, characterId: string, sourceLocationId: string | null = null) {
   const character = gameState.characters[characterId];
+  if (isCharacterSleeping(gameState, characterId) || isScheduleHomeLocation(characterScheduleDefinitions[characterId], sourceLocationId ?? undefined)) return 0;
   const current = resolveProtagonistPersonalityType(gameState);
   let rate = current === character.preferredProtagonistType ? 140 : current === dislikedType[character.preferredProtagonistType] ? 70 : 110;
-  if (characterId === "04") rate -= 20;
-  if (isCharacterWorking(gameState, characterId)) rate -= characterId === "04" ? 95 : 80;
+  const guarded = hasGuardedContactProfile(characterId);
+  if (guarded) rate -= 20;
+  if (isCharacterOnDuty(gameState, characterId)) rate -= guarded ? 95 : 80;
   return Math.max(0, rate);
 }
-export function resolveStandardFirstContactImpression(gameState: GameState, characterId: string, approachId: ContactApproachId) {
+export function resolveFirstContactImpression(
+  gameState: GameState,
+  characterId: string,
+  approachId: ContactApproachId,
+  source: "active" | "reverse" = "active",
+) {
   const character = gameState.characters[characterId];
   const preferred = isPreferredContactApproach(gameState, characterId, approachId);
   const disliked = isDislikedContactApproach(gameState, characterId, approachId);
   const current = resolveProtagonistPersonalityType(gameState);
+  if (preferred && source === "active" && character.relationship.ignoredReversePickup) return { kind: "ordinary" as const, affectionDelta: 0 };
   if (preferred && current === character.preferredProtagonistType) return { kind: "excellent" as const, affectionDelta: 8 };
   if (preferred) return { kind: "good" as const, affectionDelta: 4 };
   if (disliked && current === dislikedType[character.preferredProtagonistType]) return { kind: "terrible" as const, affectionDelta: -5 };
-  if (disliked) return { kind: "bad" as const, affectionDelta: -3 };
+  if (disliked) return { kind: "bad" as const, affectionDelta: source === "active" ? -3 : -2 };
   return { kind: "ordinary" as const, affectionDelta: 2 };
+}
+
+export function resolveStandardFirstContactImpression(gameState: GameState, characterId: string, approachId: ContactApproachId) {
+  return resolveFirstContactImpression(gameState, characterId, approachId, "active");
+}
+
+export function resolveReversePickupRate(gameState: GameState, characterId: string) {
+  const character = gameState.characters[characterId];
+  if (!character) return 0;
+  const energeticBonus = characterCatalog[characterId]?.speechProfileId.startsWith("energetic-") ? 20 : 0;
+  let rate = character.parameters.initiative + energeticBonus;
+  const currentType = resolveProtagonistPersonalityType(gameState);
+  if (currentType === character.preferredProtagonistType) rate += 20;
+  else if (currentType === dislikedType[character.preferredProtagonistType]) rate -= 40;
+  return rate + character.parameters.affection * 5;
 }
 
 /**
@@ -83,31 +119,32 @@ export function createStandardFirstContactEvent(
   definition: FirstContactDefinition,
   gameState?: GameState,
   sourceLocationId: string | null = null,
+  options: { sleeping?: boolean; promptPage?: EventPage } = {},
 ): EventDefinition {
   const { characterId } = definition;
-  const homeOrSleep = definition.isHomeOrSleep(gameState, sourceLocationId);
+  const homeOrSleep = options.sleeping || definition.isHomeOrSleep(gameState, sourceLocationId);
+  const wasRefused = Boolean(gameState?.characters[characterId]?.relationship.refusedApproach);
   const nodes: EventDefinition["nodes"] = {
     prompt: {
       id: "prompt",
-      pages: [definition.unknown],
+      pages: [options.promptPage ?? definition.unknown],
       choices: [
         ...contactApproaches.map((approach) => {
           const postChoiceState = gameState && stateAfterContactApproach(gameState, approach.id);
-          const accepted = !postChoiceState || Math.random() * 100 < definition.acceptanceRate(postChoiceState, approach.id, sourceLocationId);
+          const accepted = !options.sleeping && (!postChoiceState || Math.random() * 100 < definition.acceptanceRate(postChoiceState, approach.id, sourceLocationId));
           return {
             id: approach.id,
-            label: approach.label,
+            label: options.sleeping ? approach.sleepLabel : approach.label,
             effects: [...contactApproachAxisEffects(approach.id), { type: "advanceTurns", turns: 1 } as const],
-            nextNodeId: accepted ? `accepted-${approach.id}` : `rejected-${approach.id}`,
+            nextNodeId: accepted ? `accepted-${approach.id}` : `${wasRefused ? "repeated-" : ""}rejected-${approach.id}`,
           };
         }),
-        { id: "leave", label: "やめておく", endReason: "declined" },
+        ...(!options.sleeping ? [{ id: "leave", label: "やめておく", endReason: "declined" as const }] : []),
       ],
     },
   };
   for (const approach of contactApproaches) {
     const postChoiceState = gameState && stateAfterContactApproach(gameState, approach.id);
-    const wasRefused = Boolean(gameState?.characters[characterId]?.relationship.refusedApproach);
     const acceptedEffects = (afterRefusal: boolean): EventEffect[] => {
       const impression = definition.impression(postChoiceState, approach.id);
       const responseDelta = definition.responseAffectionDelta?.(postChoiceState, approach.id, afterRefusal) ?? 0;
@@ -123,19 +160,35 @@ export function createStandardFirstContactEvent(
       return [definition.response(postChoiceState, approach.id, afterRefusal), impression.page, definition.acquainted, ...definition.profile];
     };
     nodes[`accepted-${approach.id}`] = { id: `accepted-${approach.id}`, pages: pages(wasRefused), onEnterEffects: acceptedEffects(wasRefused), endReason: "completed" };
-    const secondAccepted = !postChoiceState || Math.random() * 100 < definition.secondAcceptanceRate(postChoiceState, sourceLocationId);
-    nodes[`rejected-${approach.id}`] = {
-      id: `rejected-${approach.id}`,
-      pages: [definition.rejected(wasRefused, homeOrSleep)],
+    const secondAccepted = !options.sleeping && (!postChoiceState || Math.random() * 100 < definition.secondAcceptanceRate(postChoiceState, sourceLocationId));
+    // Separate stable nodes: applying the refusal flag must not replace the
+    // page being shown when the factory is rebuilt with the resulting state.
+    for (const repeated of [false, true]) {
+      const nodeId = `${repeated ? "repeated-" : ""}rejected-${approach.id}`;
+      nodes[nodeId] = {
+      id: nodeId,
+      pages: [definition.rejected(repeated, homeOrSleep)],
+      onEnterEffects: homeOrSleep
+        ? [{ type: "adjustRelationship", characterId, stat: "affection", delta: repeated ? -1 : options.sleeping ? -10 : -3 }]
+        : [{ type: "setCharacterRelationshipFlag", characterId, flag: "refusedApproach", value: true }],
       choices: [
-        { ...contactFollowUpChoices.persist, effects: [{ type: "setCharacterRelationshipFlag", characterId, flag: "refusedApproach", value: true }], nextNodeId: secondAccepted ? `accepted-retry-${approach.id}` : `second-rejected-${approach.id}` },
-        { ...contactFollowUpChoices.leave, effects: [{ type: "setCharacterRelationshipFlag", characterId, flag: "refusedApproach", value: true }], endReason: "declined" },
+        { ...contactFollowUpChoices.persist, effects: [{ type: "adjustProtagonistAxis", axis: "activityAxis", delta: 1 }], nextNodeId: secondAccepted ? `accepted-retry-${approach.id}` : `second-rejected-${approach.id}` },
+        ...(options.sleeping ? [busyContactChoices.charm] : []),
+        { ...contactFollowUpChoices.leave, endReason: "declined" },
       ],
     };
+    }
     nodes[`accepted-retry-${approach.id}`] = { id: `accepted-retry-${approach.id}`, pages: pages(true), onEnterEffects: acceptedEffects(true), endReason: "completed" };
-    nodes[`second-rejected-${approach.id}`] = { id: `second-rejected-${approach.id}`, pages: [definition.secondRejected(homeOrSleep)], endReason: "declined" };
+    nodes[`second-rejected-${approach.id}`] = {
+      id: `second-rejected-${approach.id}`, pages: [definition.secondRejected(homeOrSleep)],
+      onEnterEffects: homeOrSleep ? [
+        { type: "adjustRelationship", characterId, stat: "affection", delta: -10 },
+        { type: "setCharacterRelationshipFlag", characterId, flag: "refusedApproach", value: false },
+      ] : undefined,
+      endReason: "declined",
+    };
   }
-  return { id: definition.id, priority: 100, presentation: "interaction", startNodeId: "prompt", nodes };
+  return { id: definition.id, priority: 100, presentation: "interaction", startNodeId: "prompt", developerTextSource: { kind: "characterDialogue", characterId, choiceSource: "contactApproaches" }, nodes };
 }
 
 /** CE15 shared busy-contact branch; character files provide only its verified lines. */
@@ -147,18 +200,42 @@ export function createBusyContactEvent(
 ): EventDefinition {
   const character = gameState.characters[characterId];
   const accepts = character.relationship.charmed || character.relationship.allegiance === "player" || character.daily.talked;
-  const refusalPage = character.daily.busyRefusedInCurrentTimeBand ? pages.repeatedRefused : pages.refused;
+  const startNodeId = accepts
+    ? "accepted"
+    : character.daily.busyRefusedSinceMapEntry
+      ? "repeated-refusal"
+      : "first-refusal";
+  const refusalChoices = [
+    { ...busyContactChoices.understood, endReason: "declined" as const },
+    busyContactChoices.charm,
+  ];
   return {
     id,
     priority: 500,
     presentation: "interaction",
-    startNodeId: "busy",
+    startNodeId,
+    developerTextSource: { kind: "characterDialogue", characterId, choiceSource: "contactApproaches" },
     nodes: {
-      busy: {
-        id: "busy",
-        pages: [accepts ? pages.accepted : refusalPage],
-        onEnterEffects: accepts ? [{ type: "setCharacterDailyFlag", characterId, flag: "talked", value: true }] : [{ type: "setCharacterDailyFlag", characterId, flag: "busyRefusedInCurrentTimeBand", value: true }],
-        endReason: accepts ? "completed" : "declined",
+      accepted: {
+        id: "accepted",
+        pages: [pages.accepted],
+        onEnterEffects: [{ type: "setCharacterDailyFlag", characterId, flag: "talked", value: true }],
+        endReason: "completed",
+      },
+      "first-refusal": {
+        id: "first-refusal",
+        pages: [pages.refused],
+        onEnterEffects: [{ type: "setCharacterDailyFlag", characterId, flag: "busyRefusedSinceMapEntry", value: true }],
+        // CE2 continues after CE15's refusal with these common choices.  The
+        // charm branch is deliberately disabled until its own system exists.
+        choices: refusalChoices,
+        endReason: "declined",
+      },
+      "repeated-refusal": {
+        id: "repeated-refusal",
+        pages: [pages.repeatedRefused],
+        choices: refusalChoices,
+        endReason: "declined",
       },
     },
   };

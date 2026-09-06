@@ -2,6 +2,7 @@ import type { EncounterCandidateDiagnostic } from "../game/encounters";
 import { getActiveEventRuntime, type GameSession } from "../game/runtime";
 import type { GameState } from "../game/state";
 import { validateGameState } from "../game/stateValidation";
+import { isCharacterSleeping } from "../game/sleeping";
 
 export type DeveloperChangeSource = "gameplay" | "developer";
 export type DeveloperMonitorValue = string | number | boolean | null | undefined;
@@ -61,6 +62,7 @@ const characterBooleanLabels: Record<string, string> = {
   playerBarrier: "主人公バリア",
   rivalBarrier: "ライバルバリア",
   avoidsProtagonist: "主人公回避",
+  awkwardWithProtagonist: "主人公との気まずさ",
   refusedApproach: "接触拒否済み",
   ignoredReversePickup: "逆ナン無視済み",
   resentsProtagonist: "主人公への反感",
@@ -69,13 +71,15 @@ const characterBooleanLabels: Record<string, string> = {
   hasKissedProtagonist: "主人公キス経験",
   hasBeenIntimateWithProtagonist: "主人公親密経験",
   hasBeenAnallyIntimateWithProtagonist: "主人公特殊親密経験",
-  sleeping: "睡眠中",
+  sleeping: "日程外の睡眠指定",
+  awakeUntilScheduleRefresh: "シモベ喚醒（日程再判定まで）",
   inTrainingRoom: "訓練室滞在",
   datingProtagonist: "主人公とデート中",
   inPrivateInteraction: "個別行動中",
   trained: "訓練済み",
   talked: "会話済み",
   talkedInCurrentTimeBand: "現在時間帯会話済み",
+  busyRefusedSinceMapEntry: "現在マップ勤務拒否済み",
   dated: "デート済み",
   discussedServantStatus: "従者状態会話済み",
   ignoredApproach: "接触無視済み",
@@ -143,6 +147,7 @@ const characterBooleanGroups = {
     "playerBarrier",
     "rivalBarrier",
     "avoidsProtagonist",
+    "awkwardWithProtagonist",
     "refusedApproach",
     "ignoredReversePickup",
     "resentsProtagonist",
@@ -154,6 +159,7 @@ const characterBooleanGroups = {
   ],
   activity: [
     "sleeping",
+    "awakeUntilScheduleRefresh",
     "inTrainingRoom",
     "datingProtagonist",
     "inPrivateInteraction",
@@ -162,6 +168,7 @@ const characterBooleanGroups = {
     "trained",
     "talked",
     "talkedInCurrentTimeBand",
+    "busyRefusedSinceMapEntry",
     "dated",
     "discussedServantStatus",
     "ignoredApproach",
@@ -177,7 +184,7 @@ const characterSelectFields = [
   { suffix: "preferredProtagonistType", options: ["dom", "bright", "cool", "gentle"] },
   {
     suffix: "mood",
-    options: ["normal", "happy", "sad", "fear", "displeased", "fluttered", "erotic", "awkward"],
+    options: ["normal", "happy", "sad", "fear", "displeased", "fluttered", "erotic"],
   },
 ] as const;
 
@@ -316,6 +323,10 @@ export function createDeveloperMonitorSnapshot(
   values["runtime.primaryCharacterId"] = interaction?.primaryCharacterId ?? null;
   values["runtime.secondaryCharacterIds"] = JSON.stringify(interaction?.secondaryCharacterIds ?? []);
   values["runtime.sourceLocationId"] = interaction?.sourceLocationId ?? null;
+  values["runtime.wokenDuringContact"] = interaction?.wokenDuringContact ?? false;
+  for (const characterId of Object.keys(gameState.characters)) {
+    values[`derived.characters.${characterId}.sleeping`] = isCharacterSleeping(gameState, characterId);
+  }
   values["runtime.activeEvent.eventId"] = activeEvent?.eventId ?? null;
   values["runtime.activeEvent.nodeId"] = activeEvent?.nodeId ?? null;
   values["runtime.activeEvent.pageIndex"] = activeEvent?.lineIndex ?? null;
@@ -392,6 +403,7 @@ const characterStatusLabels: Record<string, string> = {
   playerBarrier: "主人公バリア",
   rivalBarrier: "ライバルバリア",
   avoidsProtagonist: "主人公回避",
+  awkwardWithProtagonist: "主人公との気まずさ",
   refusedApproach: "接触拒否済み",
   ignoredReversePickup: "逆ナンを無視した",
   resentsProtagonist: "主人公への反感",
@@ -400,13 +412,15 @@ const characterStatusLabels: Record<string, string> = {
   hasKissedProtagonist: "主人公とのキス経験",
   hasBeenIntimateWithProtagonist: "主人公との親密経験",
   hasBeenAnallyIntimateWithProtagonist: "主人公との特殊親密経験",
-  sleeping: "睡眠中",
+  sleeping: "日程外の睡眠指定",
+  awakeUntilScheduleRefresh: "シモベ喚醒（日程再判定まで）",
   inTrainingRoom: "訓練室内",
   datingProtagonist: "主人公とデート中",
   inPrivateInteraction: "個別行動中",
   trained: "訓練済み",
   talked: "会話済み",
   talkedInCurrentTimeBand: "現在時間帯の会話済み",
+  busyRefusedSinceMapEntry: "現在マップ進入後の勤務拒否済み",
   dated: "デート済み",
   discussedServantStatus: "従者 status 会話済み",
   ignoredApproach: "接触無視済み",
@@ -429,9 +443,6 @@ function summaryLabel(path: string, characterNames: Readonly<Record<string, stri
   if (statusMatch) {
     const label = characterStatusLabels[statusMatch[2]];
     if (label) return `${characterName}の${label}`;
-    if (statusMatch[1] === "daily" && statusMatch[2].startsWith("commandCounts.")) {
-      return `${characterName}の指令回数（${statusMatch[2].slice("commandCounts.".length)}）`;
-    }
   }
   if (suffix.startsWith("eventProgress.")) {
     return `${characterName}の事件進行（${suffix.slice("eventProgress.".length)}）`;
@@ -449,7 +460,6 @@ function formatSummaryValue(value: DeveloperMonitorValue, path: string) {
       displeased: "不機嫌",
       fluttered: "動揺",
       erotic: "欲情",
-      awkward: "困惑",
     } as Record<string, string>)[String(value)] ?? formatDeveloperValue(value);
   }
   if (typeof value === "boolean") return value ? "ON" : "OFF";

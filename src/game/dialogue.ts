@@ -4,7 +4,7 @@ import { getWorldClockFromState } from "./time";
 import type { CharacterRuntimeState, GameState } from "./state";
 import { DEFAULT_PROTAGONIST_NAME } from "../config/gameDefaults";
 
-export type DialogueEmphasis = "redBold" | "narration";
+export type DialogueEmphasis = "redBold" | "goldBold" | "narration";
 
 export interface DialogueTextRun {
   text: string;
@@ -12,11 +12,97 @@ export interface DialogueTextRun {
   scale?: number;
 }
 
+export type DialogueSourcePathPart = string | number;
+
+/**
+ * Stable developer-editor address for authored dialogue.  Runtime pages keep
+ * this separately from portrait/expression state so the common display can
+ * register text without guessing its owner from the rendered sentence.
+ */
+interface DialogueTextSourceBase {
+  exportName: string;
+  path: DialogueSourcePathPart[];
+  /** Formal source text, before runtime variable substitution. */
+  lines: readonly string[];
+  label?: string;
+}
+
+export type DialogueTextSource =
+  | (DialogueTextSourceBase & { kind: "characterDialogue"; characterId: string })
+  | (DialogueTextSourceBase & { kind: "commonDialogue" });
+
 export interface DialoguePageContent {
   /** Each nested entry is one authored display line. */
   lines: DialogueTextRun[][];
   /** Empty string is a narrator page; omitted keeps the current speaker. */
   speaker?: string;
+  /** Legacy V10 portrait expression for this page, when the source supplied one. */
+  portraitExpression?: number;
+  /** One entry per independently writable source segment shown on this page. */
+  developerTextSources?: readonly DialogueTextSource[];
+}
+
+export interface CharacterDialogueSourceOwner {
+  characterId: string;
+  exportName: string;
+}
+
+export interface CommonDialogueSourceOwner {
+  exportName: string;
+}
+
+export function findDialogueSourcePath(
+  root: unknown,
+  target: readonly string[],
+): DialogueSourcePathPart[] | null {
+  const seen = new Set<unknown>();
+  const visit = (value: unknown, path: DialogueSourcePathPart[]): DialogueSourcePathPart[] | null => {
+    if (value === target) return path;
+    if (!value || typeof value !== "object" || seen.has(value)) return null;
+    seen.add(value);
+    if (Array.isArray(value)) {
+      for (let index = 0; index < value.length; index += 1) {
+        const found = visit(value[index], [...path, index]);
+        if (found) return found;
+      }
+      return null;
+    }
+    for (const [key, child] of Object.entries(value)) {
+      if (key === "developerTextOwner") continue;
+      const found = visit(child, [...path, key]);
+      if (found) return found;
+    }
+    return null;
+  };
+  return visit(root, []);
+}
+
+export function characterDialogueSource(
+  owner: CharacterDialogueSourceOwner,
+  root: unknown,
+  lines: readonly string[],
+  label?: string,
+): DialogueTextSource | null {
+  const path = findDialogueSourcePath(root, lines);
+  return path ? { kind: "characterDialogue", ...owner, path, lines, ...(label ? { label } : {}) } : null;
+}
+
+export function commonDialogueSource(
+  owner: CommonDialogueSourceOwner,
+  root: unknown,
+  lines: readonly string[],
+  label?: string,
+): DialogueTextSource | null {
+  const path = findDialogueSourcePath(root, lines);
+  return path ? { kind: "commonDialogue", ...owner, path, lines, ...(label ? { label } : {}) } : null;
+}
+
+export function withDeveloperTextSources(
+  page: DialoguePageContent,
+  sources: readonly (DialogueTextSource | null | undefined)[],
+): DialoguePageContent {
+  const developerTextSources = sources.filter((source): source is DialogueTextSource => Boolean(source));
+  return developerTextSources.length > 0 ? { ...page, developerTextSources } : page;
 }
 
 /** UI-only comparison for an intentional redraw of two consecutive identical pages. */
@@ -24,7 +110,13 @@ export function areDialoguePagesIdentical(
   previous: DialoguePageContent | null | undefined,
   next: DialoguePageContent | null | undefined,
 ) {
-  if (!previous || !next || previous.speaker !== next.speaker || previous.lines.length !== next.lines.length) return false;
+  if (
+    !previous
+    || !next
+    || previous.speaker !== next.speaker
+    || previous.portraitExpression !== next.portraitExpression
+    || previous.lines.length !== next.lines.length
+  ) return false;
   return previous.lines.every((previousLine, lineIndex) => {
     const nextLine = next.lines[lineIndex];
     return nextLine !== undefined
@@ -45,6 +137,7 @@ export type GreetingRelationshipType = "love" | "desire" | "submission";
 export type GreetingBranch = "servant" | "charmedNegative" | "hostile" | "normal" | "friendly" | "intimate";
 
 export interface CharacterGreetingDialogue {
+  developerTextOwner: CharacterDialogueSourceOwner;
   servant: Record<GreetingRelationshipType, readonly string[]>;
   /** CE9 State17 repeat greeting; this branch is shared and only text is character-owned. */
   sameDayNonServant: readonly string[];
@@ -57,6 +150,7 @@ export interface CharacterGreetingDialogue {
   expressionByRelationship?: Partial<Record<`${GreetingBranch}:${GreetingRelationshipType}`, number>>;
   createPage?: (lines: readonly string[], expression: number) => DialoguePageContent;
   createFarewellPage?: () => DialoguePageContent;
+  farewell?: readonly string[];
 }
 
 export interface GreetingResolutionOptions {
@@ -138,8 +232,16 @@ export function resolveGreetingDialogue(
   const page = dialogue.createPage
     ? dialogue.createPage(lines, expression)
     : { lines: lines.map((line) => [{ text: line }]) };
-  const pages = [page];
-  if (endingAfterGreeting && dialogue.createFarewellPage) pages.push(dialogue.createFarewellPage());
+  const pageSource = characterDialogueSource(dialogue.developerTextOwner, dialogue, sourceLines, "会話台詞");
+  const pages = [withDeveloperTextSources(page, [pageSource])];
+  if (endingAfterGreeting && dialogue.createFarewellPage) {
+    const farewellPage = dialogue.createFarewellPage();
+    pages.push(withDeveloperTextSources(farewellPage, [
+      dialogue.farewell
+        ? characterDialogueSource(dialogue.developerTextOwner, dialogue, dialogue.farewell, "別れの台詞")
+        : null,
+    ]));
+  }
   return pages;
 }
 
@@ -236,6 +338,7 @@ export function parseDialogueSource(text: string): DialogueTextRun[] {
       const command = match[1];
       const argument = match[2];
       if (command === "color" && argument === "red") parseRange(content, "redBold", scale);
+      else if (command === "color" && argument === "gold") parseRange(content, "goldBold", scale);
       else if (command === "style" && argument === "narration") parseRange(content, "narration", scale);
       else if (command === "size" && Number.isFinite(Number(argument)) && Number(argument) > 0 && Number(argument) <= 3) parseRange(content, emphasis, Number(argument));
       else throw new Error(`未支援的控制碼：\\${command}[${argument}]`);
@@ -252,6 +355,7 @@ export function dialogueSourceFromRuns(runs: DialogueTextRun[]) {
     if (run.scale) value = `\\size[${run.scale}]{${value}}`;
     if (run.emphasis === "narration") value = `\\style[narration]{${value}}`;
     if (run.emphasis === "redBold") value = `\\color[red]{${value}}`;
+    if (run.emphasis === "goldBold") value = `\\color[gold]{${value}}`;
     return value;
   }).join("");
 }

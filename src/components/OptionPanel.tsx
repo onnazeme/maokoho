@@ -20,8 +20,18 @@ const atmospheres: Atmosphere[] = [
   "romantic",
   "desire",
   "sad",
+  "awkward",
   "fear",
 ];
+const atmosphereLabels: Record<Atmosphere, string> = {
+  normal: "普通",
+  happy: "楽しい",
+  romantic: "恋愛",
+  desire: "えっち",
+  sad: "悲しい",
+  awkward: "気まずい",
+  fear: "恐怖",
+};
 
 export default function OptionPanel({
   onClose,
@@ -145,7 +155,7 @@ export default function OptionPanel({
                 aria-pressed={debugAtmosphere === candidate}
                 onClick={() => onDebugAtmosphereChange(candidate)}
               >
-                {t(`atmosphere.${candidate}`, candidate)}
+                {t(`atmosphere.${candidate}`, atmosphereLabels[candidate])}
               </button>
             ))}
           </fieldset>

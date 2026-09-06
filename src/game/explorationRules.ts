@@ -1,4 +1,4 @@
-import { advanceWorldTurns, type GameState } from "./state";
+import { advanceWorldTurns, clearCharacterMapEntryFlags, type GameState } from "./state";
 
 export interface RuleResult {
   gameState: GameState;
@@ -10,7 +10,7 @@ export function travelToLocation(
   gameState: GameState,
   locationId: string,
 ): RuleResult {
-  const advanced = advanceWorldTurns(gameState, 1);
+  const advanced = clearCharacterMapEntryFlags(advanceWorldTurns(gameState, 1));
   return {
     gameState: {
       ...advanced,

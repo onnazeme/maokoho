@@ -15,8 +15,11 @@ import DialoguePageContent from "./DialoguePageContent";
 import DialogueLayout from "./DialogueLayout";
 import { eventChoiceKey, eventPageLineKey, useI18n } from "../i18n";
 import { eventTextEntries } from "../developer-text/entries";
-import { useEditableTextEntries } from "../developer-text/registry";
+import { DeveloperTextScope, useDeveloperTextOverrides } from "../developer-text/registry";
+import { liveEventPage, liveValue } from "../developer-text/live";
 import { useMemo } from "react";
+import { characterCatalog } from "../game/characterCatalog";
+import { resolveCharacterTimeGreeting } from "../game/dialogue";
 
 interface EventDialogueProps {
   event: EventDefinition;
@@ -60,11 +63,29 @@ export default function EventDialogue({
     () => eventTextEntries(event, node, runtime.lineIndex, page, choicesReady ? choices : [], gameState.protagonist.name),
     [choices, choicesReady, event, gameState.protagonist.name, node, page, runtime.lineIndex],
   );
-  useEditableTextEntries(`event:${event.id}`, editableEntries);
+  const developerTextOverrides = useDeveloperTextOverrides();
+  const targetName = runtime.primaryCharacterId
+    ? characterCatalog[runtime.primaryCharacterId]?.name ?? ""
+    : "";
+  const timeGreeting = runtime.primaryCharacterId
+    ? resolveCharacterTimeGreeting(gameState, runtime.primaryCharacterId)
+    : "";
+  const livePage = useMemo(
+    () => page ? liveEventPage(page, editableEntries, developerTextOverrides, gameState.protagonist.name, {
+      targetName,
+      timeGreeting,
+      locationName: location.name,
+    }) : null,
+    [developerTextOverrides, editableEntries, gameState.protagonist.name, location.name, page, targetName, timeGreeting],
+  );
   const narrative = specialEvent && event.specialEventStyle === "narrative";
   const scene = getScene(node.sceneId ?? event.defaultSceneId);
-  const translatedSpeaker = page?.speaker
-    ? t(`event.${event.id}.${node.id}.page.${runtime.lineIndex}.speaker`, page.speaker)
+  const translatedSpeaker = livePage?.speaker
+    ? liveValue(
+        developerTextOverrides,
+        `event:${event.id}:${node.id}:${runtime.lineIndex}:speaker`,
+        t(`event.${event.id}.${node.id}.page.${runtime.lineIndex}.speaker`, livePage.speaker),
+      )
     : "";
   const advanceFromBlank = () => {
     if (!choicesReady) onAdvance();
@@ -78,15 +99,16 @@ export default function EventDialogue({
         onClick={advanceFromBlank}
         style={{ backgroundImage: `linear-gradient(rgb(9 7 12 / 42%), rgb(9 7 12 / 70%)), url(${scene.backgroundImage})` }}
       >
+      <DeveloperTextScope scopeId={`event:${event.id}`} entries={editableEntries} />
       <p className="narrative-event-text">
-        {page?.lines.map((line, lineIndex) => (
+        {livePage?.lines.map((line, lineIndex) => (
           <span className="narrative-event-line" key={lineIndex}>
             {line.map((run, runIndex) => (
               <span key={runIndex}>
                 {t(eventPageLineKey(event.id, node.id, runtime.lineIndex, lineIndex, runIndex), run.text, { protagonistName: gameState.protagonist.name })}
               </span>
             ))}
-            {lineIndex < page.lines.length - 1 && <br />}
+            {lineIndex < livePage.lines.length - 1 && <br />}
           </span>
         ))}
       </p>
@@ -96,7 +118,9 @@ export default function EventDialogue({
 
   const dialogueLayout = (
     <DialogueLayout
+          developerText={{ scopeId: `event:${event.id}`, entries: editableEntries }}
           className={specialEvent ? "special-event-dialogue" : "event-dialogue"}
+          variant={page?.dialogueStyle === "specialNarration" ? "specialNarration" : "standard"}
           ariaLabel={specialEvent ? t("event.special", "特殊イベント") : t("event.normal", "イベント")}
           onAdvance={advanceFromBlank}
           advanceDisabled={choicesReady}
@@ -118,11 +142,11 @@ export default function EventDialogue({
             />
           ) : undefined}
           speaker={translatedSpeaker || undefined}
-          message={page ? (
+          message={livePage ? (
             <DialoguePageContent
-              lines={page.lines}
+              lines={livePage.lines}
               renderRun={(run, lineIndex, runIndex) => (
-                <span className={run.emphasis === "redBold" ? "event-text-red-bold" : run.emphasis === "narration" ? "event-text-narration" : undefined} style={run.scale ? { fontSize: `${run.scale}em` } : undefined} key={runIndex}>
+                <span className={run.emphasis === "redBold" ? "event-text-red-bold" : run.emphasis === "goldBold" ? "event-text-gold-bold" : run.emphasis === "narration" ? "event-text-narration" : undefined} style={run.scale ? { fontSize: `${run.scale}em` } : undefined} key={runIndex}>
                   {t(eventPageLineKey(event.id, node.id, runtime.lineIndex, lineIndex, runIndex), run.text, { protagonistName: gameState.protagonist.name })}
                 </span>
               )}
@@ -131,8 +155,12 @@ export default function EventDialogue({
           choices={choicesReady ? (
             <div className="dialogue-choice-grid">
               {choices.map((choice) => (
-                <button key={choice.id} onClick={() => onChoose(choice.id)}>
-                  {t(eventChoiceKey(event.id, node.id, choice.id), choice.label)}
+                <button key={choice.id} onClick={() => onChoose(choice.id)} disabled={choice.disabled === true}>
+                  {liveValue(
+                    developerTextOverrides,
+                    `event:${event.id}:${node.id}:choice:${choice.id}`,
+                    t(eventChoiceKey(event.id, node.id, choice.id), choice.label),
+                  )}
                 </button>
               ))}
             </div>

@@ -7,6 +7,7 @@ export type Atmosphere =
   | "romantic"
   | "desire"
   | "sad"
+  | "awkward"
   | "fear";
 
 export interface CharacterPresence {
@@ -14,6 +15,7 @@ export interface CharacterPresence {
   name: string;
   portraitLabel: string;
   portraitImage?: string;
+  portraitVariant?: string;
   status?: string;
   statusKey?: string;
 }
@@ -44,6 +46,25 @@ export interface BystanderTurn {
 }
 
 export type BystanderCondition =
+  | { kind: "always" }
+  | { kind: "never" }
+  | {
+      kind: "all";
+      conditions: readonly BystanderCondition[];
+    }
+  | {
+      kind: "any";
+      conditions: readonly BystanderCondition[];
+    }
+  | {
+      kind: "not";
+      condition: BystanderCondition;
+    }
+  | {
+      kind: "timeBand";
+      operator: "in" | "notIn";
+      timeBands: readonly WorldClock["timeBand"][];
+    }
   | {
       kind: "weekday";
       operator: "equals" | "notEquals";
@@ -54,6 +75,19 @@ export type BystanderCondition =
       kind: "dailyRandomModulo";
       modulus: number;
       remainders: readonly number[];
+    }
+  | {
+      /** One legacy map-entry random selector shared by every linked bystander branch. */
+      kind: "locationVisitRandomModulo";
+      selectorKey: string;
+      modulus: number;
+      remainders: readonly number[];
+    }
+  | {
+      kind: "worldEventProgress";
+      key: string;
+      operator: "equals" | "notEquals";
+      value: ProgressValue;
     }
   | {
       kind: "characterEventProgress";
@@ -95,12 +129,36 @@ export type BystanderCondition =
       locationId: string;
       slot: 1 | 2 | 3;
       operator: "equals" | "notEquals";
+    }
+  | {
+      /** Extensible data-only comparison for future named GameState fields. */
+      kind: "stateValue";
+      path: readonly (string | number)[];
+      operator:
+        | "equals"
+        | "notEquals"
+        | "greaterThan"
+        | "greaterThanOrEqual"
+        | "lessThan"
+        | "lessThanOrEqual"
+        | "in"
+        | "notIn";
+      value: ProgressValue | readonly ProgressValue[];
     };
 
+export type BystanderEffect = {
+  kind: "setWorldEventProgress";
+  key: string;
+  value: ProgressValue;
+};
+
 export interface BystanderConversation {
+  /** Stable internal key. Author-facing tools must not use list positions as identity. */
   id: string;
+  /** The complete eligibility rule for this one atomic draw item, including time. */
+  when: BystanderCondition;
   turns: readonly BystanderTurn[];
-  conditions?: readonly BystanderCondition[];
+  effects?: readonly BystanderEffect[];
 }
 
 export interface Destination {
@@ -131,6 +189,8 @@ export interface LocationDefinition {
   };
   banner: string;
   atmosphere: Atmosphere;
+  /** Private homes, personal rooms and guest rooms use direct-listening copy. */
+  spaceType?: "public" | "private";
   travelDestinations: readonly Destination[];
   venues: readonly Destination[];
   functionalNpcs: readonly FunctionalNpcPresence[];
@@ -187,6 +247,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     unrecognizedDisplay: { characterId: "03", name: "民家" },
     banner: placeholder,
     atmosphere: "normal",
+    spaceType: "private",
     travelDestinations: [
       { id: "back-to-residential-from-mait", labelKey: "destination.maitHome.back-to-residential-from-mait", locationId: "quingTownResidentialDistrict", label: "外に出る" },
     ],
@@ -571,6 +632,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     unrecognizedDisplay: { characterId: "08", name: "店主の私室" },
     banner: placeholder,
     atmosphere: "normal",
+    spaceType: "private",
     travelDestinations: [
     { id: "back-to-clothing-shop-from-niina", labelKey: "destination.niinaRoom.back-to-clothing-shop-from-niina", locationId: "quingTownClothingShop", label: "部屋を出る" },
   ],
@@ -613,6 +675,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     name: "ブラザーの部屋",
     banner: placeholder,
     atmosphere: "normal",
+    spaceType: "private",
     travelDestinations: [
     { id: "back-to-church-from-brother-room", labelKey: "destination.brothersRoom.back-to-church-from-brother-room", locationId: "quingTownChurch", label: "部屋を出る" },
   ],
@@ -628,6 +691,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     unrecognizedDisplay: { characterId: "04", name: "民家" },
     banner: placeholder,
     atmosphere: "normal",
+    spaceType: "private",
     travelDestinations: [
     { id: "back-to-residential-from-keith", labelKey: "destination.keithHouse.back-to-residential-from-keith", locationId: "quingTownResidentialDistrict", label: "外に出る" },
   ],
@@ -643,6 +707,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     unrecognizedDisplay: { characterId: "07", name: "民家" },
     banner: placeholder,
     atmosphere: "normal",
+    spaceType: "private",
     travelDestinations: [
     { id: "back-to-residential-from-zenel", labelKey: "destination.zenelHouse.back-to-residential-from-zenel", locationId: "quingTownResidentialDistrict", label: "外に出る" },
   ],
@@ -658,6 +723,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     unrecognizedDisplay: { characterId: "10", name: "豪邸" },
     banner: placeholder,
     atmosphere: "normal",
+    spaceType: "private",
     travelDestinations: [
       { id: "back-to-residential-from-airi", labelKey: "destination.airiHouse.back-to-residential-from-airi", locationId: "quingTownResidentialDistrict", label: "外に出る" },
       { id: "travel-to-mansionKitchen", labelKey: "destination.airiHouse.travel-to-mansionKitchen", locationId: "mansionKitchen", label: "厨房へ" },
@@ -677,6 +743,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     unrecognizedDisplay: { characterId: "42", name: "牧場の家" },
     banner: placeholder,
     atmosphere: "normal",
+    spaceType: "private",
     travelDestinations: [
     { id: "back-to-ranch-from-coco", labelKey: "destination.cocoHouse.back-to-ranch-from-coco", locationId: "ranch", label: "外に出る" },
   ],
@@ -1052,6 +1119,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     name: "魔王城 魔王の部屋",
     banner: placeholder,
     atmosphere: "normal",
+    spaceType: "private",
     travelDestinations: [
       { id: "travel-to-castleEntrance", labelKey: "destination.demonCastleDemonLordChamber.travel-to-castleEntrance", locationId: "castleEntrance", label: "部屋を出る" },
       { id: "travel-to-demonCastleDemonLordBedroom", labelKey: "destination.demonCastleDemonLordChamber.travel-to-demonCastleDemonLordBedroom", locationId: "demonCastleDemonLordBedroom", label: "魔王の寝室へ" },
@@ -1127,6 +1195,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     name: "クイング城 王男の私室",
     banner: placeholder,
     atmosphere: "normal",
+    spaceType: "private",
     travelDestinations: [
       { id: "travel-to-quingCastleThirdFloor", labelKey: "destination.quingCastleThirdFloorHeirChamber.travel-to-quingCastleThirdFloor", locationId: "quingCastleThirdFloor", label: "部屋を出る" },
     ],
@@ -1159,6 +1228,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     name: "クイング城 王配の私室",
     banner: placeholder,
     atmosphere: "normal",
+    spaceType: "private",
     travelDestinations: [
       { id: "travel-to-quingCastleThirdFloor", labelKey: "destination.quingCastleThirdFloorConsortChamber.travel-to-quingCastleThirdFloor", locationId: "quingCastleThirdFloor", label: "部屋を出る" },
     ],
@@ -1544,6 +1614,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     name: "魔王城 魔王の寝室",
     banner: placeholder,
     atmosphere: "normal",
+    spaceType: "private",
     travelDestinations: [
       { id: "travel-to-demonCastleDemonLordChamber", labelKey: "destination.demonCastleDemonLordBedroom.travel-to-demonCastleDemonLordChamber", locationId: "demonCastleDemonLordChamber", label: "魔王の寝室を出る" },
     ],
@@ -1669,6 +1740,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     name: "山賊男ボスの部屋",
     banner: placeholder,
     atmosphere: "normal",
+    spaceType: "private",
     travelDestinations: [
       { id: "travel-to-banditHideout", labelKey: "destination.banditBossHut.travel-to-banditHideout", locationId: "banditHideout", label: "部屋を出る" },
     ],
@@ -1699,6 +1771,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     unrecognizedDisplay: { characterId: "05", name: "あばら屋" },
     banner: placeholder,
     atmosphere: "normal",
+    spaceType: "private",
     travelDestinations: [
       { id: "travel-to-quingTownSlums", labelKey: "destination.kiyaShack.travel-to-quingTownSlums", locationId: "quingTownSlums", label: "外に出る" },
     ],
@@ -1716,6 +1789,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     unrecognizedDisplay: { characterId: "41", name: "民家" },
     banner: placeholder,
     atmosphere: "normal",
+    spaceType: "private",
     travelDestinations: [
       { id: "travel-to-quingTownSlums", labelKey: "destination.mumuHouse.travel-to-quingTownSlums", locationId: "quingTownSlums", label: "外に出る" },
     ],
@@ -1731,6 +1805,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     unrecognizedDisplay: { characterId: "09", name: "使用人の部屋" },
     banner: placeholder,
     atmosphere: "normal",
+    spaceType: "private",
     travelDestinations: [
       { id: "travel-to-airiHouse", labelKey: "destination.meiRoom.travel-to-airiHouse", locationId: "airiHouse", label: "部屋を出る" },
     ],
@@ -1746,6 +1821,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     unrecognizedDisplay: { characterId: "10", name: "令郎の私室" },
     banner: placeholder,
     atmosphere: "normal",
+    spaceType: "private",
     travelDestinations: [
       { id: "travel-to-airiHouse", labelKey: "destination.airiRoom.travel-to-airiHouse", locationId: "airiHouse", label: "部屋を出る" },
     ],
@@ -1760,6 +1836,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     name: "豪邸の厨房",
     banner: placeholder,
     atmosphere: "normal",
+    spaceType: "private",
     travelDestinations: [
       { id: "travel-to-airiHouse", labelKey: "destination.mansionKitchen.travel-to-airiHouse", locationId: "airiHouse", label: "厨房を出る" },
     ],
@@ -2099,6 +2176,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     unrecognizedDisplay: { characterId: "19", name: "シティマンション 401号室" },
     banner: placeholder,
     atmosphere: "normal",
+    spaceType: "private",
     travelDestinations: [
       { id: "travel-to-cityHeightsFourthFloor", labelKey: "destination.reiloApartment.travel-to-cityHeightsFourthFloor", locationId: "cityHeightsFourthFloor", label: "外に出る" },
     ],
@@ -2114,6 +2192,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     unrecognizedDisplay: { characterId: "21", name: "シティマンション 404号室" },
     banner: placeholder,
     atmosphere: "normal",
+    spaceType: "private",
     travelDestinations: [
       { id: "travel-to-cityHeightsFourthFloor", labelKey: "destination.rylanApartment.travel-to-cityHeightsFourthFloor", locationId: "cityHeightsFourthFloor", label: "外に出る" },
     ],
@@ -2129,6 +2208,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     unrecognizedDisplay: { characterId: "26", name: "シティマンション 502号室" },
     banner: placeholder,
     atmosphere: "normal",
+    spaceType: "private",
     travelDestinations: [
       { id: "travel-to-cityHeightsFifthFloor", labelKey: "destination.rettaApartment.travel-to-cityHeightsFifthFloor", locationId: "cityHeightsFifthFloor", label: "外に出る" },
     ],
@@ -2144,6 +2224,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     unrecognizedDisplay: { characterId: "22", name: "シティマンション 603号室" },
     banner: placeholder,
     atmosphere: "normal",
+    spaceType: "private",
     travelDestinations: [
       { id: "travel-to-cityHeightsSixthFloor", labelKey: "destination.ethanApartment.travel-to-cityHeightsSixthFloor", locationId: "cityHeightsSixthFloor", label: "外に出る" },
     ],
@@ -2252,6 +2333,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     unrecognizedDisplay: { characterId: "35", name: "シティマンション 204号室" },
     banner: placeholder,
     atmosphere: "normal",
+    spaceType: "private",
     travelDestinations: [
       { id: "travel-to-cityHeightsSecondFloor", labelKey: "destination.fonApartment.travel-to-cityHeightsSecondFloor", locationId: "cityHeightsSecondFloor", label: "外に出る" },
     ],
@@ -2267,6 +2349,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     unrecognizedDisplay: { characterId: "31", name: "シティマンション 302号室" },
     banner: placeholder,
     atmosphere: "normal",
+    spaceType: "private",
     travelDestinations: [
       { id: "travel-to-cityHeightsThirdFloor", labelKey: "destination.asukaApartment.travel-to-cityHeightsThirdFloor", locationId: "cityHeightsThirdFloor", label: "外に出る" },
     ],
@@ -2282,6 +2365,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     unrecognizedDisplay: { characterId: "38", name: "シティマンション 303号室" },
     banner: placeholder,
     atmosphere: "normal",
+    spaceType: "private",
     travelDestinations: [
       { id: "travel-to-cityHeightsThirdFloor", labelKey: "destination.suanApartment.travel-to-cityHeightsThirdFloor", locationId: "cityHeightsThirdFloor", label: "外に出る" },
     ],
@@ -2343,6 +2427,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     unrecognizedDisplay: { characterId: "20", name: "モダンメゾン 201号室" },
     banner: placeholder,
     atmosphere: "normal",
+    spaceType: "private",
     travelDestinations: [
       { id: "travel-to-modanApartmentsSecondFloor", labelKey: "destination.marlApartment.travel-to-modanApartmentsSecondFloor", locationId: "modanApartmentsSecondFloor", label: "外に出る" },
     ],
@@ -2358,6 +2443,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     unrecognizedDisplay: { characterId: "29", name: "モダンメゾン 203号室" },
     banner: placeholder,
     atmosphere: "normal",
+    spaceType: "private",
     travelDestinations: [
       { id: "travel-to-modanApartmentsSecondFloor", labelKey: "destination.pienApartment.travel-to-modanApartmentsSecondFloor", locationId: "modanApartmentsSecondFloor", label: "外に出る" },
     ],
@@ -2373,6 +2459,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     unrecognizedDisplay: { characterId: "32", name: "モダンメゾン 302号室" },
     banner: placeholder,
     atmosphere: "normal",
+    spaceType: "private",
     travelDestinations: [
       { id: "travel-to-modanApartmentsThirdFloor", labelKey: "destination.charlieApartment.travel-to-modanApartmentsThirdFloor", locationId: "modanApartmentsThirdFloor", label: "外に出る" },
     ],
@@ -2388,6 +2475,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     unrecognizedDisplay: { characterId: "24", name: "モダンメゾン 402号室" },
     banner: placeholder,
     atmosphere: "normal",
+    spaceType: "private",
     travelDestinations: [
       { id: "travel-to-modanApartmentsFourthFloor", labelKey: "destination.yioApartment.travel-to-modanApartmentsFourthFloor", locationId: "modanApartmentsFourthFloor", label: "外に出る" },
     ],
@@ -2403,6 +2491,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     unrecognizedDisplay: { characterId: "25", name: "モダンメゾン 502号室" },
     banner: placeholder,
     atmosphere: "normal",
+    spaceType: "private",
     travelDestinations: [
       { id: "travel-to-modanApartmentsFifthFloor", labelKey: "destination.giovanniApartment.travel-to-modanApartmentsFifthFloor", locationId: "modanApartmentsFifthFloor", label: "外に出る" },
     ],
@@ -2418,6 +2507,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     unrecognizedDisplay: { characterId: "23", name: "モダンメゾン 503号室" },
     banner: placeholder,
     atmosphere: "normal",
+    spaceType: "private",
     travelDestinations: [
       { id: "travel-to-modanApartmentsFifthFloor", labelKey: "destination.danApartment.travel-to-modanApartmentsFifthFloor", locationId: "modanApartmentsFifthFloor", label: "外に出る" },
     ],
@@ -2446,6 +2536,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     name: "ホテルルーム",
     banner: placeholder,
     atmosphere: "normal",
+    spaceType: "private",
     travelDestinations: [
       { id: "travel-to-modanCityHotel", labelKey: "destination.targetHotelRoom.travel-to-modanCityHotel", locationId: "modanCityHotel", label: "部屋を出る" },
     ],
@@ -2575,6 +2666,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     unrecognizedDisplay: { characterId: "27", name: "店主の私室" },
     banner: placeholder,
     atmosphere: "normal",
+    spaceType: "private",
     travelDestinations: [
       { id: "travel-to-portTownDiner", labelKey: "destination.alvaRoom.travel-to-portTownDiner", locationId: "portTownDiner", label: "部屋を出る" },
     ],
@@ -2590,6 +2682,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     unrecognizedDisplay: { characterId: "36", name: "民家" },
     banner: placeholder,
     atmosphere: "normal",
+    spaceType: "private",
     travelDestinations: [
       { id: "travel-to-portTownDocks", labelKey: "destination.haiyaHouse.travel-to-portTownDocks", locationId: "portTownDocks", label: "外に出る" },
     ],
@@ -2605,6 +2698,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     unrecognizedDisplay: { characterId: "30", name: "民家" },
     banner: placeholder,
     atmosphere: "normal",
+    spaceType: "private",
     travelDestinations: [
       { id: "travel-to-hotSpringVillage", labelKey: "destination.wattHouse.travel-to-hotSpringVillage", locationId: "hotSpringVillage", label: "外に出る" },
     ],
@@ -2638,6 +2732,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     name: "温泉宿の部屋",
     banner: placeholder,
     atmosphere: "normal",
+    spaceType: "private",
     travelDestinations: [
       { id: "travel-to-hotSpringInn", labelKey: "destination.hotSpringInnGuestRoom.travel-to-hotSpringInn", locationId: "hotSpringInn", label: "部屋を出る" },
     ],
@@ -2653,6 +2748,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     unrecognizedDisplay: { characterId: "43", name: "私室" },
     banner: placeholder,
     atmosphere: "normal",
+    spaceType: "private",
     travelDestinations: [
       { id: "travel-to-hotSpringInn", labelKey: "destination.xueRoom.travel-to-hotSpringInn", locationId: "hotSpringInn", label: "部屋を出る" },
     ],
@@ -2667,6 +2763,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     name: "温泉宿のダブルルーム",
     banner: placeholder,
     atmosphere: "normal",
+    spaceType: "private",
     travelDestinations: [
       { id: "travel-to-hotSpringInn", labelKey: "destination.hotSpringInnDoubleRoom.travel-to-hotSpringInn", locationId: "hotSpringInn", label: "部屋を出る" },
     ],
@@ -2710,6 +2807,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     unrecognizedDisplay: { characterId: "39", name: "民家" },
     banner: placeholder,
     atmosphere: "normal",
+    spaceType: "private",
     travelDestinations: [
       { id: "travel-to-demonfolkVillageSquare", labelKey: "destination.rochoHouse.travel-to-demonfolkVillageSquare", locationId: "demonfolkVillageSquare", label: "外に出る" },
     ],
@@ -2727,6 +2825,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     unrecognizedDisplay: { characterId: "40", name: "民家" },
     banner: placeholder,
     atmosphere: "normal",
+    spaceType: "private",
     travelDestinations: [
       { id: "travel-to-demonfolkVillageSquare", labelKey: "destination.didiHouse.travel-to-demonfolkVillageSquare", locationId: "demonfolkVillageSquare", label: "外に出る" },
     ],
@@ -2742,6 +2841,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     unrecognizedDisplay: { characterId: "44", name: "民家" },
     banner: placeholder,
     atmosphere: "normal",
+    spaceType: "private",
     travelDestinations: [
       { id: "travel-to-demonfolkVillageSquare", labelKey: "destination.jaoHouse.travel-to-demonfolkVillageSquare", locationId: "demonfolkVillageSquare", label: "外に出る" },
     ],
@@ -2757,6 +2857,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     unrecognizedDisplay: { characterId: "14", name: "ホテルルーム" },
     banner: placeholder,
     atmosphere: "normal",
+    spaceType: "private",
     travelDestinations: [
       { id: "travel-to-modanCityHotel", labelKey: "destination.tenoHotelRoom.travel-to-modanCityHotel", locationId: "modanCityHotel", label: "部屋を出る" },
     ],

@@ -7,6 +7,7 @@ import {
 } from "../game/protagonistPersonality";
 import { getActiveEventRuntime, type GameSession } from "../game/runtime";
 import type { GameState } from "../game/state";
+import { isCharacterSleeping } from "../game/sleeping";
 import {
   applyDeveloperStateEdit,
   createDeveloperMonitorSnapshot,
@@ -23,6 +24,8 @@ import {
 } from "./monitor";
 import { useDeveloperTextRegistry } from "./registry";
 import type { EditableTextEntry, EditableTextSaveChange } from "./types";
+import { locations } from "../game/locations";
+import BystanderCatalogEditor from "./BystanderCatalogEditor";
 
 interface DeveloperTextEditorProps {
   open: boolean;
@@ -163,11 +166,10 @@ export default function DeveloperTextEditor({
   const interactionCharacterId = "interaction" in session
     ? session.interaction.primaryCharacterId
     : null;
-  const [tab, setTab] = useState<"monitor" | "text">("monitor");
+  const [tab, setTab] = useState<"monitor" | "text" | "bystander">("monitor");
   const [historyMode, setHistoryMode] = useState<DeveloperHistoryMode>("summary");
   const [selectedCharacterId, setSelectedCharacterId] = useState(interactionCharacterId ?? "03");
   const [drafts, setDrafts] = useState<Record<string, string>>({});
-  const [savedValues, setSavedValues] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [error, setError] = useState("");
   const [changes, setChanges] = useState<DeveloperChangeEntry[]>([]);
@@ -185,11 +187,7 @@ export default function DeveloperTextEditor({
     ));
   }, [entryById]);
 
-  const effectiveEntries = entries.map((entry) => ({
-    ...entry,
-    value: savedValues[entry.id] ?? entry.value,
-  }));
-  const dirtyEntries = effectiveEntries.filter((entry) =>
+  const dirtyEntries = entries.filter((entry) =>
     drafts[entry.id] !== undefined && decodeEditorText(drafts[entry.id]) !== entry.value,
   );
   const sourceLocationId = "interaction" in session
@@ -214,6 +212,7 @@ export default function DeveloperTextEditor({
   );
   const protagonistPersonalityType = resolveProtagonistPersonalityType(gameState);
   const activeEvent = getActiveEventRuntime(session);
+  const currentLocation = locations[gameState.world.locationId];
   const characterNames = useMemo(
     () => Object.fromEntries(characterIds.map((characterId) => [characterId, characterCatalog[characterId].name])),
     [],
@@ -271,10 +270,9 @@ export default function DeveloperTextEditor({
         expectedValue: entry.value,
         value: decodeEditorText(drafts[entry.id]),
       })));
-      setSavedValues((current) => ({
-        ...current,
-        ...Object.fromEntries(dirtyEntries.map((entry) => [entry.id, decodeEditorText(drafts[entry.id])])),
-      }));
+      registry?.applySavedValues(Object.fromEntries(
+        dirtyEntries.map((entry) => [entry.id, decodeEditorText(drafts[entry.id])]),
+      ));
       setStatus("saved");
       setDrafts({});
     } catch (saveError) {
@@ -290,7 +288,7 @@ export default function DeveloperTextEditor({
       <header className="developer-text-editor-header">
         <div>
           <h2>開発用編集・監視</h2>
-          <p>ゲーム状態の変更監視と、表示中テキストの編集を行います。</p>
+          <p>ゲーム状態の変更監視と、表示中／現在地のテキスト編集を行います。</p>
         </div>
         <button type="button" onClick={onClose} aria-label="閉じる">×</button>
       </header>
@@ -329,6 +327,7 @@ export default function DeveloperTextEditor({
       <nav className="developer-editor-tabs" aria-label="開発パネル切替">
         <button type="button" className={tab === "monitor" ? "selected" : ""} onClick={() => setTab("monitor")}>監視</button>
         <button type="button" className={tab === "text" ? "selected" : ""} onClick={() => setTab("text")}>テキスト</button>
+        <button type="button" className={tab === "bystander" ? "selected" : ""} onClick={() => setTab("bystander")}>路人会話</button>
       </nav>
 
       {tab === "monitor" ? (
@@ -352,6 +351,7 @@ export default function DeveloperTextEditor({
                   <dt>runtime.mode</dt><dd>{session.mode}</dd>
                   <dt>runtime.primaryCharacterId</dt><dd>{interactionCharacterId ?? "null"}</dd>
                   <dt>runtime.sourceLocationId</dt><dd>{sourceLocationId}</dd>
+                  <dt>runtime.wokenDuringContact（起こした後）</dt><dd>{("interaction" in session && session.interaction.wokenDuringContact) ? "ON" : "OFF"}</dd>
                   <dt>runtime.activeEvent.eventId</dt><dd>{activeEvent?.eventId ?? "null"}</dd>
                   <dt>runtime.activeEvent.nodeId</dt><dd>{activeEvent?.nodeId ?? "null"}</dd>
                   <dt>runtime.activeEvent.pageIndex</dt><dd>{activeEvent?.lineIndex ?? "null"}</dd>
@@ -396,6 +396,7 @@ export default function DeveloperTextEditor({
             </details>
             <details>
               <summary>{characterCatalog[selectedCharacterId].name}（characters.{selectedCharacterId}）</summary>
+              <p className="developer-derived-state">実際の睡眠判定：{isCharacterSleeping(gameState, selectedCharacterId) ? "ON" : "OFF"}（日程・睡眠指定・シモベ喚醒から算出）</p>
               <div className="developer-state-fields">
                 {editableFields.filter((field) => field.group === "character").map((field) => (
                   <StateFieldEditor field={field} onApply={applyStateEdit} key={field.path} />
@@ -411,11 +412,11 @@ export default function DeveloperTextEditor({
             </section>
           )}
         </div>
-      ) : (
+      ) : tab === "text" ? (
         <div className="developer-text-editor-list">
           {entries.length === 0 ? (
             <p className="developer-text-empty">この画面に編集できるテキストはありません。</p>
-          ) : effectiveEntries.flatMap((entry: EditableTextEntry) => {
+          ) : entries.flatMap((entry: EditableTextEntry) => {
             const sourceValue = drafts[entry.id] !== undefined
               ? decodeEditorText(drafts[entry.id])
               : entry.value;
@@ -439,13 +440,17 @@ export default function DeveloperTextEditor({
             ));
           })}
         </div>
+      ) : currentLocation ? (
+        <BystanderCatalogEditor location={currentLocation} gameState={gameState} />
+      ) : (
+        <p className="developer-text-empty">現在の場所を確認できません。</p>
       )}
 
       {tab === "text" && (
         <footer className="developer-text-editor-footer">
           <span role="status">
             {status === "saving" && "保存中…"}
-            {status === "saved" && "保存しました。Vite の更新を待っています。"}
+            {status === "saved" && "保存しました。現在の画面にも反映しました。"}
             {status === "error" && error}
             {status === "idle" && dirtyEntries.length > 0 && `${dirtyEntries.length} 件の未保存変更`}
           </span>

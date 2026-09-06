@@ -13,6 +13,8 @@ interface RegistryValue {
   entries: EditableTextEntry[];
   setScope: (scopeId: string, entries: EditableTextEntry[]) => void;
   clearScope: (scopeId: string) => void;
+  applySavedValues: (values: Record<string, string>) => void;
+  overrides: Readonly<Record<string, string>>;
 }
 
 const DeveloperTextRegistryContext = createContext<RegistryValue | null>(null);
@@ -27,6 +29,7 @@ function sameEntries(left: EditableTextEntry[], right: EditableTextEntry[]) {
 
 export function DeveloperTextRegistryProvider({ children }: { children: ReactNode }) {
   const [scopes, setScopes] = useState<Record<string, EditableTextEntry[]>>({});
+  const [overrides, setOverrides] = useState<Record<string, string>>({});
   const setScope = useCallback((scopeId: string, entries: EditableTextEntry[]) => {
     setScopes((current) => {
       if (sameEntries(current[scopeId] ?? [], entries)) return current;
@@ -41,11 +44,19 @@ export function DeveloperTextRegistryProvider({ children }: { children: ReactNod
       return next;
     });
   }, []);
+  const applySavedValues = useCallback((values: Record<string, string>) => {
+    setOverrides((current) => ({ ...current, ...values }));
+  }, []);
   const value = useMemo<RegistryValue>(() => ({
-    entries: Object.values(scopes).flat(),
+    entries: Object.values(scopes).flat().map((entry) => ({
+      ...entry,
+      value: overrides[entry.id] ?? entry.value,
+    })),
     setScope,
     clearScope,
-  }), [clearScope, scopes, setScope]);
+    applySavedValues,
+    overrides,
+  }), [applySavedValues, clearScope, overrides, scopes, setScope]);
   return <DeveloperTextRegistryContext.Provider value={value}>{children}</DeveloperTextRegistryContext.Provider>;
 }
 
@@ -63,8 +74,23 @@ export function useEditableTextEntries(scopeId: string, entries: EditableTextEnt
   }, [clearScope, scopeId]);
 }
 
+export function DeveloperTextScope({
+  scopeId,
+  entries,
+}: {
+  scopeId: string;
+  entries: EditableTextEntry[];
+}) {
+  useEditableTextEntries(scopeId, entries);
+  return null;
+}
+
 export function useDeveloperTextRegistry() {
   return useContext(DeveloperTextRegistryContext);
+}
+
+export function useDeveloperTextOverrides() {
+  return useContext(DeveloperTextRegistryContext)?.overrides ?? {};
 }
 
 export function isLocalDeveloperTextAvailable() {

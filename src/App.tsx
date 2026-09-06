@@ -32,14 +32,21 @@ import {
   resolveCharacterGreeting,
   resolveCharacterEncounter,
 } from "./game/encounters";
-import { MAIT_EVENT_IDS } from "./content/characters/03/events";
-import { maitConversationDialogue } from "./content/characters/03/dialogue";
-import { keithConversationDialogue } from "./content/characters/04/dialogue";
-import { isConversationCommandAvailable, resolveConversationCommand, type CharacterConversationDialogue } from "./game/conversation";
+import { getCharacterDialogue } from "./content/characters/interactionRegistry";
+import { isConversationCommandAvailable, resolveConversationCommand } from "./game/conversation";
+import {
+  DEPARTURE_EXTENSION_TURNS,
+  canOfferDepartureChoice,
+  hasDepartureExtensionExpired,
+  resolveDepartureRetentionAttempt,
+  resolveDepartureDialoguePage,
+  resolveScheduleDepartureReason,
+} from "./game/departure";
 import {
   advanceEvent,
   cancelEvent,
   chooseEventChoice,
+  getEventPages,
   startEvent,
   type EventContext,
   type EventDefinition,
@@ -99,6 +106,7 @@ import { WorldPresence } from "./game/worldPresence";
 import { resolveAtmosphere } from "./game/atmosphere";
 import { DEFAULT_PROTAGONIST_NAME } from "./config/gameDefaults";
 import {
+  applyBystanderConversationEffects,
   clearBystanderRotation,
   createBystanderRotation,
   drawBystanderConversation,
@@ -243,6 +251,9 @@ function App() {
     worldPresence,
     location.id,
     primaryCharacterId,
+    session.mode === "conversation"
+      ? [session.interaction.primaryCharacterId]
+      : [],
   );
   const debugAtmosphere = debugAtmosphereOverride?.gameState === gameState
     ? debugAtmosphereOverride.atmosphere
@@ -390,6 +401,7 @@ function App() {
       setNotice(t("exploration.notice.destinationUnavailable", "この移動先は準備中です。"));
       return;
     }
+    clearBystanderRotation(bystanderRotationRef.current);
     const result = travelToLocation(gameState, destination.locationId);
     setGameState(result.gameState);
     setNotice(
@@ -435,17 +447,27 @@ function App() {
       interaction.sourceLocationId,
       WorldPresence.refreshAll(conversationState),
     ).some((presentCharacter) => presentCharacter.id === character.id);
+    const departureDialogue = getCharacterDialogue(character.id, "DepartureDialogue");
+    const departureReason = resolveScheduleDepartureReason(sourceState, conversationState, character.id);
+    const departureRequired = departureDialogue !== undefined
+      && departureReason !== null
+      && canOfferDepartureChoice(conversationState, character.id);
     setGameState(conversationState);
     setNotice("");
     setSession(
       createConversationSession(
         interaction,
-        resolveCharacterGreeting(character.id, conversationState, !remainsAtLocation, {
+        departureRequired
+          ? [resolveDepartureDialoguePage(
+              departureDialogue,
+              departureReason,
+            )]
+          : resolveCharacterGreeting(character.id, conversationState, !remainsAtLocation, {
           alreadyTalkedToday,
           locationId: interaction.sourceLocationId,
-        }),
+          }),
         character,
-        { endAfterPages: !remainsAtLocation },
+        departureRequired ? { departure: "offer", departureReason } : { endAfterPages: !remainsAtLocation },
       ),
     );
   };
@@ -454,7 +476,7 @@ function App() {
     const encounteredState = recordEncounteredCharacter(gameState, character.id);
     beginCharacterInteraction(
       character,
-      createInteraction(character.id, location.id),
+      createInteraction(character.id, location.id, [], character.portraitVariant),
       encounteredState,
     );
   };
@@ -513,6 +535,22 @@ function App() {
     const nextNode = result.runtime
       ? event.nodes[result.runtime.nodeId]
       : null;
+    if (result.runtime && nextNode?.startConversation && session.mode === "encounter") {
+      // The wake cost was already paid by CE2. Retain the original presence
+      // and outfit even if that cost crossed a schedule boundary.
+      const character = resolveLocationCharacters(
+        session.interaction.sourceLocationId, WorldPresence.refreshAll(gameState),
+      ).find((entry) => entry.id === session.interaction.primaryCharacterId);
+      if (character) {
+        setGameState(result.gameState);
+        setNotice("");
+        setSession(createConversationSession(
+          { ...session.interaction, wokenDuringContact: result.runtime.wokenDuringContact ?? false },
+          getEventPages(nextNode), character,
+        ));
+        return;
+      }
+    }
     const entersLoadingScene =
       result.runtime !== null &&
       result.runtime.nodeId !== previousNodeId &&
@@ -529,9 +567,9 @@ function App() {
     if (
       !result.runtime &&
       !result.error &&
-      event.id === MAIT_EVENT_IDS.rivalBarrier &&
+      event.resumeCharacterEncounterOnComplete === true &&
       session.mode === "encounter" &&
-      result.gameState.characters["03"]?.relationship.rivalBarrier === false
+      result.gameState.characters[session.interaction.primaryCharacterId]?.relationship.rivalBarrier === false
     ) {
       resumeCharacterEncounter(session.interaction, result.gameState);
       return;
@@ -604,7 +642,44 @@ function App() {
 
   const chooseConversationCommand = (commandId: string) => {
     if (session.mode !== "conversation") return;
+    const departureDialogue = getCharacterDialogue(session.interaction.primaryCharacterId, "DepartureDialogue");
+    if ((session.conversation.departure === "offer" || session.conversation.departure === "finalChoice") && departureDialogue) {
+      if (commandId === "departure-farewell") {
+        setSession(restartConversationSession(session, [resolveDepartureDialoguePage(departureDialogue, "farewell")], { endAfterPages: true }));
+        return;
+      }
+      if (session.conversation.departure === "offer" && commandId === "departure-retain") {
+        const attempt = resolveDepartureRetentionAttempt(
+          gameState,
+          session.interaction.primaryCharacterId,
+          session.conversation.departureReason ?? "otherDestination",
+          session.conversation.targetArousal,
+          atmosphere,
+        );
+        setGameState(attempt.gameState);
+        setSession(restartConversationSession(
+          session,
+          [resolveDepartureDialoguePage(departureDialogue, attempt.accepted ? "retainAccepted" : "retainRefused")],
+          attempt.accepted
+            ? {
+                departure: "extended",
+                departureReason: session.conversation.departureReason,
+                departureExtensionEndsAtTurn: gameState.world.totalTurns + DEPARTURE_EXTENSION_TURNS,
+              }
+            : { departure: "finalChoice", departureReason: session.conversation.departureReason },
+        ));
+      }
+      return;
+    }
     if (commandId === "end") {
+      if (session.conversation.departure === "extended" && departureDialogue) {
+        setSession(restartConversationSession(
+          session,
+          [resolveDepartureDialoguePage(departureDialogue, "retainRefused")],
+          { departure: "finalChoice", departureReason: session.conversation.departureReason },
+        ));
+        return;
+      }
       setSession(createExplorationSession());
       setNotice("");
       return;
@@ -640,11 +715,7 @@ function App() {
       setSession(setConversationCommandLayer(session, parentLayer));
       return;
     }
-    const dialogueByCharacter: Record<string, CharacterConversationDialogue> = {
-      "03": maitConversationDialogue,
-      "04": keithConversationDialogue,
-    };
-    const dialogue = dialogueByCharacter[session.interaction.primaryCharacterId];
+    const dialogue = getCharacterDialogue(session.interaction.primaryCharacterId, "ConversationDialogue");
     const resolvedCommandId = commandId.startsWith("compliment-")
       ? `compliment:${commandId.slice("compliment-".length)}`
       : commandId.startsWith("talk-") ? `talk:${commandId.slice("talk-".length)}`
@@ -683,7 +754,36 @@ function App() {
       result.commandId,
       result.excitement,
       result.usedPlaceSpecific,
+      result.targetArousalDelta,
     );
+    const scheduleDepartureReason = departureDialogue
+      ? resolveScheduleDepartureReason(gameState, result.gameState, session.interaction.primaryCharacterId)
+      : null;
+    const shouldOfferScheduleDeparture = scheduleDepartureReason !== null
+      && canOfferDepartureChoice(result.gameState, session.interaction.primaryCharacterId);
+    if (departureDialogue && scheduleDepartureReason && shouldOfferScheduleDeparture) {
+      setSession(restartConversationSession(
+        resultSession,
+        [...result.pages, resolveDepartureDialoguePage(departureDialogue, scheduleDepartureReason)],
+        { departure: "offer", departureReason: scheduleDepartureReason },
+      ));
+      return;
+    }
+    if (
+      session.conversation.departure === "extended"
+      && departureDialogue
+      && hasDepartureExtensionExpired(
+        result.gameState.world.totalTurns,
+        session.conversation.departureExtensionEndsAtTurn,
+      )
+    ) {
+      setSession(restartConversationSession(
+        resultSession,
+        [...result.pages, resolveDepartureDialoguePage(departureDialogue, "retainRefused")],
+        { departure: "finalChoice", departureReason: session.conversation.departureReason },
+      ));
+      return;
+    }
     // CE24 V28=112: after the third love-expression use, the child menu is
     // exhausted and the next visible choices are the parent アプローチ menu.
     if (resolvedCommandId.startsWith("love:")) {
@@ -733,12 +833,17 @@ function App() {
       notice={notice}
       saveEligibility={saveEligibility}
       onClearNotice={() => setNotice("")}
-      onBystander={(): BystanderConversation | null =>
-        drawBystanderConversation(
+      onBystander={(): BystanderConversation | null => {
+        const conversation = drawBystanderConversation(
           location,
           gameState,
           bystanderRotationRef.current,
-        )}
+        );
+        if (conversation) {
+          setGameState((current) => applyBystanderConversationEffects(current, conversation));
+        }
+        return conversation;
+      }}
       onDestination={selectDestination}
       onFunctionalNpc={beginFunctionalNpcEvent}
       onCharacter={beginCharacterEncounter}

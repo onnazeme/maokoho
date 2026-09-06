@@ -30,6 +30,7 @@ const zhTW: Record<string, string> = {
   "atmosphere.romantic": "戀愛",
   "atmosphere.desire": "慾望",
   "atmosphere.sad": "悲傷",
+  "atmosphere.awkward": "尷尬",
   "atmosphere.fear": "恐懼",
   "option.returnToTitle": "返回標題",
   "developerText.open": "開發用編輯監測",

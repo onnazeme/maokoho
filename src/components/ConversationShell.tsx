@@ -3,13 +3,15 @@ import type { CharacterPresence, LocationDefinition } from "../game/locations";
 import type { ConversationRuntime } from "../game/runtime";
 import type { GameState } from "../game/state";
 import { isConversationCommandAvailable, type ConversationCommandId } from "../game/conversation";
-import { areDialoguePagesIdentical, type DialoguePageContent as DialoguePage } from "../game/dialogue";
+import { areDialoguePagesIdentical, resolveCharacterTimeGreeting, type DialoguePageContent as DialoguePage } from "../game/dialogue";
 import GameHud from "./GameHud";
 import DialoguePageContent from "./DialoguePageContent";
 import DialogueLayout from "./DialogueLayout";
 import { useI18n } from "../i18n";
+import { assetUrl } from "../game/assets";
 import { characterNameEntry, conversationTextEntries, uiLabelEntry } from "../developer-text/entries";
-import { useEditableTextEntries } from "../developer-text/registry";
+import { useDeveloperTextOverrides } from "../developer-text/registry";
+import { liveConversationPage, liveValue } from "../developer-text/live";
 
 interface ConversationShellProps {
   location: LocationDefinition;
@@ -31,10 +33,17 @@ type ConversationMenuCommand = {
 
 const IDENTICAL_PAGE_CLEAR_MS = 50;
 
-function portraitStyle(character: CharacterPresence): CSSProperties {
-  return character.portraitImage
+const portraitNames = ["futuu", "good", "bad", "kowai", "sulk", "shy", "edge", "ecstasy"] as const;
+
+function portraitImageForPage(character: CharacterPresence, expression: number | undefined): string | undefined {
+  if (!character.portraitImage || expression === undefined) return character.portraitImage;
+  return assetUrl(`assets/characters/${character.id}/portraits/${character.portraitVariant ?? "0"}/${expression}_${portraitNames[expression] ?? "futuu"}.webp`);
+}
+
+function portraitStyle(portraitImage: string | undefined): CSSProperties {
+  return portraitImage
     ? {
-        backgroundImage: `url(${character.portraitImage})`,
+        backgroundImage: `url(${portraitImage})`,
         backgroundPosition: "center",
         backgroundSize: "cover",
       }
@@ -48,6 +57,17 @@ const rootCommands: readonly ConversationMenuCommand[] = [
   { id: "reveal", label: "正体を明かす", disabled: true },
   { id: "magic", label: "魔力", disabled: true },
   { id: "end", label: "‐ やめる ‐" },
+];
+const departureCommands: readonly ConversationMenuCommand[] = [
+  { id: "departure-farewell", label: "別れのあいさつ" },
+  { id: "departure-retain", label: "引き止める" },
+];
+const finalDepartureCommands: readonly ConversationMenuCommand[] = [
+  { id: "departure-farewell", label: "別れのあいさつ" },
+  // CE20 keeps these entrances visible. Their action resolvers remain held
+  // until the shared charm and forced-training systems are migrated.
+  { id: "departure-charm", label: "チャーム　MP:50", disabled: true },
+  { id: "departure-force", label: "無理矢理襲う", disabled: true },
 ];
 const approachCommands: readonly ConversationMenuCommand[] = [
   { id: "compliment", label: "褒める" },
@@ -122,6 +142,7 @@ export default function ConversationShell({
 }: ConversationShellProps) {
   const { t } = useI18n();
   const page = conversation.pages[conversation.pageIndex];
+  const portraitImage = portraitImageForPage(character, page?.portraitExpression);
   const previousPageRef = useRef<DialoguePage | null>(null);
   const [temporarilyClearMessage, setTemporarilyClearMessage] = useState(false);
   useLayoutEffect(() => {
@@ -135,43 +156,65 @@ export default function ConversationShell({
     const timeoutId = window.setTimeout(() => setTemporarilyClearMessage(false), IDENTICAL_PAGE_CLEAR_MS);
     return () => window.clearTimeout(timeoutId);
   }, [conversation.pages, conversation.pageIndex, page]);
-  const commands = conversation.commandLayer === "compliment" ? complimentCommands : conversation.commandLayer === "talk" ? talkCommands : conversation.commandLayer === "approach" ? approachCommands : conversation.commandLayer === "touch" ? touchCommands : conversation.commandLayer === "love" ? loveCommands : conversation.commandLayer === "tease" ? teaseCommands : rootCommands;
   const runtimeCharacter = gameState.characters[character.id];
+  const commands = conversation.departure === "offer"
+    ? departureCommands
+    : conversation.departure === "finalChoice"
+      ? finalDepartureCommands.filter((command) =>
+          command.id !== "departure-force"
+          || (gameState.world.locationPrivacy === "secluded" && runtimeCharacter?.daily.trained === false))
+      : conversation.commandLayer === "compliment" ? complimentCommands : conversation.commandLayer === "talk" ? talkCommands : conversation.commandLayer === "approach" ? approachCommands : conversation.commandLayer === "touch" ? touchCommands : conversation.commandLayer === "love" ? loveCommands : conversation.commandLayer === "tease" ? teaseCommands : rootCommands;
   const loveCount = runtimeCharacter
     ? (["hint", "joking", "pressure", "straight", "passionate"] as const).reduce((sum, id) => sum + (runtimeCharacter.daily.commandCounts[`love:${id}`] ?? 0), 0)
     : 0;
   const editableEntries = useMemo(() => [
     characterNameEntry(character.id, character.name),
-    ...conversationTextEntries(character.id, conversation.pages, gameState.protagonist.name),
+    ...conversationTextEntries(page ? [page] : [], gameState.protagonist.name),
     ...(conversation.commandReady ? commands.map((command) =>
       uiLabelEntry("conversation", `conversation.${command.id}`, command.label, `會話指令：${command.id}`),
     ) : []),
-  ], [character.id, character.name, conversation.pages, conversation.commandReady, gameState.protagonist.name]);
-  useEditableTextEntries("conversation", editableEntries);
+  ], [character.id, character.name, page, conversation.commandReady, commands, gameState.protagonist.name]);
+  const developerTextOverrides = useDeveloperTextOverrides();
+  const livePage = useMemo(() => liveConversationPage(
+    page,
+    editableEntries,
+    developerTextOverrides,
+    gameState.protagonist.name,
+    {
+      timeGreeting: resolveCharacterTimeGreeting(gameState, character.id),
+      locationName: location.name,
+    },
+  ), [character.id, developerTextOverrides, editableEntries, gameState, location.name, page]);
+  const liveCharacterName = liveValue(
+    developerTextOverrides,
+    `character:${character.id}:name`,
+    character.name,
+  );
   return (
     <>
       <GameHud location={location} gameState={gameState} day={day} time={time} mp={mp} />
       <DialogueLayout
+        developerText={{ scopeId: "conversation", entries: editableEntries }}
         className="conversation-dialogue"
         ariaLabel={t("conversation.screen", "会話")}
         onAdvance={onAdvance}
         advanceDisabled={conversation.commandReady}
         portrait={
           <span
-            className={`dialogue-portrait-face ${character.portraitImage ? "has-image" : ""}`}
-            style={portraitStyle(character)}
+            className={`dialogue-portrait-face ${portraitImage ? "has-image" : ""}`}
+            style={portraitStyle(portraitImage)}
             aria-hidden="true"
           >
-            {!character.portraitImage && character.portraitLabel}
+            {!portraitImage && character.portraitLabel}
           </span>
         }
         speaker={
-          page.speaker === "" ? "" : <>{t(`character.${character.id}.name`, character.name)}</>
+          livePage.speaker === "" ? "" : <>{liveCharacterName}</>
         }
         message={
           temporarilyClearMessage ? null : (
             <DialoguePageContent
-              lines={page.lines}
+              lines={livePage.lines}
               renderRun={(run, _lineIndex, runIndex) => (
                 <span
                   className={run.emphasis === "redBold" ? "event-text-red-bold" : run.emphasis === "narration" ? "event-text-narration" : undefined}
@@ -195,7 +238,7 @@ export default function ConversationShell({
                 || (stableCommandId?.startsWith("love:") === true && conversation.previousCommandId === stableCommandId);
               return (
               <button key={command.id} onClick={() => onCommand(command.id)} disabled={disabled}>
-                {t(`conversation.${command.id}`, command.label)}
+                {liveValue(developerTextOverrides, `ui:conversation:conversation.${command.id}`, command.label)}
               </button>
               );
             })}

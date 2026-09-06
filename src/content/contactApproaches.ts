@@ -9,13 +9,14 @@ export const contactApproaches: readonly {
   id: ContactApproachId;
   label: string;
   responseLabel: string;
+  sleepLabel: string;
   axisDelta: readonly [activityAxis: number, coldAxis: number];
 }[] = [
-  { id: "ordinary", label: "普通にナンパする", responseLabel: "普通に応じる", axisDelta: [0, 0] },
-  { id: "assertive", label: "強気にナンパする", responseLabel: "しぶしぶ応じる", axisDelta: [2, 2] },
-  { id: "cool", label: "クールにナンパする", responseLabel: "淡々と応じる", axisDelta: [-2, 2] },
-  { id: "cheerful", label: "明るくナンパする", responseLabel: "明るく応じる", axisDelta: [2, -2] },
-  { id: "gentle", label: "やさしくナンパする", responseLabel: "やさしく応じる", axisDelta: [-2, -2] },
+  { id: "ordinary", label: "普通にナンパする", sleepLabel: "普通に話しかける", responseLabel: "普通に応じる", axisDelta: [0, 0] },
+  { id: "assertive", label: "強気にナンパする", sleepLabel: "強気に話しかける", responseLabel: "しぶしぶ応じる", axisDelta: [2, 2] },
+  { id: "cool", label: "クールにナンパする", sleepLabel: "クールに話しかける", responseLabel: "淡々と応じる", axisDelta: [-2, 2] },
+  { id: "cheerful", label: "明るくナンパする", sleepLabel: "明るく話しかける", responseLabel: "明るく応じる", axisDelta: [2, -2] },
+  { id: "gentle", label: "やさしくナンパする", sleepLabel: "やさしく話しかける", responseLabel: "やさしく応じる", axisDelta: [-2, -2] },
 ];
 
 export const contactIgnoreChoice = {
@@ -27,6 +28,45 @@ export const contactIgnoreChoice = {
 export const contactFollowUpChoices = {
   persist: { id: "persist", label: "食い下がる" },
   leave: { id: "leave", label: "あきらめる" },
+} as const;
+
+/** CE2's common post-refusal choices after CE15 says the target is busy. */
+export const busyContactChoices = {
+  understood: { id: "understood", label: "了解する" },
+  // The CE2 branch exists now; its charm cast and follow-up conversation are
+  // intentionally held until the charm system is migrated.
+  charm: { id: "charm", label: "チャーム\nMP:50", disabled: true },
+} as const;
+
+/** CE2 cmd7/31/88; forced contact remains in its separately approved phase. */
+export const sleepContactChoices = {
+  wake: { id: "wake", label: "起こして話しかける" },
+  leave: { id: "sleep-leave", label: "やめる" },
+  apologize: { id: "apologize", label: "謝って、話をやめる" },
+} as const;
+
+/** CE115 choices shared by awake and sleeping avoidance contact. */
+export const avoidanceContactChoices = {
+  harassment: {
+    prostrate: { id: "avoid-prostrate", label: "土下座する勢いで謝る" },
+    sincere: { id: "avoid-sincere", label: "真剣に謝る" },
+    casual: { id: "avoid-casual", label: "とりあえず謝る" },
+    force: { id: "avoid-force", label: "無理矢理襲う", disabled: true },
+    eraseMemory: { id: "avoid-erase-memory", label: "その記憶を消す　MP:30", disabled: true },
+    leave: { id: "avoid-leave", label: "やめておく" },
+  },
+  awkward: {
+    gentle: { id: "awkward-gentle", label: "普段より優しく話す" },
+    cheerful: { id: "awkward-cheerful", label: "普段より明るく話す" },
+    cool: { id: "awkward-cool", label: "何事もなかったのように話す" },
+    assertive: { id: "awkward-assertive", label: "セクハラしながら話す" },
+    leave: { id: "awkward-leave", label: "なにもしない" },
+  },
+  resentment: {
+    force: { id: "resentment-force", label: "調教をはじめる", disabled: true },
+    eraseMemory: { id: "resentment-erase-memory", label: "その記憶を消す　MP:30", disabled: true },
+    leave: { id: "resentment-leave", label: "やめておく" },
+  },
 } as const;
 
 export function contactApproachAxisEffects(approachId: ContactApproachId): EventEffect[] {

@@ -4,11 +4,18 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "prepare:character-manifest": "node scripts/generate-character-module-manifest.mjs",
+    "check:character-manifest": "node scripts/generate-character-module-manifest.mjs --check",
+    "predev": "npm run prepare:character-manifest",
+    "prebuild": "npm run prepare:character-manifest",
     "dev": "vite",
+    "check:character-modules": "tsx scripts/check-character-modules.ts",
     "check:developer-monitor": "tsx scripts/check-developer-monitor.ts",
+    "check:bystanders": "tsx scripts/generate-bystanders.ts --check-conditions",
     "check:dialogue": "tsx scripts/check-dialogue-layout.ts",
     "check:conversation": "tsx scripts/check-conversation-core.ts",
-    "build": "npm run check:developer-monitor && npm run check:dialogue && npm run check:conversation && tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json && vite build",
+    "check:sleep-contact": "tsx scripts/check-sleep-contact.ts",
+    "build": "npm run check:character-manifest && npm run check:character-modules && npm run check:developer-monitor && npm run check:bystanders && npm run check:dialogue && npm run check:conversation && npm run check:sleep-contact && tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json && vite build",
     "preview": "vite preview"
   },
   "dependencies": {
