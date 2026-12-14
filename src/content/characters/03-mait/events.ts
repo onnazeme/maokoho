@@ -2,8 +2,8 @@ import type { EventDefinition, EventEffect } from "../../../game/eventEngine";
 import { DEFAULT_PROTAGONIST_NAME } from "../../../config/gameDefaults";
 import { ContactDialogue } from "./dialogue";
 import { createInitialGameState, type GameState } from "../../../game/state";
+import type { CharacterPresenceContext } from "../../../game/schedule";
 import { resolveProtagonistPersonalityType } from "../../../game/protagonistPersonality";
-import { createBarrierContactBlockedPage } from "../../commonDialogue";
 import {
   contactApproaches,
   contactApproachAxisEffects,
@@ -20,7 +20,6 @@ import type { CharacterEncounterRule } from "../eventContract";
 export { CharacterId };
 
 export const MAIT_EVENT_IDS = {
-  rivalBarrier: "mait-rival-barrier",
   otherDate: "mait-other-date",
   fixedEvent1: "mait-fixed-event-1",
   fixedEvent2: "mait-fixed-event-2",
@@ -36,12 +35,12 @@ export interface DeferredMaitFixedEventEntry {
   priority: number;
   kind: "fixedEvent";
   source: string;
-  deferredToPhase: 6;
+  deferredToPhase: 10;
 }
 
 /**
- * Phase 5 registers the fixed-event slots for the shared encounter resolver.
- * The entries are metadata only: no unfinished fixed-event content is active.
+ * Source-only index for the later fixed-event vertical slice.
+ * These entries are deliberately not registered with the current encounter resolver.
  */
 export const maitDeferredFixedEventEntries: readonly DeferredMaitFixedEventEntry[] = [
   {
@@ -49,25 +48,25 @@ export const maitDeferredFixedEventEntries: readonly DeferredMaitFixedEventEntry
     priority: 800,
     kind: "fixedEvent",
     source: "Map004 E3／E31：マイト固定イベント1",
-    deferredToPhase: 6,
+    deferredToPhase: 10,
   },
   {
     id: MAIT_EVENT_IDS.fixedEvent2,
     priority: 800,
     kind: "fixedEvent",
     source: "Map004 E3／E32：マイト固定イベント2",
-    deferredToPhase: 6,
+    deferredToPhase: 10,
   },
   {
     id: MAIT_EVENT_IDS.fixedEvent3,
     priority: 800,
     kind: "fixedEvent",
     source: "Map004 E3／E33：マイト固定イベント3",
-    deferredToPhase: 6,
+    deferredToPhase: 10,
   },
 ];
 
-/** Map004 E31 cmd7–263: 稽古の相手探し。 */
+/** Inactive Phase 6 prototype for legacy comparison only; never register or reuse as the Phase 10 implementation. */
 export function createMaitFixedEvent1(): EventDefinition {
   const complete = (turns: number, effects: EventEffect[] = []): EventEffect[] => [
     ...effects,
@@ -138,6 +137,7 @@ export function createMaitFixedEvent1(): EventDefinition {
 }
 
 /** Map004 E32 cmd17–598: 奇襲と質問タイム。 */
+/** Inactive Phase 6 prototype for legacy comparison only; never register or reuse as the Phase 10 implementation. */
 export function createMaitFixedEvent2(gameState?: GameState): EventDefinition {
   const complete: EventEffect[] = [
     { type: "setCharacterEventProgress", characterId, key: "maitFixedEvent2Completed", value: true },
@@ -207,52 +207,6 @@ export function createMaitFixedEvent2(gameState?: GameState): EventDefinition {
       farewellUnderwear: { id: "farewellUnderwear", pages: [characterPage(CharacterProfile, ["えっ？　唯一の質問がアレだったのか……？", "ま、まあいいや。うん。", "色々話してくれてありがとう。", "またね、バイバイ。"], 2)], onEnterEffects: [...complete, { type: "adjustRelationship", characterId, stat: "affection", delta: -2 }, { type: "adjustRelationship", characterId, stat: "desire", delta: 1 }], endReason: "completed" },
       farewell: { id: "farewell", pages: [characterPage(CharacterProfile, ["そっか。じゃあ、もうたくさん喋ったし、", "ここまでにしようか。", "色々話してくれてありがとう。", "またね、バイバイ。"] )], onEnterEffects: complete, endReason: "completed" },
       declined: { id: "declined", pages: [characterPage(CharacterProfile, ["そ、そうなんだ……。", "なんか邪魔したみたいで、ごめん。", "僕、１人で頑張るよ。"], 2)], endReason: "declined" },
-    },
-  };
-}
-
-export function createMaitRivalBarrierEvent(gameState?: GameState): EventDefinition {
-  const character = gameState?.characters[characterId];
-  const acquainted = Boolean(character?.relationship.acquainted);
-  const canBreakBarrier = (gameState?.protagonist.currentMp ?? 0) >= 30;
-  return {
-    id: MAIT_EVENT_IDS.rivalBarrier,
-    priority: 1000,
-    presentation: "interaction",
-    developerTextSource: { kind: "characterEvent", characterId, rootKind: "factory", rootName: "createMaitRivalBarrierEvent" },
-    resumeCharacterEncounterOnComplete: true,
-    startNodeId: "blocked",
-    nodes: {
-      blocked: {
-        id: "blocked",
-        pages: [
-          createBarrierContactBlockedPage(
-            acquainted ? "マイト" : "この人",
-            characterPortrait(CharacterProfile),
-          ),
-        ],
-        choices: [
-          ...(canBreakBarrier
-            ? [
-                {
-                  id: "breakBarrier",
-                  label: "バリアを破る　MP:30",
-                  effects: [
-                    { type: "spendMp" as const, amount: 30 },
-                    {
-                      type: "setCharacterRelationshipFlag" as const,
-                      characterId,
-                      flag: "rivalBarrier" as const,
-                      value: false,
-                    },
-                  ],
-                  endReason: "completed" as const,
-                },
-              ]
-            : []),
-          { id: "leave", label: "やめとく", endReason: "declined" },
-        ],
-      },
     },
   };
 }
@@ -353,28 +307,12 @@ export function createMaitReversePickupEvent(
 export function resolveCharacterEncounterRules(
   gameState: GameState,
   sourceLocationId: string,
+  presenceContext: CharacterPresenceContext = {},
 ): CharacterEncounterRule[] {
   const character = gameState.characters["03"];
   const protagonistName = gameState.protagonist.name || DEFAULT_PROTAGONIST_NAME;
-  const anotherCharacterIsDating = Object.values(gameState.characters).some(
-    (candidate) => candidate.characterId !== "03" && candidate.activity.datingProtagonist,
-  );
-  const busy = character.activity.datingProtagonist || character.activity.inPrivateInteraction;
-  const fixedEvent1Available =
-    sourceLocationId === "quingTown" &&
-    !character.eventProgress.maitFixedEvent1Completed &&
-    !character.relationship.charmed &&
-    !character.daily.talkedInCurrentTimeBand &&
-    !["sad", "fear", "displeased"].includes(character.mood) &&
-    character.parameters.affection > 14;
-  const fixedEvent2Available =
-    sourceLocationId === "quingTown" &&
-    Boolean(character.eventProgress.maitFixedEvent1Completed) &&
-    !character.eventProgress.maitFixedEvent2Completed &&
-    !character.relationship.charmed &&
-    !character.daily.talkedInCurrentTimeBand &&
-    !["sad", "fear", "displeased"].includes(character.mood) &&
-    character.parameters.affection > 39;
+  const dateCompanionCharacterId = presenceContext.dateCompanionCharacterId ?? null;
+  const anotherCharacterIsDating = dateCompanionCharacterId !== null && dateCompanionCharacterId !== "03";
   const reversePickupAvailable =
     sourceLocationId === "quingTown" &&
     !character.relationship.acquainted &&
@@ -386,50 +324,15 @@ export function resolveCharacterEncounterRules(
     : null;
   const rules: CharacterEncounterRule[] = [
     {
-      id: MAIT_EVENT_IDS.rivalBarrier,
-      priority: 1000,
-      kind: "barrier",
-      source: "CE 57：ルイヴァのバリア判定",
-      eligible: character.relationship.rivalBarrier,
-      reason: character.relationship.rivalBarrier
-        ? "characters.03.relationship.rivalBarrier = true"
-        : "characters.03.relationship.rivalBarrier = false",
-      event: createMaitRivalBarrierEvent(gameState),
-    },
-    {
       id: MAIT_EVENT_IDS.otherDate,
       priority: 900,
       kind: "otherDate",
       source: "CE 57／CE 126：他人とデート中の主人公への接触",
-      eligible: anotherCharacterIsDating && !character.activity.datingProtagonist,
+      eligible: anotherCharacterIsDating,
       reason: anotherCharacterIsDating
-        ? character.activity.datingProtagonist
-          ? "characters.03.activity.datingProtagonist = true"
-          : "another character activity.datingProtagonist = true"
-        : "no other character is datingProtagonist",
+        ? `runtime date companion = ${dateCompanionCharacterId}`
+        : "no other runtime date companion",
       event: createMaitOtherDateEvent(gameState),
-    },
-    {
-      id: MAIT_EVENT_IDS.fixedEvent1,
-      priority: 800,
-      kind: "fixedEvent",
-      source: "Map004 E3 P0 → E31：マイト固定イベント1",
-      eligible: fixedEvent1Available,
-      reason: fixedEvent1Available
-        ? "event 1 prerequisites are satisfied"
-        : "requires quingTown, unfinished event 1, affection > 14, first talk in time band, and no charm/negative mood",
-      event: createMaitFixedEvent1(),
-    },
-    {
-      id: MAIT_EVENT_IDS.fixedEvent2,
-      priority: 800,
-      kind: "fixedEvent",
-      source: "Map004 E2 P2 → E32：マイト固定イベント2",
-      eligible: fixedEvent2Available,
-      reason: fixedEvent2Available
-        ? "event 2 prerequisites are satisfied"
-        : "requires quingTown, completed event 1, affection > 39, first talk in time band, and no charm/negative mood",
-      event: createMaitFixedEvent2(gameState),
     },
     {
       id: "mait-unacquainted-contact",
@@ -464,21 +367,15 @@ export function getCharacterEventDefinition(eventId: string, gameState?: GameSta
   if (eventId === MAIT_EVENT_IDS.reversePickup && gameState) {
     return createMaitReversePickupEvent(gameState.protagonist.name || DEFAULT_PROTAGONIST_NAME, gameState);
   }
-  return (eventId === MAIT_EVENT_IDS.rivalBarrier ? createMaitRivalBarrierEvent(gameState) : null)
-    ?? (eventId === MAIT_EVENT_IDS.otherDate ? createMaitOtherDateEvent(gameState) : null)
-    ?? (eventId === MAIT_EVENT_IDS.fixedEvent1 ? createMaitFixedEvent1() : null)
-    ?? (eventId === MAIT_EVENT_IDS.fixedEvent2 ? createMaitFixedEvent2(gameState) : null);
+  return eventId === MAIT_EVENT_IDS.otherDate ? createMaitOtherDateEvent(gameState) : null;
 }
 
 export function getCharacterEventLayoutCheckEvents(): EventDefinition[] {
   const highRelationState = createInitialGameState();
   highRelationState.characters[CharacterId].parameters.affection = 40;
   return [
-    createMaitRivalBarrierEvent(),
     createMaitOtherDateEvent(),
     createMaitOtherDateEvent(highRelationState),
-    createMaitFixedEvent1(),
-    createMaitFixedEvent2(),
     createMaitReversePickupEvent("主人公"),
   ];
 }

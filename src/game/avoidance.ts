@@ -19,6 +19,8 @@ import type { EventDefinition, EventEffect, EventNode, EventPage } from "./event
 import type { Atmosphere } from "./locations";
 import { resolveProtagonistPersonalityType } from "./protagonistPersonality";
 import type { GameState, PreferredProtagonistType } from "./state";
+import { characterMagicUnavailableReason } from "./characterMagic";
+import { characterMagicPage } from "./characterMagicEvents";
 
 export type AvoidanceReason = "harassment" | "awkward" | "resentment";
 
@@ -110,6 +112,8 @@ function commonAvoidancePage(
 
 function preparationEffects(characterId: string, reason: AvoidanceReason, sleeping: boolean): EventEffect[] {
   return [
+    ...["conversationWitnessMemory", "dateWitnessMemory", "intimacyWitnessMemory", "specialDateWitnessMemory", "specialIntimacyWitnessMemory"]
+      .map((key): EventEffect => ({ type: "setCharacterEventProgress", characterId, key, value: false })),
     {
       type: "normalizeCharacterMood",
       characterId,
@@ -266,7 +270,10 @@ export function createAvoidanceFlowNodes(
             harassmentChoice(characterId, "sincere", sleeping),
             harassmentChoice(characterId, "casual", sleeping),
             avoidanceContactChoices.harassment.force,
-            avoidanceContactChoices.harassment.eraseMemory,
+            { ...avoidanceContactChoices.harassment.eraseMemory,
+              disabled: characterMagicUnavailableReason(state, { magicId: "eraseMemory", characterId, memoryReason: "harassment" }) !== null,
+              effects: [{ type: "castCharacterMagic", magicId: "eraseMemory", characterId, memoryReason: "harassment" }],
+              nextNodeId: "memory-harassment" },
             { ...avoidanceContactChoices.harassment.leave, endReason: "declined" },
           ],
         };
@@ -289,7 +296,10 @@ export function createAvoidanceFlowNodes(
           onEnterEffects: [{ type: "adjustRelationship", characterId, stat: "affection", delta: -1 }],
           choices: [
             avoidanceContactChoices.resentment.force,
-            avoidanceContactChoices.resentment.eraseMemory,
+            { ...avoidanceContactChoices.resentment.eraseMemory,
+              disabled: characterMagicUnavailableReason(state, { magicId: "eraseMemory", characterId, memoryReason: "resentment" }) !== null,
+              effects: [{ type: "castCharacterMagic", magicId: "eraseMemory", characterId, memoryReason: "resentment" }],
+              nextNodeId: "memory-resentment" },
             { ...avoidanceContactChoices.resentment.leave, endReason: "declined" },
           ],
         };
@@ -298,6 +308,13 @@ export function createAvoidanceFlowNodes(
   }
 
   const waitPage = commonAvoidancePage(state, characterId, CommonContactDialogue.avoidance.wait, "CE115・待機表示");
+  for (const reason of ["harassment", "resentment"] as const) {
+    const id = `memory-${reason}`;
+    nodes[id] = { id, atmosphereOverride: "normal", pages: [
+      characterMagicPage(state, characterId, `${reason}MemoryReaction`, 0),
+      characterMagicPage(state, characterId, `${reason}MemoryResult`),
+    ], endReason: "completed" };
+  }
   const resultNode = (
     id: string,
     lines: readonly string[],

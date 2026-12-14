@@ -1,7 +1,9 @@
 import { characterIds } from "./characterCatalog";
+import { defaultProtagonistAddress } from "./protagonistAddress";
 import {
   GAME_STATE_SCHEMA_VERSION,
   clampRelationshipValue,
+  normalizeDevelopmentParameters,
   createInitialGameState,
   type GameState,
   type HairColorId,
@@ -12,6 +14,7 @@ import {
   type SkinToneId,
 } from "./state";
 import { assertGameState, isGameState } from "./stateValidation";
+import { isTeleportTargetId } from "./teleportTargets";
 
 type UnknownRecord = Record<string, unknown>;
 
@@ -455,6 +458,90 @@ export function migrateGameState(value: unknown): GameState {
     13: migrateVersionThirteen,
     14: migrateVersionFourteen,
     15: migrateVersionFifteen,
+    16: (candidate) => {
+      const migrated = structuredClone(candidate);
+      const world = isRecord(migrated.world) ? migrated.world : {};
+      // Earlier saves did not retain scene history. Start from the neutral baseline.
+      migrated.world = { ...world, atmosphere: "normal" };
+      const characters = isRecord(migrated.characters) ? migrated.characters : {};
+      for (const character of Object.values(characters)) {
+        if (isRecord(character) && isRecord(character.parameters) && isRecord(character.parameters.development)) {
+          character.parameters = normalizeDevelopmentParameters(character.parameters as unknown as GameState["characters"][string]["parameters"]);
+        }
+      }
+      migrated.schemaVersion = 17;
+      return migrated as unknown as GameState;
+    },
+    17: (candidate) => {
+      const migrated = structuredClone(candidate);
+      const protagonist = isRecord(migrated.protagonist) ? migrated.protagonist : {};
+      migrated.protagonist = { ...protagonist, totalMpSpent: 0 };
+      const world = isRecord(migrated.world) ? migrated.world : {};
+      const currentLocationId = world.locationId;
+      migrated.world = {
+        ...world,
+        // Older web saves cannot reconstruct historical visits. Preserve the
+        // current eligible destination and let later normal visits unlock more.
+        unlockedTeleportTargetIds: isTeleportTargetId(currentLocationId)
+          ? [currentLocationId]
+          : [],
+      };
+      const characters = isRecord(migrated.characters) ? migrated.characters : {};
+      for (const character of Object.values(characters)) {
+        if (!isRecord(character) || !isRecord(character.activity)) continue;
+        delete character.activity.datingProtagonist;
+        delete character.activity.inPrivateInteraction;
+      }
+      migrated.schemaVersion = 18;
+      return migrated as unknown as GameState;
+    },
+    18: (candidate) => {
+      const migrated = structuredClone(candidate);
+      const world = isRecord(migrated.world) ? migrated.world : {};
+      const searched = Array.isArray(world.recentSearchedCharacterIds)
+        ? world.recentSearchedCharacterIds
+        : [];
+      const encountered = Array.isArray(world.recentEncounteredCharacterIds)
+        ? world.recentEncounteredCharacterIds
+        : [];
+      const searchCandidateCharacterIds: Array<string | null> = [...searched, ...encountered]
+        .map(String)
+        .filter((characterId, index, all) =>
+          characterIds.includes(characterId) && all.indexOf(characterId) === index
+        )
+        .slice(0, 4);
+      while (searchCandidateCharacterIds.length < 4) {
+        searchCandidateCharacterIds.push(null);
+      }
+      delete world.recentSearchedCharacterIds;
+      delete world.recentEncounteredCharacterIds;
+      migrated.world = { ...world, searchCandidateCharacterIds };
+      migrated.schemaVersion = 19;
+      return migrated as unknown as GameState;
+    },
+    19: (candidate) => {
+      const migrated = structuredClone(candidate);
+      const protagonist = isRecord(migrated.protagonist) ? migrated.protagonist : {};
+      const protagonistName = typeof protagonist.name === "string" ? protagonist.name : "";
+      const characters = isRecord(migrated.characters) ? migrated.characters : {};
+      for (const characterId of characterIds) {
+        const character = characters[characterId];
+        if (isRecord(character)) {
+          character.protagonistAddress = defaultProtagonistAddress(characterId, protagonistName);
+        }
+      }
+      migrated.schemaVersion = 20;
+      return migrated as unknown as GameState;
+    },
+    20: (candidate) => {
+      const migrated = structuredClone(candidate);
+      const protagonist = isRecord(migrated.protagonist) ? migrated.protagonist : {};
+      const world = isRecord(migrated.world) ? migrated.world : {};
+      migrated.protagonist = { ...protagonist, hotSpringTickets: 0 };
+      migrated.world = { ...world, stayingAtInn: false };
+      migrated.schemaVersion = 21;
+      return migrated as unknown as GameState;
+    },
   };
   let migrated = structuredClone(value) as UnknownRecord;
   while (migrated.schemaVersion !== GAME_STATE_SCHEMA_VERSION) {

@@ -14,6 +14,9 @@ import {
   type DialoguePageContent,
 } from "./dialogue";
 import { assetUrl } from "./assets";
+import type { ChoiceDefinition } from "./choice";
+import { isDateSpotChoiceAvailable } from "./dateSpotChoiceAvailability";
+import { castCharacterMagic, type CharacterMagicRequest } from "./characterMagic";
 
 export type EventPresentation =
   | "interaction"
@@ -61,6 +64,8 @@ export type EventPageDialogueStyle = "specialNarration";
 export interface EventPage extends DialoguePageContent {
   speaker?: string;
   portrait?: EventLine["portrait"];
+  /** Explicit source exception to portrait inheritance for this page. */
+  hidePortrait?: true;
   /** Shared page-level dialogue treatment; character content only opts into it. */
   dialogueStyle?: EventPageDialogueStyle;
 }
@@ -94,6 +99,7 @@ export type EventCondition =
     };
 
 export type EventEffect =
+  | ({ type: "castCharacterMagic" } & CharacterMagicRequest)
   | { type: "cancelPendingHaremDeparture"; characterId: string }
   | { type: "wakeServantUntilScheduleRefresh"; characterId: string }
   | {
@@ -166,11 +172,9 @@ export type EventEffect =
       delta: number;
     };
 
-export interface EventChoice {
-  id: string;
-  label: string;
-  /** Visible but intentionally unavailable until its linked system is migrated. */
-  disabled?: boolean;
+export interface EventChoice extends ChoiceDefinition {
+  /** CE2/12/115 actions only appear at a position with S24. */
+  quickTraining?: "force" | "firstContact";
   conditions?: EventCondition[];
   effects?: EventEffect[];
   nextNodeId?: string;
@@ -183,6 +187,8 @@ export interface EventChoice {
 
 export interface EventNode {
   id: string;
+  /** Explicit scene reset while a result is displayed (CE115), cleared at the next node. */
+  atmosphereOverride?: import("./locations").Atmosphere;
   sceneId?: string;
   transitionOnEnter?: "loading";
   /** Legacy one-line events. Prefer pages for RPG Maker message-page fidelity. */
@@ -198,6 +204,8 @@ export interface EventNode {
 }
 
 export interface EventDefinition {
+  /** Declared widths for parameterized formal text, checked without running an event. */
+  dialogueVariableWidths?: Record<string, number>;
   id: string;
   priority: number;
   presentation: EventPresentation;
@@ -229,16 +237,25 @@ export interface EventDefinition {
 }
 
 export interface EventContext {
+  position?: import("./interactionPositions").InteractionPosition;
+  /** Stable exploration entrance; never infer a variant from its translated label. */
+  sourceObjectId?: string;
   primaryCharacterId: string | null;
   secondaryCharacterIds: string[];
   sourceLocationId: string;
   /** Fixed from the exploration presence when this character interaction begins. */
   portraitVariant?: string;
+  /** Separately captured outfits for a sourced secondary speaker. */
+  secondaryPortraitVariants?: Readonly<Record<string, string>>;
   wokenDuringContact?: boolean;
 }
 
 export interface ActiveEventRuntime extends EventContext {
+  dateScene?: import("./dateSceneContract").DateSceneRuntime;
   eventId: string;
+  /** Transient common notices shown before this node, never persisted into GameState. */
+  leadingPages?: EventPage[];
+  atmosphereOverride?: import("./locations").Atmosphere;
   presentation: EventPresentation;
   nodeId: string;
   lineIndex: number;
@@ -250,13 +267,16 @@ type EventRuntimeContext = EventContext & {
   portrait?: EventLine["portrait"];
 };
 
-export function getEventPages(node: EventNode): EventPage[] {
-  if (node.pages) return node.pages;
-  return (node.lines ?? []).map((line) => ({
+export function getEventPages(node: EventNode, runtime?: ActiveEventRuntime): EventPage[] {
+  if (runtime?.dateScene?.reactionPages) return runtime.dateScene.reactionPages;
+  const pages = node.pages ?? (node.lines ?? []).map((line) => ({
     speaker: line.speaker,
     lines: line.runs ?? pageFromPlainText(line.text).lines,
     portrait: line.portrait,
   }));
+  const displayPages = runtime?.dateScene?.companionSpeaker && runtime.primaryCharacterId
+    ? pages.map((page) => ({ ...page, speaker: runtime.portrait?.alt ?? "", portrait: runtime.portrait })) : pages;
+  return runtime?.leadingPages?.length ? [...runtime.leadingPages, ...displayPages] : displayPages;
 }
 
 export interface EventEngineResult {
@@ -453,8 +473,11 @@ function applyEventEffect(gameState: GameState, effect: EventEffect): GameState 
         protagonist: {
           ...gameState.protagonist,
           currentMp: gameState.protagonist.currentMp - effect.amount,
+          totalMpSpent: gameState.protagonist.totalMpSpent + effect.amount,
         },
       };
+    case "castCharacterMagic":
+      return castCharacterMagic(gameState, effect);
     case "adjustProtagonistAxis":
       if (!Number.isInteger(effect.delta)) {
         throw new Error("Protagonist axis delta must be an integer.");
@@ -488,7 +511,10 @@ export function validateEventDefinition(event: EventDefinition) {
     }
     getEventPages(node).forEach((page, pageIndex) => {
       errors.push(
-        ...validateDialoguePage(page, {
+        ...validateDialoguePage({ ...page, lines: page.lines.map((line) => line.map((run) => ({ ...run,
+          text: run.text.replace(/\\var\[([^\]]+)\]/gu, (token, name: string) =>
+            event.dialogueVariableWidths?.[name] !== undefined ? "あ".repeat(event.dialogueVariableWidths[name]) : token),
+        }))) }, {
           hasPortrait: Boolean(page.portrait),
           maxLines: event.dialogueLayout === "fullScreenNarrative" && !page.portrait
             ? null
@@ -545,7 +571,9 @@ function enterNode(
         presentation: event.presentation,
         nodeId,
         lineIndex: 0,
+        leadingPages: undefined,
         portrait: nodePortrait ?? context.portrait,
+        atmosphereOverride: node.atmosphereOverride,
       },
       endReason: null,
       error: null,
@@ -588,7 +616,7 @@ export function getCurrentEventPage(
   runtime: ActiveEventRuntime,
 ) {
   const node = getCurrentEventNode(event, runtime);
-  return node ? getEventPages(node)[runtime.lineIndex] ?? null : null;
+  return node ? getEventPages(node, runtime)[runtime.lineIndex] ?? null : null;
 }
 
 export function getCurrentEventPortrait(
@@ -597,7 +625,8 @@ export function getCurrentEventPortrait(
 ) {
   const node = getCurrentEventNode(event, runtime);
   if (!node) return null;
-  const pages = getEventPages(node);
+  const pages = getEventPages(node, runtime);
+  if (pages[runtime.lineIndex]?.hidePortrait) return null;
   for (let index = Math.min(runtime.lineIndex, pages.length - 1); index >= 0; index -= 1) {
     if (pages[index]?.portrait) return resolveEventPortrait(pages[index].portrait!, runtime);
   }
@@ -609,7 +638,7 @@ function resolveEventPortrait(portrait: EventPortrait, runtime: ActiveEventRunti
   const portraitNames = ["futuu", "good", "bad", "kowai", "sulk", "shy", "edge", "ecstasy"] as const;
   const expressionName = portraitNames[portrait.expression] ?? "futuu";
   return {
-    imageUrl: assetUrl(`assets/characters/${portrait.characterId}/portraits/${runtime.portraitVariant ?? "0"}/${portrait.expression}_${expressionName}.webp`),
+    imageUrl: assetUrl(`assets/characters/${portrait.characterId}/portraits/${portrait.characterId === runtime.primaryCharacterId ? runtime.portraitVariant ?? "0" : runtime.secondaryPortraitVariants?.[portrait.characterId] ?? "0"}/${portrait.expression}_${expressionName}.webp`),
     faceIndex: 0,
     alt: portrait.alt,
     layout: "single",
@@ -622,7 +651,7 @@ function getChoiceNode(
   node: EventNode,
 ) {
   if (node.choices?.length) return node;
-  const pages = getEventPages(node);
+  const pages = getEventPages(node, runtime);
   if (pages.length === 0 || runtime.lineIndex !== pages.length - 1 || !node.nextNodeId) {
     return null;
   }
@@ -642,8 +671,12 @@ export function getAvailableEventChoices(
   if (!node) return [];
   const choiceNode = getChoiceNode(event, runtime, node);
   return (choiceNode?.choices ?? []).filter((choice) =>
-    meetsEventConditions(choice.conditions, gameState, runtime),
-  );
+    (!runtime.dateScene || runtime.dateScene.allowedChoiceIds.includes(choice.id)) &&
+    (!choice.quickTraining || (runtime.position?.privateSpace ?? gameState.world.locationPrivacy === "secluded")) &&
+    meetsEventConditions(choice.conditions, gameState, runtime)
+      && isDateSpotChoiceAvailable(event.id, choice.id, runtime.primaryCharacterId),
+  ).map(choice => choice.quickTraining === "force" && runtime.primaryCharacterId
+    && gameState.characters[runtime.primaryCharacterId]?.daily.trained ? { ...choice, disabled: true } : choice);
 }
 
 export function advanceEvent(
@@ -653,7 +686,7 @@ export function advanceEvent(
 ): EventEngineResult {
   const node = getCurrentEventNode(event, runtime);
   if (!node) return failure(gameState, "現在のイベントノードが見つかりません。");
-  const pages = getEventPages(node);
+  const pages = getEventPages(node, runtime);
   if (runtime.lineIndex < pages.length - 1) {
     return {
       gameState,
@@ -692,7 +725,7 @@ export function chooseEventChoice(
 ): EventEngineResult {
   const node = getCurrentEventNode(event, runtime);
   if (!node) return failure(gameState, "現在のイベントノードが見つかりません。");
-  const pages = getEventPages(node);
+  const pages = getEventPages(node, runtime);
   if (pages.length > 0 && runtime.lineIndex !== pages.length - 1) {
     return failure(gameState, "台詞が終わる前に選択肢が選ばれました。");
   }

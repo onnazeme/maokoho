@@ -6,6 +6,7 @@ import {
   type CharacterRuntimeState,
   type GameState,
 } from "./state";
+import { isTeleportTargetId } from "./teleportTargets";
 
 type UnknownRecord = Record<string, unknown>;
 
@@ -99,6 +100,9 @@ function validateCharacter(
   if (value.characterId !== characterId) {
     errors.push(`${path}.characterId must match its record key`);
   }
+  if (typeof value.protagonistAddress !== "string" || !value.protagonistAddress.trim()) {
+    errors.push(`${path}.protagonistAddress must be a non-empty string`);
+  }
   if (!EXISTENCE_VALUES.has(String(value.existence))) {
     errors.push(`${path}.existence is invalid`);
   }
@@ -142,7 +146,14 @@ function validateCharacter(
         if (!isFiniteNumber(value.parameters.development[fieldName])) {
           errors.push(`${path}.parameters.development.${fieldName} must be finite`);
         }
+        if (Number(value.parameters.development[fieldName]) < 0 || Number(value.parameters.development[fieldName]) > 100) errors.push(`${path}.parameters.development.${fieldName} must be from 0 to 100`);
       }
+    }
+    if (Number(value.parameters.initiative) < 0 || Number(value.parameters.initiative) > 100) errors.push(`${path}.parameters.initiative must be from 0 to 100`);
+    const gauges = value.parameters.trainingGauges;
+    if (gauges !== undefined && (!isRecord(gauges) || (["a", "m"] as const).some(key =>
+      !isFiniteNumber(gauges[key]) || Number(gauges[key]) < 0 || Number(gauges[key]) > 100))) {
+      errors.push(`${path}.parameters.trainingGauges must contain A/M values from 0 to 100`);
     }
   }
 
@@ -178,7 +189,7 @@ function validateCharacter(
   validateBooleanFields(
     value.activity,
     `${path}.activity`,
-    ["sleeping", "awakeUntilScheduleRefresh", "inTrainingRoom", "datingProtagonist", "inPrivateInteraction"],
+    ["sleeping", "awakeUntilScheduleRefresh", "inTrainingRoom"],
     errors,
   );
   validateBooleanFields(
@@ -243,10 +254,14 @@ export function validateGameState(value: unknown): string[] {
   } else {
     if (typeof value.protagonist.name !== "string") errors.push("protagonist.name must be a string");
     if (value.protagonist.gender !== "female") errors.push("protagonist.gender must be female");
-    for (const fieldName of ["currentMp", "maxMp", "activityAxis", "coldAxis", "peakCount"] as const) {
+    if (!isInteger(value.protagonist.hotSpringTickets) || Number(value.protagonist.hotSpringTickets) < 0) errors.push("protagonist.hotSpringTickets must be a non-negative integer");
+    for (const fieldName of ["currentMp", "maxMp", "totalMpSpent", "activityAxis", "coldAxis", "peakCount"] as const) {
       if (!isFiniteNumber(value.protagonist[fieldName])) {
         errors.push(`protagonist.${fieldName} must be finite`);
       }
+    }
+    if (!isInteger(value.protagonist.totalMpSpent) || Number(value.protagonist.totalMpSpent) < 0) {
+      errors.push("protagonist.totalMpSpent must be a non-negative integer");
     }
     if (!isRecord(value.protagonist.appearance)) {
       errors.push("protagonist.appearance must be an object");
@@ -287,6 +302,9 @@ export function validateGameState(value: unknown): string[] {
     if (value.world.locationPrivacy !== "public" && value.world.locationPrivacy !== "secluded") {
       errors.push("world.locationPrivacy must be public or secluded");
     }
+    if (!["normal", "happy", "romantic", "desire", "sad", "awkward", "fear"].includes(String(value.world.atmosphere))) {
+      errors.push("world.atmosphere must be a valid scene atmosphere");
+    }
     for (const fieldName of ["totalTurns", "dailyRandom", "lastDailyRefreshDay", "singingVenueTurnsRemaining"] as const) {
       if (!isInteger(value.world[fieldName]) || Number(value.world[fieldName]) < 0) {
         errors.push(`world.${fieldName} must be a non-negative integer`);
@@ -296,22 +314,27 @@ export function validateGameState(value: unknown): string[] {
       errors.push("world.dailyRandom must be from 1 to 100");
     }
     const roomCharacterId = value.world.trainingRoomCharacterId;
+    if (typeof value.world.stayingAtInn !== "boolean") errors.push("world.stayingAtInn must be boolean");
     if (roomCharacterId !== null && !characterIds.includes(String(roomCharacterId))) {
       errors.push("world.trainingRoomCharacterId is invalid");
     }
-    for (const [fieldName, maximum] of [
-      ["recentSearchedCharacterIds", 4],
-      ["recentEncounteredCharacterIds", 10],
-    ] as const) {
-      const history = value.world[fieldName];
-      if (
-        !Array.isArray(history) ||
-        history.length > maximum ||
-        history.some((id) => !characterIds.includes(String(id))) ||
-        new Set(history.map(String)).size !== history.length
-      ) {
-        errors.push(`world.${fieldName} is invalid`);
-      }
+    const searchCandidates = value.world.searchCandidateCharacterIds;
+    if (
+      !Array.isArray(searchCandidates) ||
+      searchCandidates.length !== 4 ||
+      searchCandidates.some((id) => id !== null && !characterIds.includes(String(id))) ||
+      new Set(searchCandidates.filter((id) => id !== null).map(String)).size !==
+        searchCandidates.filter((id) => id !== null).length
+    ) {
+      errors.push("world.searchCandidateCharacterIds is invalid");
+    }
+    const unlockedTeleportTargetIds = value.world.unlockedTeleportTargetIds;
+    if (
+      !Array.isArray(unlockedTeleportTargetIds) ||
+      unlockedTeleportTargetIds.some((id) => !isTeleportTargetId(id)) ||
+      new Set(unlockedTeleportTargetIds).size !== unlockedTeleportTargetIds.length
+    ) {
+      errors.push("world.unlockedTeleportTargetIds is invalid");
     }
   }
 

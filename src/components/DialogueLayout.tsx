@@ -9,6 +9,7 @@ interface DialogueLayoutProps {
   portrait?: ReactNode;
   speaker?: ReactNode;
   message: ReactNode;
+  hideMessageFrame?: boolean;
   choices?: ReactNode;
   onAdvance: () => void;
   advanceDisabled?: boolean;
@@ -22,6 +23,7 @@ export default function DialogueLayout({
   portrait,
   speaker,
   message,
+  hideMessageFrame = false,
   choices,
   onAdvance,
   advanceDisabled = false,
@@ -29,7 +31,7 @@ export default function DialogueLayout({
 }: DialogueLayoutProps) {
   return (
     <section
-      className={`dialogue-screen ${variant === "specialNarration" ? "special-narration-dialogue" : ""} ${className}`.trim()}
+      className={`dialogue-screen ${advanceDisabled ? "is-advance-disabled" : "is-advance-enabled"} ${variant === "specialNarration" ? "special-narration-dialogue" : ""} ${className}`.trim()}
       aria-label={ariaLabel}
       onClick={() => !advanceDisabled && onAdvance()}
     >
@@ -38,7 +40,8 @@ export default function DialogueLayout({
         {portrait && <div className="dialogue-portrait">{portrait}</div>}
         {speaker && <span className="dialogue-speaker">{speaker}</span>}
         <div
-          className="dialogue-box"
+          className={`dialogue-box${hideMessageFrame ? " dialogue-box-inert" : ""}`}
+          aria-hidden={hideMessageFrame || undefined}
           onClick={(event) => {
             event.stopPropagation();
             if (!advanceDisabled) onAdvance();

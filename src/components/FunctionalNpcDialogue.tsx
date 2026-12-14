@@ -11,10 +11,11 @@ import type { GameState } from "../game/state";
 import DialoguePageContent from "./DialoguePageContent";
 import DialogueLayout from "./DialogueLayout";
 import { eventChoiceKey, eventPageLineKey, useI18n } from "../i18n";
-import { eventTextEntries } from "../developer-text/entries";
+import { choiceTextEntryId, eventTextEntries } from "../developer-text/entries";
 import { useDeveloperTextOverrides } from "../developer-text/registry";
-import { liveEventPage, liveValue } from "../developer-text/live";
+import { liveChoiceLabel, liveEventPage, liveValue } from "../developer-text/live";
 import { useMemo } from "react";
+import DialogueChoices from "./DialogueChoices";
 
 interface FunctionalNpcDialogueProps {
   event: EventDefinition;
@@ -57,6 +58,13 @@ export default function FunctionalNpcDialogue({
         t(`event.${event.id}.${node.id}.page.${runtime.lineIndex}.speaker`, livePage.speaker),
       )
     : "";
+  const choiceScopeId = `event:${event.id}:${node.id}`;
+  const liveChoiceLabels = choices.map((choice) => liveChoiceLabel(
+    developerTextOverrides,
+    choiceTextEntryId(choiceScopeId, choice.id),
+    t(eventChoiceKey(event.id, node.id, choice.id), choice.label),
+    gameState.protagonist.name,
+  ));
 
   return (
     <DialogueLayout
@@ -100,17 +108,7 @@ export default function FunctionalNpcDialogue({
             />
       ) : null}
       choices={choicesReady ? (
-          <div className="dialogue-choice-grid">
-            {choices.map((choice) => (
-              <button key={choice.id} onClick={() => onChoose(choice.id)} disabled={choice.disabled === true}>
-                {liveValue(
-                  developerTextOverrides,
-                  `event:${event.id}:${node.id}:choice:${choice.id}`,
-                  t(eventChoiceKey(event.id, node.id, choice.id), choice.label),
-                )}
-              </button>
-            ))}
-          </div>
+          <DialogueChoices choices={choices} labels={liveChoiceLabels} onChoose={onChoose} />
       ) : undefined}
     />
   );

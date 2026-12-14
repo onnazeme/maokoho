@@ -19,7 +19,7 @@ export const CharacterSchedule = defineSchedule({
     "15-18": null,
     "18-21": locationSlot("portTownDocks", 78, 10, { status: atDocks, allowedAllegiances: anywhere, hiddenWhenAvoiding: true }),
     "21-24": locationSlot("haiyaHouse", 176, 5, { status: atHome }),
-    "00-06": locationSlot("haiyaHouse", 176, 6, { status: sleeping }),
+    "00-06": locationSlot("haiyaRoom", 176, 6, { status: sleeping }),
   },
   overrides: [{
     id: "weekend",
@@ -33,7 +33,7 @@ export const CharacterSchedule = defineSchedule({
       "15-18": locationSlot("portTownWaterfrontPark", 77, 7, { status: atWaterfront, hiddenWhenAvoiding: true }),
       "18-21": locationSlot("portTownDiner", 173, 7, { status: atDiner, allowedAllegiances: anywhere }),
       "21-24": locationSlot("haiyaHouse", 176, 5, { status: atHome }),
-      "00-06": locationSlot("haiyaHouse", 176, 6, { status: sleeping }),
+      "00-06": locationSlot("haiyaRoom", 176, 6, { status: sleeping }),
     },
   }],
 });

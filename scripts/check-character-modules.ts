@@ -8,6 +8,7 @@ import { CharacterSchedules } from "../src/content/characters/characterScheduleM
 import { CharacterDialogueModules } from "../src/content/characters/characterDialogueManifest.generated";
 import { CharacterEventModules } from "../src/content/characters/characterEventManifest.generated";
 import { CharacterDialogueKeys } from "../src/content/characters/dialogueContract";
+import type { CharacterEventModule } from "../src/content/characters/eventContract";
 
 const root = resolve(import.meta.dirname, "..");
 const characterRoot = resolve(root, "src/content/characters");
@@ -57,8 +58,9 @@ for (const [characterId, dialogueModule] of Object.entries(CharacterDialogueModu
   );
 }
 
-for (const [characterId, eventModule] of Object.entries(CharacterEventModules)) {
+for (const [characterId, eventModule] of Object.entries(CharacterEventModules as Readonly<Record<string, CharacterEventModule>>)) {
   expect(eventModule.CharacterId === characterId, `Event CharacterId mismatch for ${characterId}.`);
+  if (eventModule.EventDialogue && !eventModule.resolveCharacterEncounterRules && !eventModule.getCharacterEventDefinition && !eventModule.getCharacterEventLayoutCheckEvents) continue;
   expect(typeof eventModule.resolveCharacterEncounterRules === "function", `Character ${characterId} event module lacks the common encounter resolver export.`);
   expect(typeof eventModule.getCharacterEventDefinition === "function", `Character ${characterId} event module lacks the common event lookup export.`);
   expect(typeof eventModule.getCharacterEventLayoutCheckEvents === "function", `Character ${characterId} event module lacks the common layout-check export.`);

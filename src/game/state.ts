@@ -1,12 +1,33 @@
 import { characterCatalog, characterIds } from "./characterCatalog";
 import { getWorldClock } from "./time";
 import { DEFAULT_PROTAGONIST_NAME } from "../config/gameDefaults";
+import { defaultProtagonistAddress } from "./protagonistAddress";
+import type { Atmosphere } from "./locations";
+import type { TeleportTargetId } from "./teleportTargets";
 
-export const GAME_STATE_SCHEMA_VERSION = 16;
+export const GAME_STATE_SCHEMA_VERSION = 21;
 export const MINUTES_PER_TURN = 15;
 export const RELATIONSHIP_VALUE_MIN = -100;
 export const RELATIONSHIP_VALUE_MAX = 100;
 export const LEGACY_RELATIONSHIP_ZERO = 101;
+
+/** Author-approved web bound (2026-09-06), intentionally stricter than MV's engine maxima. */
+export function clampDevelopmentValue(value: number) {
+  return Math.max(0, Math.min(100, value));
+}
+
+export function normalizeDevelopmentParameters(parameters: CharacterParameters): CharacterParameters {
+  return {
+    ...parameters,
+    initiative: clampDevelopmentValue(parameters.initiative),
+    development: {
+      a: clampDevelopmentValue(parameters.development.a),
+      m: clampDevelopmentValue(parameters.development.m),
+      p: clampDevelopmentValue(parameters.development.p),
+      b: clampDevelopmentValue(parameters.development.b),
+    },
+  };
+}
 
 export type KinkType = "N" | "B" | "A" | "M" | "S";
 export type PreferredProtagonistType =
@@ -40,6 +61,8 @@ export interface CharacterParameters {
     a: number;
     m: number;
   };
+  /** Current A/M development gauges, normalized from RPG Maker HP/MP. Older saves use their development values. */
+  trainingGauges?: { a: number; m: number };
 }
 
 export interface CharacterRelationshipState {
@@ -68,8 +91,6 @@ export interface CharacterActivityState {
   /** CE2 State31 removal for servants; reset by a map/schedule refresh. */
   awakeUntilScheduleRefresh: boolean;
   inTrainingRoom: boolean;
-  datingProtagonist: boolean;
-  inPrivateInteraction: boolean;
 }
 
 export interface CharacterDailyState {
@@ -98,6 +119,7 @@ export interface CharacterHistoryState {
 
 export interface CharacterRuntimeState {
   characterId: string;
+  protagonistAddress: string;
   existence: CharacterExistence;
   parameters: CharacterParameters;
   kinkType: KinkType;
@@ -139,6 +161,10 @@ export interface ProtagonistState {
   appearance: ProtagonistAppearance;
   currentMp: number;
   maxMp: number;
+  /** Legacy V84: permanent cumulative MP expenditure for this playthrough. */
+  totalMpSpent: number;
+  /** Item20, a shared admission resource; purchase/award entrances are migrated separately. */
+  hotSpringTickets: number;
   activityAxis: number;
   coldAxis: number;
   peakCount: number;
@@ -150,16 +176,22 @@ export interface ProtagonistState {
 }
 
 export interface WorldState {
+  /** Last committed CE22 scene atmosphere; participates in the next transition. */
+  atmosphere: Atmosphere;
   locationId: string;
   /** A secluded use shares the stable location ID rather than creating a new map. */
   locationPrivacy: "public" | "secluded";
   totalTurns: number;
   dailyRandom: number;
+  /** Legacy S53, shared by inn facilities; not inferred from being inside an inn. */
+  stayingAtInn: boolean;
   lastDailyRefreshDay: number;
   singingVenueTurnsRemaining: number;
   trainingRoomCharacterId: string | null;
-  recentSearchedCharacterIds: string[];
-  recentEncounteredCharacterIds: string[];
+  /** CE139: the one shared, most-recent-first four-slot search queue. */
+  searchCandidateCharacterIds: Array<string | null>;
+  /** CE133 S84-S105 expressed as stable destination IDs. */
+  unlockedTeleportTargetIds: TeleportTargetId[];
 }
 
 export interface HaremRoomState {
@@ -238,7 +270,7 @@ export interface NewGameOptions {
   random?: RandomSource;
 }
 
-const systemRandom: RandomSource = {
+export const systemRandom: RandomSource = {
   nextIntInclusive(minimum, maximum) {
     const range = maximum - minimum + 1;
     if (!Number.isInteger(minimum) || !Number.isInteger(maximum) || range <= 0) {
@@ -325,6 +357,7 @@ function resolveRivalAgePreference(roll: number): RivalAgePreference {
 
 function createCharacterState(
   characterId: string,
+  protagonistName: string,
   random: RandomSource,
 ): CharacterRuntimeState {
   const definition = characterCatalog[characterId];
@@ -332,6 +365,7 @@ function createCharacterState(
 
   return {
     characterId,
+    protagonistAddress: defaultProtagonistAddress(characterId, protagonistName),
     existence: "present",
     parameters: {
       affection: 0,
@@ -367,8 +401,6 @@ function createCharacterState(
       sleeping: false,
       awakeUntilScheduleRefresh: false,
       inTrainingRoom: false,
-      datingProtagonist: false,
-      inPrivateInteraction: false,
     },
     daily: {
       trained: false,
@@ -399,10 +431,11 @@ function createCharacterState(
 export function createInitialGameState(options: NewGameOptions = {}): GameState {
   const random = options.random ?? systemRandom;
   const now = options.now ?? new Date();
+  const protagonistName = options.protagonistName?.trim() || DEFAULT_PROTAGONIST_NAME;
   const characters = Object.fromEntries(
     characterIds.map((characterId) => [
       characterId,
-      createCharacterState(characterId, random),
+      createCharacterState(characterId, protagonistName, random),
     ]),
   );
 
@@ -411,8 +444,9 @@ export function createInitialGameState(options: NewGameOptions = {}): GameState 
     playthroughId: options.playthroughId ?? createPlaythroughId(),
     createdAt: now.toISOString(),
     protagonist: {
-      name: options.protagonistName?.trim() || DEFAULT_PROTAGONIST_NAME,
+      name: protagonistName,
       gender: "female",
+      hotSpringTickets: 0,
       appearance: {
         hairColor: options.appearance?.hairColor ?? null,
         hairLength: options.appearance?.hairLength ?? null,
@@ -421,21 +455,24 @@ export function createInitialGameState(options: NewGameOptions = {}): GameState 
       },
       currentMp: 100,
       maxMp: 100,
+      totalMpSpent: 0,
       activityAxis: 0,
       coldAxis: 0,
       peakCount: 0,
       technique: { p: 100, b: 100, a: 100 },
     },
     world: {
+      atmosphere: "normal",
       locationId: "castleFront",
       locationPrivacy: "public",
       totalTurns: 48,
       dailyRandom: random.nextIntInclusive(1, 100),
+      stayingAtInn: false,
       lastDailyRefreshDay: 1,
       singingVenueTurnsRemaining: 0,
       trainingRoomCharacterId: null,
-      recentSearchedCharacterIds: [],
-      recentEncounteredCharacterIds: [],
+      searchCandidateCharacterIds: [null, null, null, null],
+      unlockedTeleportTargetIds: [],
     },
     characters,
     harem: {
@@ -501,11 +538,11 @@ function applyTimeBandEffects(
   timeBand: ReturnType<typeof getWorldClock>["timeBand"],
   boundaryTurn: number,
   random: RandomSource,
+  activeCharacterIds: ReadonlySet<string>,
 ) {
   const characters = Object.fromEntries(
     Object.entries(gameState.characters).map(([characterId, character]) => {
-      const protectedFromMorningReset =
-        character.activity.datingProtagonist || character.activity.inPrivateInteraction;
+      const protectedFromMorningReset = activeCharacterIds.has(characterId);
       let nextCharacter = {
         ...character,
         activity: { ...character.activity, awakeUntilScheduleRefresh: false },
@@ -516,10 +553,11 @@ function applyTimeBandEffects(
         },
       };
 
-      if (timeBand === "06-09" && !protectedFromMorningReset) {
+      if (timeBand === "06-09") {
         nextCharacter = {
           ...nextCharacter,
-          mood: "normal",
+          // CE23 commands 41–51: V9/V33 keep moods; fear is never cleared here.
+          mood: protectedFromMorningReset || character.mood === "fear" ? character.mood : "normal",
           relationship: {
             ...nextCharacter.relationship,
             charmed: false,
@@ -679,6 +717,7 @@ function applyTimeSideEffects(
   previousTurns: number,
   nextTurns: number,
   random: RandomSource,
+  activeCharacterIds: ReadonlySet<string>,
 ) {
   let next = gameState;
   const firstNextTurn = previousTurns + 1;
@@ -689,7 +728,7 @@ function applyTimeSideEffects(
       next = applyDailyReset(next, turn, random);
     }
     if (previousClock.timeBand !== nextClock.timeBand) {
-      next = applyTimeBandEffects(next, nextClock.timeBand, turn, random);
+      next = applyTimeBandEffects(next, nextClock.timeBand, turn, random, activeCharacterIds);
     }
   }
   return next;
@@ -699,6 +738,7 @@ export function advanceWorldTurns(
   gameState: GameState,
   turns: number,
   random: RandomSource = systemRandom,
+  activeCharacterIds: string | readonly string[] = [],
 ): GameState {
   if (!Number.isInteger(turns) || turns < 0) {
     throw new Error("進行ターン数は0以上の整数で指定してください。");
@@ -711,7 +751,16 @@ export function advanceWorldTurns(
       totalTurns: nextTurns,
     },
   };
-  return applyTimeSideEffects(advanced, gameState.world.totalTurns, nextTurns, random);
+  const protectedCharacterIds = new Set(
+    typeof activeCharacterIds === "string" ? [activeCharacterIds] : activeCharacterIds,
+  );
+  return applyTimeSideEffects(
+    advanced,
+    gameState.world.totalTurns,
+    nextTurns,
+    random,
+    protectedCharacterIds,
+  );
 }
 
 /** Phase 5 uses this when the player contacts a pending-departure servant. */

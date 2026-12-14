@@ -1,4 +1,5 @@
 import { assetUrl } from "../game/assets";
+import { locations } from "../game/locations";
 
 export interface SceneDefinition {
   id: string;
@@ -15,5 +16,10 @@ export const sceneCatalog: Record<string, SceneDefinition> = {
 };
 
 export function getScene(sceneId: string | undefined) {
+  const location = sceneId ? locations[sceneId] : undefined;
+  if (location && !sceneCatalog[sceneId!]) return {
+    id: location.id, nameKey: `location.${location.id}.name`, japaneseName: location.name,
+    backgroundImage: location.banner,
+  };
   return sceneCatalog[sceneId ?? ""] ?? sceneCatalog.openingWorld;
 }

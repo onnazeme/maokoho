@@ -24,12 +24,15 @@ import { createAvoidingContactEvent } from "./avoidance";
 import { isCharacterOnDuty } from "./working";
 import { resolveGreetingDialogue, type DialoguePageContent, type GreetingResolutionOptions } from "./dialogue";
 import { characterScheduleDefinitions } from "../content/characters/scheduleRegistry";
-import { isScheduleHomeLocation } from "./schedule";
+import { isScheduleHomeLocation, type CharacterPresenceContext } from "./schedule";
 import { createSleepContactEvent, isCharacterSleeping, sleepContactEventId } from "./sleeping";
 import { CharacterEventModules } from "../content/characters/characterEventManifest.generated";
-import type { CharacterEncounterKind, CharacterEncounterRule } from "../content/characters/eventContract";
+import { getDateAdmissionEvent } from "./dateAdmissions";
+import type { CharacterEncounterKind, CharacterEncounterRule, CharacterEventModule } from "../content/characters/eventContract";
 import { resolveAtmosphere } from "./atmosphere";
 import { WorldPresence } from "./worldPresence";
+import { createRivalBarrierEvent, rivalBarrierEventId } from "./characterMagicEvents";
+import { characterIds } from "./characterCatalog";
 
 const text = (value: string): EventTextRun => ({ text: value });
 function createCommonFirstContactEvent(characterId: string, gameState: GameState, sourceLocationId: string, sleeping = false): EventDefinition | null {
@@ -301,15 +304,29 @@ function resolveCommonEncounterRules(
   characterId: string,
   gameState: GameState,
   sourceLocationId: string,
+  presenceContext: CharacterPresenceContext = {},
 ): EncounterCandidateRule[] {
   const character = gameState.characters[characterId];
   const contact = getCharacterDialogue(characterId, "ContactDialogue");
-  if (!character || !contact) return [];
-  const onDuty = isCharacterOnDuty(gameState, characterId);
-  const otherwiseBusy = character.activity.datingProtagonist || character.activity.inPrivateInteraction;
+  if (!character) return [];
+  const barrierRule: EncounterCandidateRule = {
+    id: rivalBarrierEventId(characterId), priority: 1000, kind: "barrier", source: "CE57 cmd5–29：共通バリア接触",
+    eligible: character.relationship.rivalBarrier,
+    reason: `relationship.rivalBarrier=${character.relationship.rivalBarrier}`,
+    event: createRivalBarrierEvent(characterId, gameState),
+  };
+  if (!contact) return [barrierRule];
+  // An escorted partner stays available for conversation. The stored outfit
+  // remains fixed even if the ordinary placement moves into a duty slot.
+  const escortedContact = presenceContext.privateInteractionCharacterId === characterId
+    || (presenceContext.dateCompanionCharacterId === characterId && presenceContext.dateConversationCharacterId === characterId);
+  const onDuty = !escortedContact && isCharacterOnDuty(gameState, characterId);
+  const otherwiseBusy = (presenceContext.dateCompanionCharacterId === characterId
+      && presenceContext.dateConversationCharacterId !== characterId);
   const firstContact = !character.relationship.acquainted;
   const avoiding = character.relationship.avoidsProtagonist && Boolean(contact.avoiding);
   return [
+    barrierRule,
     {
       id: sleepContactEventId(characterId), priority: 700, kind: "sleeping",
       source: "CE2 → CE66／CE12：共通睡眠接觸",
@@ -367,11 +384,12 @@ function resolveCharacterEncounterRules(
   characterId: string,
   gameState: GameState,
   sourceLocationId: string,
+  presenceContext: CharacterPresenceContext = {},
 ) {
-  const commonRules = resolveCommonEncounterRules(characterId, gameState, sourceLocationId);
-  const eventModule = CharacterEventModules[characterId as keyof typeof CharacterEventModules];
+  const commonRules = resolveCommonEncounterRules(characterId, gameState, sourceLocationId, presenceContext);
+  const eventModule: CharacterEventModule | undefined = (CharacterEventModules as Readonly<Record<string, CharacterEventModule>>)[characterId];
   const existingNonCommonRules = eventModule
-    ? eventModule.resolveCharacterEncounterRules(gameState, sourceLocationId).filter((rule) =>
+    ? (eventModule.resolveCharacterEncounterRules?.(gameState, sourceLocationId, presenceContext) ?? []).filter((rule) =>
         !["firstContact", "busy", "avoiding", "conversationFallback"].includes(rule.kind),
       )
     : [];
@@ -384,13 +402,14 @@ export function inspectCharacterEncounterCandidates(
   characterId: string,
   gameState: GameState,
   sourceLocationId: string,
+  presenceContext: CharacterPresenceContext = {},
 ): EncounterCandidateDiagnostic[] {
   const context: EventContext = {
     primaryCharacterId: characterId,
     secondaryCharacterIds: [],
     sourceLocationId,
   };
-  const rules = resolveCharacterEncounterRules(characterId, gameState, sourceLocationId);
+  const rules = resolveCharacterEncounterRules(characterId, gameState, sourceLocationId, presenceContext);
   const selectedRule = rules.find((rule) =>
     rule.eligible && (!rule.event || meetsEventConditions(rule.event.conditions, gameState, context)),
   );
@@ -408,6 +427,12 @@ export function getEventDefinition(
   gameState?: GameState,
   sourceLocationId?: string,
 ) {
+  const barrierCharacterId = characterIds.find((id) => rivalBarrierEventId(id) === eventId);
+  if (gameState) {
+    const admission = getDateAdmissionEvent(eventId, gameState);
+    if (admission) return admission;
+  }
+  if (barrierCharacterId && gameState) return createRivalBarrierEvent(barrierCharacterId, gameState);
   const commonEntry = getAllCharacterDialogueModules()
     .find((dialogueModule) => [
       dialogueModule.ContactDialogue.eventId,
@@ -432,8 +457,9 @@ export function getEventDefinition(
     }
   }
   if (storyEvents[eventId]) return storyEvents[eventId];
-  for (const eventModule of Object.values(CharacterEventModules)) {
-    const event = eventModule.getCharacterEventDefinition(eventId, gameState);
+  for (const eventModule of Object.values(CharacterEventModules) as CharacterEventModule[]) {
+    if (eventModule.EventDialogue?.id === eventId) return eventModule.EventDialogue;
+    const event = eventModule.getCharacterEventDefinition?.(eventId, gameState);
     if (event) return event;
   }
   return null;
@@ -465,10 +491,11 @@ export function getDialogueLayoutCheckEvents() {
     createTournamentIntroductionEvent("主人公"),
     createPrologueEvent("主人公"),
     ...Object.values(storyEvents),
-    ...Object.values(CharacterEventModules).flatMap((eventModule) =>
-      eventModule.getCharacterEventLayoutCheckEvents()
+    ...(Object.values(CharacterEventModules) as CharacterEventModule[]).flatMap((eventModule) =>
+      [...(eventModule.getCharacterEventLayoutCheckEvents?.() ?? []), ...(eventModule.EventDialogue ? [eventModule.EventDialogue] : [])]
     ),
     ...commonCharacterEvents,
+    ...characterIds.map((id) => createRivalBarrierEvent(id, createInitialGameState())),
   ];
 }
 
@@ -476,13 +503,14 @@ export function resolveCharacterEncounter(
   characterId: string,
   gameState: GameState,
   sourceLocationId: string,
+  presenceContext: CharacterPresenceContext = {},
 ) {
   const context: EventContext = {
     primaryCharacterId: characterId,
     secondaryCharacterIds: [],
     sourceLocationId,
   };
-  const candidates = resolveCharacterEncounterRules(characterId, gameState, sourceLocationId)
+  const candidates = resolveCharacterEncounterRules(characterId, gameState, sourceLocationId, presenceContext)
     .filter((candidate) => candidate.eligible && candidate.event)
     .map((candidate) => candidate.event!);
   return resolveEventByPriority(candidates, gameState, context);

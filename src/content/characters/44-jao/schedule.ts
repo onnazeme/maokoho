@@ -10,13 +10,13 @@ export const CharacterSchedule = defineSchedule({
   characterId: CharacterId,
   sourceNote: "キャラ位置設定.csv ID44；Map057/187；固定日程",
   base: {
-    "06-09": locationSlot("jaoHouse", 187, 13, { status: sleeping }),
-    "09-12": locationSlot("jaoHouse", 187, 13, { status: sleeping }),
+    "06-09": locationSlot("jaoRoom", 187, 13, { status: sleeping }),
+    "09-12": locationSlot("jaoRoom", 187, 13, { status: sleeping }),
     "12-15": locationSlot("jaoHouse", 187, 11, { status: eating }),
-    "15-18": locationSlot("jaoHouse", 187, 12, { status: studying }),
+    "15-18": locationSlot("jaoRoom", 187, 12, { status: studying }),
     "18-21": locationSlot("jaoHouse", 187, 11, { status: eating }),
     "21-24": locationSlot("demonfolkVillageUndergroundDistrict", 57, 8, { status: inUndergroundDistrict }),
-    "00-06": locationSlot("jaoHouse", 187, 12, { status: studying }),
+    "00-06": locationSlot("jaoRoom", 187, 12, { status: studying }),
   },
   overrides: [],
 });

@@ -28,21 +28,27 @@ export const contactIgnoreChoice = {
 export const contactFollowUpChoices = {
   persist: { id: "persist", label: "食い下がる" },
   leave: { id: "leave", label: "あきらめる" },
+  force: { id: "first-contact-force", label: "強制調教に切り替える", quickTraining: "firstContact" },
 } as const;
 
 /** CE2's common post-refusal choices after CE15 says the target is busy. */
 export const busyContactChoices = {
   understood: { id: "understood", label: "了解する" },
-  // The CE2 branch exists now; its charm cast and follow-up conversation are
-  // intentionally held until the charm system is migrated.
-  charm: { id: "charm", label: "チャーム\nMP:50", disabled: true },
+  charm: { id: "charm", label: "チャーム\nMP:50" },
+  force: { id: "busy-force", label: "強制調教に切り替える", quickTraining: "force" },
 } as const;
 
-/** CE2 cmd7/31/88; forced contact remains in its separately approved phase. */
+export const barrierContactChoices = {
+  breakBarrier: { id: "breakBarrier", label: "バリアを破る　MP:30" },
+  leave: { id: "barrier-leave", label: "やめとく" },
+} as const;
+
+/** CE2 cmd7/31/88. */
 export const sleepContactChoices = {
   wake: { id: "wake", label: "起こして話しかける" },
   leave: { id: "sleep-leave", label: "やめる" },
   apologize: { id: "apologize", label: "謝って、話をやめる" },
+  force: { id: "sleep-force", label: "強制調教に切り替える", quickTraining: "force" },
 } as const;
 
 /** CE115 choices shared by awake and sleeping avoidance contact. */
@@ -51,8 +57,8 @@ export const avoidanceContactChoices = {
     prostrate: { id: "avoid-prostrate", label: "土下座する勢いで謝る" },
     sincere: { id: "avoid-sincere", label: "真剣に謝る" },
     casual: { id: "avoid-casual", label: "とりあえず謝る" },
-    force: { id: "avoid-force", label: "無理矢理襲う", disabled: true },
-    eraseMemory: { id: "avoid-erase-memory", label: "その記憶を消す　MP:30", disabled: true },
+    force: { id: "avoid-force", label: "強制調教に切り替える", quickTraining: "force" },
+    eraseMemory: { id: "avoid-erase-memory", label: "その記憶を消す　MP:30" },
     leave: { id: "avoid-leave", label: "やめておく" },
   },
   awkward: {
@@ -63,8 +69,8 @@ export const avoidanceContactChoices = {
     leave: { id: "awkward-leave", label: "なにもしない" },
   },
   resentment: {
-    force: { id: "resentment-force", label: "調教をはじめる", disabled: true },
-    eraseMemory: { id: "resentment-erase-memory", label: "その記憶を消す　MP:30", disabled: true },
+    force: { id: "resentment-force", label: "調教をはじめる", quickTraining: "force" },
+    eraseMemory: { id: "resentment-erase-memory", label: "その記憶を消す　MP:30" },
     leave: { id: "resentment-leave", label: "やめておく" },
   },
 } as const;
@@ -82,6 +88,15 @@ export function contactApproachAxisEffects(approachId: ContactApproachId): Event
       : [{ type: "adjustProtagonistAxis" as const, axis: "coldAxis" as const, delta: coldDelta }]),
   ];
 }
+
+/** CE126 cmd10 / cmd25. */
+export const dateThirdPersonChoices = {
+  pickup: { id: "date-third-pickup", label: "ナンパする" },
+  cancel: { id: "date-third-cancel", label: "やめる" },
+  retain: { id: "date-third-retain", label: "引き止めて謝る" },
+  leave: { id: "date-third-let-leave", label: "なにもしない" },
+  charm: { id: "date-third-charm", label: "チャームを掛ける\nMP:50" },
+} as const;
 
 export function stateAfterContactApproach(gameState: GameState, approachId: ContactApproachId): GameState {
   const approach = contactApproaches.find(({ id }) => id === approachId);

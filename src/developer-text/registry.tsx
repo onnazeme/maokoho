@@ -23,7 +23,8 @@ function sameEntries(left: EditableTextEntry[], right: EditableTextEntry[]) {
   return left.length === right.length && left.every((entry, index) =>
     entry.id === right[index]?.id &&
     entry.value === right[index]?.value &&
-    entry.label === right[index]?.label,
+    entry.label === right[index]?.label &&
+    JSON.stringify(entry.portrait) === JSON.stringify(right[index]?.portrait),
   );
 }
 
@@ -93,7 +94,18 @@ export function useDeveloperTextOverrides() {
   return useContext(DeveloperTextRegistryContext)?.overrides ?? {};
 }
 
+declare const __LOCAL_QA_PANEL__: boolean;
+declare const __PHASE8_PORTRAIT_EDITOR__: boolean;
+
+export const developerTextBuildAvailable = import.meta.env?.DEV || (typeof __LOCAL_QA_PANEL__ !== "undefined" && __LOCAL_QA_PANEL__);
+
 export function isLocalDeveloperTextAvailable() {
-  if (!import.meta.env.DEV || typeof window === "undefined") return false;
+  if (!developerTextBuildAvailable || typeof window === "undefined") return false;
   return ["localhost", "127.0.0.1", "::1"].includes(window.location.hostname);
+}
+
+export function isDeveloperPortraitEditorAvailable() {
+  return import.meta.env?.DEV === true
+    && typeof __PHASE8_PORTRAIT_EDITOR__ !== "undefined" && __PHASE8_PORTRAIT_EDITOR__
+    && typeof window !== "undefined" && window.location.origin === "http://127.0.0.1:5238";
 }

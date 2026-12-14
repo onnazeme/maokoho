@@ -1,5 +1,6 @@
 import type { EventDefinition } from "../../game/eventEngine";
 import type { GameState } from "../../game/state";
+import type { CharacterPresenceContext } from "../../game/schedule";
 
 export type CharacterEncounterKind =
   | "barrier"
@@ -25,7 +26,13 @@ export interface CharacterEncounterRule {
 
 export interface CharacterEventModule {
   CharacterId: string;
-  resolveCharacterEncounterRules(gameState: GameState, sourceLocationId: string): CharacterEncounterRule[];
-  getCharacterEventDefinition(eventId: string, gameState?: GameState): EventDefinition | null;
-  getCharacterEventLayoutCheckEvents(): EventDefinition[];
+  /** Optional sourced voice-only event data; no character-local flow is required. */
+  EventDialogue?: EventDefinition;
+  resolveCharacterEncounterRules?(
+    gameState: GameState,
+    sourceLocationId: string,
+    presenceContext?: CharacterPresenceContext,
+  ): CharacterEncounterRule[];
+  getCharacterEventDefinition?(eventId: string, gameState?: GameState): EventDefinition | null;
+  getCharacterEventLayoutCheckEvents?(): EventDefinition[];
 }

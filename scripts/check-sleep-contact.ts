@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
-import { createInitialGameState, advanceWorldTurns, clearCharacterMapEntryFlags } from "../src/game/state";
+import { GAME_STATE_SCHEMA_VERSION, createInitialGameState, advanceWorldTurns, clearCharacterMapEntryFlags } from "../src/game/state";
 import { createCommonSleepContactEvent, resolveCharacterEncounter, getEventDefinition } from "../src/game/encounters";
-import { startEvent, chooseEventChoice, advanceEvent, getCurrentEventPage, getCurrentEventPortrait, type EventEngineResult } from "../src/game/eventEngine";
+import { startEvent, chooseEventChoice, advanceEvent, getAvailableEventChoices, getCurrentEventPage, getCurrentEventPortrait, type EventEngineResult } from "../src/game/eventEngine";
 import { isCharacterSleeping, sleepContactEventId } from "../src/game/sleeping";
 import { createInteraction, createEventSession, updateEventSession } from "../src/game/runtime";
 import { migrateGameState } from "../src/game/stateMigration";
 import { validateGameState } from "../src/game/stateValidation";
 import { getCharacterDialogue } from "../src/content/characters/interactionRegistry";
 
-for (const [characterId, locationId, sleepTurn] of [["03", "maitHome", 84], ["04", "keithHouse", 0]] as const) {
+for (const [characterId, locationId, sleepTurn] of [["03", "maitRoom", 84], ["04", "keithRoom", 0]] as const) {
   const setup = (known: boolean) => {
     const state = createInitialGameState();
     state.world.locationId = locationId;
@@ -54,8 +54,15 @@ for (const [characterId, locationId, sleepTurn] of [["03", "maitHome", 84], ["04
   assert.equal(refused.gameState.characters[characterId].parameters.affection, 36);
   assert(isCharacterSleeping(refused.gameState, characterId));
   const refusalEvent = getEventDefinition(refused.runtime!.eventId, refused.gameState, locationId)!;
-  assert.deepEqual(refusalEvent.nodes["wake-refused"].choices?.map((c) => c.id), ["apologize", "charm"]);
-  assert.equal(refusalEvent.nodes["wake-refused"].choices?.find((c) => c.id === "charm")?.disabled, true);
+  assert.deepEqual(getAvailableEventChoices(refusalEvent, refused.runtime!, refused.gameState).map(c => c.id), ["apologize", "charm"]);
+  const secluded = structuredClone(refused.gameState);
+  secluded.world.locationPrivacy = "secluded";
+  const sleepForceChoice = () => getAvailableEventChoices(refusalEvent, refused.runtime!, secluded).find(c => c.id === "sleep-force");
+  assert.equal(sleepForceChoice()?.quickTraining, "force");
+  assert.notEqual(sleepForceChoice()?.disabled, true);
+  secluded.characters[characterId].daily.trained = true;
+  assert.equal(sleepForceChoice()?.disabled, true);
+  assert.equal(refusalEvent.nodes["wake-refused"].choices?.find((c) => c.id === "charm")?.disabled, state.protagonist.currentMp < 50);
   const apologized = choose(refused, "apologize");
   assert.equal(apologized.gameState.characters[characterId].parameters.affection, 36);
   assert.equal(apologized.gameState.world.totalTurns, sleepTurn + 1);
@@ -159,7 +166,7 @@ for (const character of Object.values(old.characters) as any[]) {
   delete character.relationship.awkwardWithProtagonist;
 }
 const migrated = migrateGameState(old);
-assert.equal(migrated.schemaVersion, 16);
+assert.equal(migrated.schemaVersion, GAME_STATE_SCHEMA_VERSION);
 assert.equal(migrated.dailyFlags["mait.awakenedFromSleep"], undefined);
 assert.equal(migrated.dailyFlags.unrelated, true);
 assert.equal(migrated.characters["03"].relationship.awkwardWithProtagonist, false);

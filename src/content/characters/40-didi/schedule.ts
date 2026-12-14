@@ -10,8 +10,8 @@ export const CharacterSchedule = defineSchedule({
   characterId: CharacterId,
   sourceNote: "キャラ位置設定.csv ID40；Map056/081/186；固定行程",
   base: {
-    "06-09": locationSlot("didiHouse", 186, 8, { status: sleeping }),
-    "09-12": locationSlot("didiHouse", 186, 8, { status: sleeping }),
+    "06-09": locationSlot("didiRoom", 186, 8, { status: sleeping }),
+    "09-12": locationSlot("didiRoom", 186, 8, { status: sleeping }),
     "12-15": locationSlot("didiHouse", 186, 7, { status: atHome }),
     "15-18": locationSlot("didiHouse", 186, 7, { status: atHome }),
     "18-21": locationSlot("demonfolkVillageSquare", 56, 17, { status: inDemonfolkVillage }),

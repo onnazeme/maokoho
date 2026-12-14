@@ -6,6 +6,7 @@ import { characterCatalog } from "./characterCatalog";
 import { characterScheduleDefinitions } from "../content/characters/scheduleRegistry";
 import { isScheduleHomeLocation } from "./schedule";
 import { isCharacterSleeping } from "./sleeping";
+import { charmContactChoice } from "./characterMagicEvents";
 import {
   contactApproaches,
   contactApproachAxisEffects,
@@ -173,12 +174,19 @@ export function createStandardFirstContactEvent(
         : [{ type: "setCharacterRelationshipFlag", characterId, flag: "refusedApproach", value: true }],
       choices: [
         { ...contactFollowUpChoices.persist, effects: [{ type: "adjustProtagonistAxis", axis: "activityAxis", delta: 1 }], nextNodeId: secondAccepted ? `accepted-retry-${approach.id}` : `second-rejected-${approach.id}` },
-        ...(options.sleeping ? [busyContactChoices.charm] : []),
+        charmContactChoice(gameState, characterId, "firstContact", `accepted-charm-${approach.id}`),
+        contactFollowUpChoices.force,
         { ...contactFollowUpChoices.leave, endReason: "declined" },
       ],
     };
     }
     nodes[`accepted-retry-${approach.id}`] = { id: `accepted-retry-${approach.id}`, pages: pages(true), onEnterEffects: acceptedEffects(true), endReason: "completed" };
+    // CE12 joins CE18 and the ordinary introduction after adding State4/10.
+    // Do not replay the initial approach's response bonus or another time cost.
+    const charmAfterRefusal = homeOrSleep ? wasRefused : true;
+    nodes[`accepted-charm-${approach.id}`] = { id: `accepted-charm-${approach.id}`, pages: pages(charmAfterRefusal),
+      onEnterEffects: acceptedEffects(charmAfterRefusal).filter((effect) => effect.type !== "setCharacterRelationshipFlag" || effect.flag !== "refusedApproach"),
+      endReason: "completed" };
     nodes[`second-rejected-${approach.id}`] = {
       id: `second-rejected-${approach.id}`, pages: [definition.secondRejected(homeOrSleep)],
       onEnterEffects: homeOrSleep ? [
@@ -199,7 +207,9 @@ export function createBusyContactEvent(
   pages: { accepted: EventPage; refused: EventPage; repeatedRefused: EventPage },
 ): EventDefinition {
   const character = gameState.characters[characterId];
-  const accepts = character.relationship.charmed || character.relationship.allegiance === "player" || character.daily.talked;
+  const accepts = character.relationship.charmed
+    || character.relationship.allegiance === "player"
+    || character.daily.talkedInCurrentTimeBand;
   const startNodeId = accepts
     ? "accepted"
     : character.daily.busyRefusedSinceMapEntry
@@ -207,7 +217,8 @@ export function createBusyContactEvent(
       : "first-refusal";
   const refusalChoices = [
     { ...busyContactChoices.understood, endReason: "declined" as const },
-    busyContactChoices.charm,
+    charmContactChoice(gameState, characterId, "busy", "accepted-charm"),
+    busyContactChoices.force,
   ];
   return {
     id,
@@ -216,18 +227,27 @@ export function createBusyContactEvent(
     startNodeId,
     developerTextSource: { kind: "characterDialogue", characterId, choiceSource: "contactApproaches" },
     nodes: {
+      "accepted-charm": {
+        id: "accepted-charm", pages: [pages.accepted], startConversation: true,
+        onEnterEffects: [
+          { type: "setCharacterDailyFlag", characterId, flag: "talked", value: true },
+          { type: "setCharacterDailyFlag", characterId, flag: "talkedInCurrentTimeBand", value: true },
+        ],
+      },
       accepted: {
         id: "accepted",
         pages: [pages.accepted],
-        onEnterEffects: [{ type: "setCharacterDailyFlag", characterId, flag: "talked", value: true }],
+        onEnterEffects: [
+          { type: "setCharacterDailyFlag", characterId, flag: "talked", value: true },
+          { type: "setCharacterDailyFlag", characterId, flag: "talkedInCurrentTimeBand", value: true },
+        ],
         endReason: "completed",
       },
       "first-refusal": {
         id: "first-refusal",
         pages: [pages.refused],
         onEnterEffects: [{ type: "setCharacterDailyFlag", characterId, flag: "busyRefusedSinceMapEntry", value: true }],
-        // CE2 continues after CE15's refusal with these common choices.  The
-        // charm branch is deliberately disabled until its own system exists.
+        // CE2 returns to CE15 after Charm, which accepts without another turn.
         choices: refusalChoices,
         endReason: "declined",
       },

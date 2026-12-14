@@ -1,7 +1,14 @@
+import type { CharacterPortraitEntry } from "../game/dialoguePortrait";
+
+export type EditablePortrait = CharacterPortraitEntry & {
+  variant: string;
+  expression: number;
+};
+
 export type EditableTextKind =
   | "eventSpeaker"
   | "eventText"
-  | "eventChoice"
+  | "choice"
   | "characterName"
   | "locationName"
   | "destinationLabel"
@@ -48,16 +55,18 @@ export type EditableTextDescriptor =
       kind: "conversation";
       source: "character";
       characterId: string;
-      field: "pageText";
+      field: "pageText" | "choice";
       exportName: string;
       path: Array<string | number>;
+      lineEmphasis?: Array<"redBold" | "goldBold" | "narration" | undefined>;
     }
   | {
       kind: "conversation";
       source: "common";
-      field: "pageText";
+      field: "pageText" | "choice";
       exportName: string;
       path: Array<string | number>;
+      lineEmphasis?: Array<"redBold" | "goldBold" | "narration" | undefined>;
     }
   | { kind: "scheduleStatus"; characterId: string; statusKey: string }
   | { kind: "ui"; source: "conversation" | "exploration"; key: string };
@@ -68,6 +77,7 @@ export interface EditableTextEntry {
   label: string;
   value: string;
   descriptor: EditableTextDescriptor;
+  portrait?: EditablePortrait;
 }
 
 export interface EditableTextSaveChange {

@@ -18,6 +18,21 @@ export function getCharacterFolderName(characterId: string) {
   return CharacterFolders[characterId as keyof typeof CharacterFolders];
 }
 
+export function resolveCharacterFirstPerson(characterId: string) {
+  const profile = characterCatalog[characterId];
+  const firstPersonId = profile?.firstPersonId;
+  if (firstPersonId === "boku-hiragana") return "ぼく";
+  if (firstPersonId === "boku-katakana") return "ボク";
+  if (firstPersonId === "ore-kanji") return "俺";
+  if (firstPersonId === "ore-hiragana") return "おれ";
+  if (firstPersonId === "ore-katakana") return "オレ";
+  if (firstPersonId === "watashi-kanji") return "私";
+  if (firstPersonId === "watashi-hiragana") return "わたし";
+  if (firstPersonId === "watashi-katakana") return "ワタシ";
+  if (firstPersonId === "own-name") return profile?.name ?? "";
+  return "僕";
+}
+
 for (const characterId of characterIds) {
   const profile = characterCatalog[characterId];
   const folderName = getCharacterFolderName(characterId);

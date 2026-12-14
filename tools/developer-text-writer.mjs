@@ -7,6 +7,9 @@ const SOURCE_ROOT = resolve(fileURLToPath(new URL("../src", import.meta.url)));
 const sourcePath = (...parts) => resolve(SOURCE_ROOT, ...parts);
 
 const EVENT_SOURCE_FILES = {
+  "date-spot-001": sourcePath("content/dateSpotEvents.ts"),
+  "date-spot-002": sourcePath("content/dateSpotEvents.ts"),
+  "date-spot-003": sourcePath("content/dateSpotEvents.ts"),
   "opening-world-introduction": sourcePath("content/story/opening.ts"),
   "opening-tournament-introduction": sourcePath("content/story/opening.ts"),
   "opening-prologue": sourcePath("content/story/opening.ts"),
@@ -24,13 +27,16 @@ const FIRST_CONTACT_FILE = sourcePath("game/firstContact.ts");
 const COMMON_DIALOGUE_FILE = sourcePath("content/commonDialogue.ts");
 const CONTACT_APPROACH_CHOICE_IDS = new Set(["ordinary", "assertive", "cool", "cheerful", "gentle"]);
 const SHARED_CONTACT_CHOICE_IDS = new Set([
+  "date-third-pickup", "date-third-cancel", "date-third-retain", "date-third-let-leave", "date-third-charm",
   "ignore", "persist", "leave", "understood", "charm", "wake", "sleep-leave", "apologize",
+  "first-contact-force", "busy-force", "sleep-force",
   "avoid-prostrate", "avoid-sincere", "avoid-casual", "avoid-force", "avoid-erase-memory", "avoid-leave",
   "awkward-gentle", "awkward-cheerful", "awkward-cool", "awkward-assertive", "awkward-leave",
   "resentment-force", "resentment-erase-memory", "resentment-leave",
+  "breakBarrier", "barrier-leave",
 ]);
 const UI_SOURCE_FILES = {
-  conversation: sourcePath("components/ConversationShell.tsx"),
+  conversation: sourcePath("game/conversationMenu.ts"),
   exploration: sourcePath("components/ExplorationShell.tsx"),
 };
 const LOCATIONS_FILE = sourcePath("game/locations.ts");
@@ -54,6 +60,16 @@ function characterSourceFile(characterId, fileName) {
 const characterDialogueSourceFile = (characterId) => characterSourceFile(characterId, "dialogue.ts");
 const characterProfileSourceFile = (characterId) => characterSourceFile(characterId, "profile.ts");
 const characterScheduleSourceFile = (characterId) => characterSourceFile(characterId, "schedule.ts");
+const portraitNames = JSON.parse(await readFile(sourcePath("content/portraitExpressions.json"), "utf8"));
+const publicAssets = resolve(SOURCE_ROOT, "../public/assets");
+
+// Serialize independent text and portrait saves which can target the same dialogue file.
+let pendingDialogueWrite = Promise.resolve();
+function enqueueDialogueWrite(write) {
+  const result = pendingDialogueWrite.then(write);
+  pendingDialogueWrite = result.catch(() => {});
+  return result;
+}
 
 export function isLoopbackAddress(address) {
   return address === "127.0.0.1" || address === "::1" || address === "::ffff:127.0.0.1";
@@ -538,45 +554,24 @@ function locateGeneratedContactChoiceTarget(descriptor, sourceFile, expectedValu
   return literalTarget(target, "動的イベント選択肢を見つけられません。");
 }
 
-function locateBarrierTarget(descriptor, sourceFile) {
-  let factory = null;
-  const visit = (node) => {
-    if (factory) return;
-    if (ts.isFunctionDeclaration(node) && node.name?.text === "createBarrierContactBlockedPage") {
-      factory = node;
-      return;
-    }
-    ts.forEachChild(node, visit);
-  };
-  visit(sourceFile);
-  if (!factory) throw new Error("共通バリア台詞の保存元を見つけられません。");
-  let lines = null;
-  const findLines = (node) => {
-    if (lines) return;
-    if (ts.isPropertyAssignment(node) && node.name.getText(sourceFile) === "lines") {
-      lines = node.initializer;
-      return;
-    }
-    ts.forEachChild(node, findLines);
-  };
-  ts.forEachChild(factory, findLines);
-  return runTarget(lines, descriptor.lineIndex, descriptor.runIndex);
-}
-
 function locateLocationTarget(descriptor, sourceFile) {
   const location = findObjectById(sourceFile, descriptor.locationId);
   if (!location) throw new Error("地點定義を見つけられません。");
   if (descriptor.field === "name") return literalTarget(initializer(location, "name"), "地點名は固定文字列ではありません。");
   const collectionName = descriptor.field === "destination" ? null
     : descriptor.field.startsWith("functionalNpc") ? "functionalNpcs" : "objects";
+  const resolveItemObject = (candidate) => ts.isIdentifier(candidate)
+    ? findVariableInitializer(sourceFile, candidate.text)
+    : candidate;
   const item = collectionName
     ? asArray(initializer(location, collectionName), "地點項目を見つけられません。").elements.find((candidate) =>
       ts.isObjectLiteralExpression(candidate) && stringValue(initializer(candidate, "id")) === descriptor.itemId,
     )
     : ["travelDestinations", "venues"].flatMap((name) => asArray(initializer(location, name), "出口を見つけられません。").elements).find((candidate) =>
-      ts.isObjectLiteralExpression(candidate) && stringValue(initializer(candidate, "id")) === descriptor.itemId,
+      ts.isObjectLiteralExpression(resolveItemObject(candidate))
+        && stringValue(initializer(resolveItemObject(candidate), "id")) === descriptor.itemId,
     );
-  const object = asObject(item, "地點項目が変更されています。");
+  const object = asObject(resolveItemObject(item), "地點項目が変更されています。");
   const field = descriptor.field === "destination" ? "label"
     : descriptor.field === "functionalNpcName" ? "name"
     : descriptor.field === "functionalNpcAction" ? "actionLabel"
@@ -648,24 +643,61 @@ function findVariableInitializer(root, name) {
   return found;
 }
 
-function conversationArrayText(array) {
+function styledConversationLine(value, emphasis) {
+  if (emphasis === "narration") return `\\style[narration]{${value}}`;
+  if (emphasis === "redBold") return `\\color[red]{${value}}`;
+  if (emphasis === "goldBold") return `\\color[gold]{${value}}`;
+  return value;
+}
+
+function unstyleConversationLine(value, emphasis) {
+  if (emphasis === "narration") return value.replace(/^\\style\[narration\]\{([\s\S]*)\}$/u, "$1");
+  if (emphasis === "redBold") return value.replace(/^\\color\[red\]\{([\s\S]*)\}$/u, "$1");
+  if (emphasis === "goldBold") return value.replace(/^\\color\[gold\]\{([\s\S]*)\}$/u, "$1");
+  return value;
+}
+
+function exposeConversationVariables(value) {
+  return value
+    .replaceAll("{{protagonistAddress}}", "\\var[protagonistAddress]")
+    .replaceAll("{{protagonist}}", "\\var[protagonistName]")
+    .replaceAll("{{target}}", "\\var[targetName]")
+    .replaceAll("{{firstPerson}}", "\\var[firstPerson]")
+    .replaceAll("{{timeGreeting}}", "\\var[timeGreeting]")
+    .replaceAll("{{locationName}}", "\\var[locationName]");
+}
+
+function restoreConversationVariables(value) {
+  return value
+    .replaceAll("\\var[protagonistAddress]", "{{protagonistAddress}}")
+    .replaceAll("\\var[protagonistName]", "{{protagonist}}")
+    .replaceAll("\\var[targetName]", "{{target}}")
+    .replaceAll("\\var[firstPerson]", "{{firstPerson}}")
+    .replaceAll("\\var[timeGreeting]", "{{timeGreeting}}")
+    .replaceAll("\\var[locationName]", "{{locationName}}");
+}
+
+function conversationArrayText(array, lineEmphasis = null) {
   return array.elements.map((element) => {
     const value = stringValue(element);
     if (value === null) throw new Error("会話台詞の正式な保存元は固定文字列配列ではありません。");
-    return value
-      .replaceAll("{{protagonist}}", "\\var[protagonistName]")
-      .replaceAll("{{target}}", "\\var[targetName]")
-      .replaceAll("{{timeGreeting}}", "\\var[timeGreeting]")
-      .replaceAll("{{locationName}}", "\\var[locationName]");
+    const index = array.elements.indexOf(element);
+    return styledConversationLine(exposeConversationVariables(value), lineEmphasis?.[index]);
   }).join("\n");
 }
 
-function printConversationArray(value) {
-  return `[${value.split("\n").map((line) => JSON.stringify(line
-    .replaceAll("\\var[protagonistName]", "{{protagonist}}")
-    .replaceAll("\\var[targetName]", "{{target}}")
-    .replaceAll("\\var[timeGreeting]", "{{timeGreeting}}")
-    .replaceAll("\\var[locationName]", "{{locationName}}"))).join(", ")}]`;
+function printConversationArray(value, lineCounts = null, lineEmphasis = null) {
+  const lines = value.split("\n");
+  const expectedLineCount = lineCounts?.reduce((total, count) => total + count, 0);
+  const values = lineCounts && lines.length === expectedLineCount
+    ? lineCounts.map((count, index) => {
+      const start = lineCounts.slice(0, index).reduce((total, item) => total + item, 0);
+      return lines.slice(start, start + count).join("\n");
+    })
+    : lines;
+  return `[${values.map((line, index) => JSON.stringify(restoreConversationVariables(
+    unstyleConversationLine(line, lineEmphasis?.[index]),
+  ))).join(", ")}]`;
 }
 
 function locateConversationTarget(descriptor, sourceFile) {
@@ -682,17 +714,35 @@ function locateConversationTarget(descriptor, sourceFile) {
   }
   target = unwrapSourceExpression(target);
   if (ts.isCallExpression(target)) target = characterPageCall(target, sourceFile)?.linesNode ?? target.arguments[0];
+  const scalarValue = stringValue(target);
+  if (scalarValue !== null) {
+    const emphasis = descriptor.lineEmphasis?.[0];
+    return {
+      text: styledConversationLine(exposeConversationVariables(scalarValue), emphasis),
+      start: target.getStart(sourceFile),
+      end: target.getEnd(),
+      render: (value) => printLiteral(restoreConversationVariables(unstyleConversationLine(value, emphasis)), target),
+    };
+  }
   const array = asArray(unwrapSourceExpression(target), "会話台詞の正式な保存元は文字列配列ではありません。");
   return {
-    text: conversationArrayText(array),
+    text: conversationArrayText(array, descriptor.lineEmphasis),
     start: array.getStart(sourceFile),
     end: array.getEnd(),
-    render: printConversationArray,
+    render: (value) => printConversationArray(value, array.elements.map((element) => {
+      const text = stringValue(element);
+      return text === null ? 1 : Math.max(1, text.split("\n").length);
+    }), descriptor.lineEmphasis),
   };
 }
 
 function locateUiTarget(descriptor, sourceFile) {
   if (descriptor.source === "conversation" && descriptor.key.startsWith("conversation.")) {
+    if (descriptor.key.startsWith("conversation.touch-")) {
+      const metadata = asObject(findVariableObject(sourceFile, "portraitTouchActionMetadata"), "頭像操作の正式な保存元を見つけられません。");
+      const action = asObject(initializer(metadata, descriptor.key.slice("conversation.".length)), "頭像操作を見つけられません。");
+      return literalTarget(initializer(action, "label"), "頭像操作は固定文字列ではありません。");
+    }
     const command = findObjectById(sourceFile, descriptor.key.slice("conversation.".length));
     if (!command) throw new Error("会話コマンドを見つけられません。");
     return literalTarget(initializer(command, "label"), "会話コマンドは固定文字列ではありません。");
@@ -704,6 +754,7 @@ function locateUiTarget(descriptor, sourceFile) {
       "exploration.load": "load",
       "menu.option": "option",
       "exploration.magic.none": "magicNone",
+      "exploration.wait": "wait",
     };
     const field = fieldByKey[descriptor.key];
     if (field) {
@@ -731,10 +782,10 @@ function sourceForDescriptor(descriptor) {
     if (descriptor.sourceCharacterId && ["pageText", "speaker", "runText"].includes(descriptor.field)) {
       return characterDialogueSourceFile(descriptor.sourceCharacterId);
     }
-    if (descriptor.eventId === "mait-rival-barrier" && descriptor.field === "runText") return COMMON_DIALOGUE_FILE;
     if (descriptor.sourceCharacterEventId) return characterSourceFile(descriptor.sourceCharacterEventId, "events.ts");
     const file = EVENT_SOURCE_FILES[descriptor.eventId];
     if (file) return file;
+    if (/^date-spot-\d{3}$/u.test(descriptor.eventId)) return sourcePath(`content/dateScenes/${descriptor.eventId}.ts`);
     throw new Error("このイベントの正式な保存元が登録されていません。");
   }
   if (descriptor.kind === "location") return LOCATIONS_FILE;
@@ -746,7 +797,10 @@ function sourceForDescriptor(descriptor) {
       ? COMMON_DIALOGUE_FILE
       : characterDialogueSourceFile(descriptor.characterId);
   }
-  if (descriptor.kind === "ui") return UI_SOURCE_FILES[descriptor.source];
+  if (descriptor.kind === "ui") {
+    if (descriptor.source === "conversation" && descriptor.key.startsWith("conversation.touch-")) return sourcePath("game/portraitTouch.ts");
+    return UI_SOURCE_FILES[descriptor.source];
+  }
   throw new Error("不正な保存対象です。");
 }
 
@@ -779,9 +833,6 @@ function locateTarget(descriptor, sourceFile, expectedValue) {
     }
     if (descriptor.sourceCharacterId && descriptor.field === "runText") {
       return locateCharacterDialogueRunTarget(descriptor, sourceFile);
-    }
-    if (descriptor.eventId === "mait-rival-barrier" && descriptor.field === "runText") {
-      return locateBarrierTarget(descriptor, sourceFile);
     }
     const characterId = descriptor.sourceCharacterId ?? null;
     if (characterId && descriptor.field === "choice" && descriptor.nodeId === "prompt" && descriptor.choiceId === "leave") {
@@ -870,6 +921,9 @@ function bystanderTarget(catalog, descriptor) {
 function validBystanderCondition(condition) {
   if (!condition || typeof condition !== "object" || typeof condition.kind !== "string") return false;
   if (condition.kind === "always" || condition.kind === "never") return true;
+  if (condition.kind === "companion") return Array.isArray(condition.characterIds)
+    && condition.characterIds.length > 0 && condition.characterIds.every((id) => characterFolders.has(id));
+  if (condition.kind === "bystanderLatch") return typeof condition.sourceId === "string" && typeof condition.active === "boolean";
   if (condition.kind === "all" || condition.kind === "any") {
     return Array.isArray(condition.conditions) && condition.conditions.every(validBystanderCondition);
   }
@@ -954,7 +1008,107 @@ export async function saveBystanderLocationCatalog({ locationId, expectedItems, 
   await writeBystanderCatalog(catalog);
 }
 
-export async function saveDeveloperTextChanges(changes) {
+function destinationLayout(sourceFile, locationId) {
+  const location = findObjectById(sourceFile, locationId);
+  if (!location) throw new Error("地點定義を見つけられません。");
+  const arrays = {
+    travel: asArray(initializer(location, "travelDestinations"), "左側の移動項目を見つけられません。"),
+    venue: asArray(initializer(location, "venues"), "右側の移動項目を見つけられません。"),
+  };
+  const entries = Object.entries(arrays).flatMap(([column, array]) => array.elements.map((element) => {
+    const object = asObject(
+      ts.isIdentifier(element) ? findVariableInitializer(sourceFile, element.text) : element,
+      "移動項目の形式が変更されています。",
+    );
+    const id = stringValue(initializer(object, "id"));
+    const label = stringValue(initializer(object, "label"));
+    if (!id || label === null) throw new Error("移動項目の ID またはラベルを確認できません。");
+    return { id, label, column, element, object };
+  }));
+  return { arrays, entries };
+}
+
+function validateDestinationLayoutItems(items, currentEntries) {
+  if (!Array.isArray(items) || items.length !== currentEntries.length) {
+    throw new Error("移動項目の数が一致しません。");
+  }
+  const currentIds = new Set(currentEntries.map((entry) => entry.id));
+  const ids = new Set();
+  for (const item of items) {
+    if (!item || typeof item.id !== "string" || typeof item.label !== "string"
+      || !item.label.trim() || !["travel", "venue"].includes(item.column)) {
+      throw new Error("移動項目の保存データが不正です。");
+    }
+    if (!currentIds.has(item.id) || ids.has(item.id)) throw new Error("移動項目の ID が一致しません。");
+    ids.add(item.id);
+  }
+}
+
+function renderDestinationElement(entry, label, sourceFile) {
+  if (ts.isIdentifier(entry.element)) {
+    if (label !== entry.label) throw new Error("共通移動ラベルはテキスト分頁から変更してください。");
+    return entry.element.getText(sourceFile);
+  }
+  const labelNode = literalTarget(initializer(entry.object, "label"), "移動ラベルは固定文字列ではありません。");
+  const elementText = entry.element.getText(sourceFile);
+  const start = labelNode.getStart(sourceFile) - entry.element.getStart(sourceFile);
+  const end = labelNode.getEnd() - entry.element.getStart(sourceFile);
+  return elementText.slice(0, start) + printLiteral(label, labelNode) + elementText.slice(end);
+}
+
+function indentDestinationElement(value) {
+  const lines = value.replace(/\r\n/gu, "\n").split("\n");
+  if (lines.length === 1) return `      ${lines[0].trim()}`;
+  const tailIndents = lines.slice(1)
+    .filter((line) => line.trim())
+    .map((line) => line.match(/^\s*/u)?.[0].length ?? 0);
+  const commonIndent = tailIndents.length > 0 ? Math.min(...tailIndents) : 0;
+  const normalized = [lines[0].trimStart(), ...lines.slice(1).map((line) => line.slice(commonIndent))];
+  return normalized.map((line) => `      ${line}`).join("\n");
+}
+
+function printDestinationArray(items) {
+  if (items.length === 0) return "[]";
+  return `[\n${items.map((item) => indentDestinationElement(item)).join(",\n")},\n    ]`;
+}
+
+export async function saveDestinationLayout({ locationId, expectedItems, items }) {
+  if (typeof locationId !== "string" || !locationId || !Array.isArray(expectedItems)) {
+    throw new Error("移動項目の保存データが不正です。");
+  }
+  const source = await readFile(LOCATIONS_FILE, "utf8");
+  const sourceFile = parse(source, LOCATIONS_FILE);
+  const { arrays, entries } = destinationLayout(sourceFile, locationId);
+  const currentItems = entries.map(({ id, label, column }) => ({ id, label, column }));
+  if (JSON.stringify(currentItems) !== JSON.stringify(expectedItems)) {
+    throw new Error("移動項目が更新されています。画面を更新してから再試行してください。");
+  }
+  validateDestinationLayoutItems(items, entries);
+  const entryById = new Map(entries.map((entry) => [entry.id, entry]));
+  const patches = Object.entries(arrays).map(([column, array]) => ({
+    start: array.getStart(sourceFile),
+    end: array.getEnd(),
+    value: printDestinationArray(items
+      .filter((item) => item.column === column)
+      .map((item) => renderDestinationElement(entryById.get(item.id), item.label, sourceFile))),
+  })).sort((left, right) => right.start - left.start);
+  let next = source;
+  for (const patch of patches) next = next.slice(0, patch.start) + patch.value + next.slice(patch.end);
+  parse(next, LOCATIONS_FILE);
+  const tempFile = `${LOCATIONS_FILE}.developer-destination-${process.pid}-${Date.now()}.tmp`;
+  try {
+    await writeFile(tempFile, next, "utf8");
+    await rename(tempFile, LOCATIONS_FILE);
+  } finally {
+    await rm(tempFile, { force: true });
+  }
+}
+
+export function saveDeveloperTextChanges(changes) {
+  return enqueueDialogueWrite(() => writeDeveloperTextChanges(changes));
+}
+
+async function writeDeveloperTextChanges(changes) {
   if (!Array.isArray(changes) || changes.length === 0) throw new Error("保存する変更がありません。");
   const bystanderChanges = changes.filter((change) => change?.descriptor?.kind === "bystander");
   await saveBystanderTextChanges(bystanderChanges);
@@ -1001,11 +1155,146 @@ export async function saveDeveloperTextChanges(changes) {
   }
 }
 
+function portraitSourceNode(root, path) {
+  let node = root;
+  for (const part of path) {
+    node = unwrapSourceExpression(node);
+    node = typeof part === "number"
+      ? asArray(node, "表情に対応する台詞の配列が見つかりません。").elements[part]
+      : initializer(asObject(node, "表情に対応する台詞の項目が見つかりません。"), part);
+    if (!node) throw new Error("表情に対応する台詞が見つかりません。");
+  }
+  return unwrapSourceExpression(node);
+}
+
+const portraitCommandLeaves = {
+  talk: ["place", "trend", "hobby", "love", "erotic"],
+  touch: ["subtle", "gentle", "hug", "kiss"],
+  compliment: ["cute", "kind", "cool", "beautiful", "effort"],
+  love: ["hint", "joking", "pressure", "straight", "passionate"],
+  tease: ["light", "scold", "hurt", "eroticCommand", "humiliatingCommand"],
+};
+
+function isPortraitCommandPath(path, context) {
+  if (typeof context !== "string") return false;
+  const match = /^(talk|touch|compliment|love|tease):([A-Za-z]+)\/([A-Za-z]+)\/(ordinary|charmed)$/u.exec(context);
+  if (!match) return false;
+  const [, group, leaf] = match;
+  return group === path[0] && portraitCommandLeaves[group].includes(leaf)
+    && (group === "compliment" || leaf === path[1] || group === "talk" && leaf === "place" && path[1] === "trend" && path[2] === "response");
+}
+
+function portraitAddress(descriptor, file) {
+  const { exportName, path, field, context } = descriptor;
+  if (!Array.isArray(path) || path.length === 0 || path.length > 8 || !path.every(part =>
+    typeof part === "string" ? /^[\w:-]{1,80}$/u.test(part) : Number.isInteger(part) && part >= 0 && part < 1000
+  )) throw new Error("表情の保存先が不正です。");
+
+  const training = exportName === "ContactDialogue" && field === "trainingOpeningExpressions"
+    && path.length === 2 && path[0] === "trainingOpening" && typeof path[1] === "string" && context === undefined;
+  const greeting = exportName === "GreetingDialogue" && field === "portraitByPage" && context === undefined
+    && (path.length === 1 && ["normal", "friendly", "hostile", "sameDayServant", "sameDayNonServant", "farewell"].includes(path[0])
+      || path.length === 2 && ["servant", "intimate"].includes(path[0]) && ["love", "desire", "submission"].includes(path[1]));
+  const command = exportName === "ConversationDialogue" && field === "portraitByPage" && path.length >= 2
+    && isPortraitCommandPath(path, context);
+  const explicit = exportName === "ConversationDialogue" && field === "expression" && context === undefined
+    && path.length === 4 && ["dateInvitation", "dateEnding"].includes(path[0]) && typeof path[1] === "string"
+    && typeof path[2] === "number" && path[3] === "lines";
+  if (!training && !greeting && !command && !explicit) throw new Error("この表情の保存先には対応していません。");
+
+  const root = asObject(unwrapSourceExpression(findVariableInitializer(file, exportName)), "角色の台詞 export が見つかりません。");
+  const lines = asArray(portraitSourceNode(root, path), "表情に対応する台詞を確認できません。");
+  if (!lines.elements.length || !lines.elements.every(line => stringValue(line) !== null)) {
+    throw new Error("表情に対応する正式な台詞を確認できません。");
+  }
+  const sourceLines = lines.elements.map(stringValue);
+  if (explicit) {
+    const page = asObject(portraitSourceNode(root, path.slice(0, -1)), "表情を保存できる台詞ページが見つかりません。");
+    const node = initializer(page, "expression");
+    if (!node) throw new Error("台詞ページの表情欄が見つかりません。");
+    return { node, sourceLines };
+  }
+  const stored = initializer(root, field);
+  const map = stored ? asObject(unwrapSourceExpression(stored), "表情の設定が固定オブジェクトではありません。") : null;
+  const key = training ? path[1] : JSON.stringify(context === undefined ? path : [...path, context]);
+  return { node: map ? initializer(map, key) : null, key, map, root, field, sourceLines };
+}
+
+async function preparePortrait(request, paths) {
+  const descriptor = request?.source;
+  if (!descriptor || typeof descriptor.characterId !== "string" || !/^\d{2}$/u.test(descriptor.characterId)
+    || typeof request.variant !== "string" || !/^\d{1,2}$/u.test(request.variant)) {
+    throw new Error("角色または服装が不正です。");
+  }
+  const fileName = paths.dialogueFile(descriptor.characterId);
+  const text = await readFile(fileName, "utf8");
+  const file = parse(text, fileName);
+  const address = portraitAddress(descriptor, file);
+  const node = address.node;
+  if (node && (!ts.isNumericLiteral(node) || !/^\d+$/u.test(node.getText(file)))) {
+    throw new Error("現在の表情欄は固定の表情番号ではありません。");
+  }
+  const stored = node ? Number(node.text) : null;
+  if (stored !== request.expected || JSON.stringify(address.sourceLines) !== JSON.stringify(request.expectedLines)) {
+    throw new Error("元ファイルの台詞または表情が更新されています。画面を更新してください。");
+  }
+  const imageFolder = resolve(paths.assets, "characters", descriptor.characterId, "portraits", request.variant);
+  const images = await readdir(imageFolder, { withFileTypes: true });
+  const imageNames = new Set(images.filter(image => image.isFile()).map(image => image.name));
+  const choices = portraitNames.flatMap((name, index) => imageNames.has(`${index}_${name}.webp`) ? [index] : []);
+  return { fileName, text, file, address, stored, choices };
+}
+
+const portraitPaths = { dialogueFile: characterDialogueSourceFile, assets: publicAssets };
+
+export async function readDeveloperPortrait(request, paths = portraitPaths) {
+  const { choices, stored } = await preparePortrait(request, paths);
+  return { choices, stored };
+}
+
+export function saveDeveloperPortrait(request, paths = portraitPaths) {
+  return enqueueDialogueWrite(async () => {
+    const { fileName, text, file, address, stored, choices } = await preparePortrait(request, paths);
+    if (!Number.isInteger(request.value) || !choices.includes(request.value)) throw new Error("この服装で使える表情を選んでください。");
+    if (request.value === stored) return { stored };
+
+    const { node, key, map, root, field } = address;
+    const eol = text.includes("\r\n") ? "\r\n" : "\n";
+    let start;
+    let end;
+    let replacement;
+    if (node) {
+      start = node.getStart(file);
+      end = node.getEnd();
+      replacement = String(request.value);
+    } else {
+      const object = map ?? root;
+      start = end = object.getStart(file) + 1;
+      const entry = `${JSON.stringify(key)}: ${request.value}`;
+      replacement = map
+        ? (object.getText(file).includes("\n") ? `${eol}    ${entry},` : ` ${entry},`)
+        : `${eol}  ${field}: { ${entry} },`;
+    }
+    const next = text.slice(0, start) + replacement + text.slice(end);
+    parse(next, fileName);
+    const tempFile = `${fileName}.developer-portrait-${process.pid}-${Date.now()}.tmp`;
+    try {
+      await writeFile(tempFile, next, "utf8", { flag: "wx" });
+      if (text !== await readFile(fileName, "utf8")) throw new Error("元ファイルが更新されています。画面を更新してください。");
+      await rename(tempFile, fileName);
+    } finally {
+      await rm(tempFile, { force: true });
+    }
+    return { stored: request.value };
+  });
+}
+
 /**
  * Build-time guard: every developer-visible entry must have a real source
  * target which still exactly matches the runtime text.
  */
 export async function validateDeveloperTextEntries(entries) {
+  const parsedSources = new Map();
   for (const entry of entries) {
     try {
       if (entry.descriptor.kind === "bystander") {
@@ -1015,8 +1304,8 @@ export async function validateDeveloperTextEntries(entries) {
         continue;
       }
       const fileName = await sourceForDescriptor(entry.descriptor);
-      const source = await readFile(fileName, "utf8");
-      const file = parse(source, fileName);
+      if (!parsedSources.has(fileName)) parsedSources.set(fileName, parse(await readFile(fileName, "utf8"), fileName));
+      const file = parsedSources.get(fileName);
       const target = locateTarget(entry.descriptor, file, entry.value);
       if (target.text !== entry.value) {
         throw new Error("正式な保存元が表示文字列と一致しません。");

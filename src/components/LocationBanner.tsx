@@ -6,6 +6,7 @@ interface LocationBannerProps {
   backgroundImage?: string;
   titleKey?: string;
   titleFallback?: string;
+  isolated?: boolean;
 }
 
 export default function LocationBanner({
@@ -13,10 +14,11 @@ export default function LocationBanner({
   backgroundImage = location.banner,
   titleKey = `location.${location.id}.name`,
   titleFallback = location.name,
+  isolated = false,
 }: LocationBannerProps) {
   const { t } = useI18n();
   return (
-    <header className="location-banner">
+    <header className={`location-banner${isolated ? " location-banner-isolated" : ""}`}>
       <img src={backgroundImage} alt="" aria-hidden="true" />
       <div className="banner-shade" />
       <div className="location-title">

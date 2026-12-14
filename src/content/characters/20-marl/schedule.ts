@@ -17,8 +17,8 @@ export const CharacterSchedule = defineSchedule({
     "12-15": locationSlot("upperclassmenClassroom", 131, 5, { status: atSchool, allowedAllegiances: anywhere }),
     "15-18": locationSlot("schoolyard", 130, 5, { status: onSchoolGrounds, hiddenWhenAvoiding: true }),
     "18-21": locationSlot("marlApartment", 156, 6, { status: watchingTelevision }),
-    "21-24": locationSlot("marlApartment", 156, 7, { status: sleeping }),
-    "00-06": locationSlot("marlApartment", 156, 7, { status: sleeping }),
+    "21-24": locationSlot("marlRoom", 156, 7, { status: sleeping }),
+    "00-06": locationSlot("marlRoom", 156, 7, { status: sleeping }),
   },
   overrides: [{
     id: "weekend",
@@ -31,8 +31,8 @@ export const CharacterSchedule = defineSchedule({
       "12-15": locationSlot("modanCityFountainPark", 49, 18, { status: atFountainPark, hiddenWhenAvoiding: true }),
       "15-18": locationSlot("modanCityFountainPark", 49, 18, { status: atFountainPark, hiddenWhenAvoiding: true }),
       "18-21": locationSlot("marlApartment", 156, 6, { status: watchingTelevision }),
-      "21-24": locationSlot("marlApartment", 156, 7, { status: sleeping }),
-      "00-06": locationSlot("marlApartment", 156, 7, { status: sleeping }),
+      "21-24": locationSlot("marlRoom", 156, 7, { status: sleeping }),
+      "00-06": locationSlot("marlRoom", 156, 7, { status: sleeping }),
     },
   }],
 });

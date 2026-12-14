@@ -1,6 +1,9 @@
 import type { CharacterExistence, ProgressValue } from "./state";
 import type { WorldClock } from "./time";
 
+/** Former basement saves now open the actual training room under the same ID. */
+export const TRAINING_ROOM_LOCATION_ID = "haremBasement";
+
 export type Atmosphere =
   | "normal"
   | "happy"
@@ -46,6 +49,8 @@ export interface BystanderTurn {
 }
 
 export type BystanderCondition =
+  | { kind: "companion"; characterIds: readonly string[] }
+  | { kind: "bystanderLatch"; sourceId: string; active: boolean }
   | { kind: "always" }
   | { kind: "never" }
   | {
@@ -146,7 +151,7 @@ export type BystanderCondition =
       value: ProgressValue | readonly ProgressValue[];
     };
 
-export type BystanderEffect = {
+export type BystanderEffect = { kind: "setBystanderLatch"; sourceId: string } | {
   kind: "setWorldEventProgress";
   key: string;
   value: ProgressValue;
@@ -200,12 +205,6 @@ export interface LocationDefinition {
 }
 
 const placeholder = assetUrl("placeholders/location-placeholder.svg");
-const secludedPlace: Destination = {
-  id: "secluded-place",
-  labelKey: "destination.secluded-place",
-  label: "人目につかない場所へ",
-};
-
 const locationDefinitions: Record<string, LocationDefinition> = {
   castleFront: {
     id: "castleFront",
@@ -216,7 +215,6 @@ const locationDefinitions: Record<string, LocationDefinition> = {
       { id: "travel-to-demonVillageNorth", labelKey: "destination.castleFront.travel-to-demonVillageNorth", locationId: "demonVillageNorth", label: "中央街道へ" },
     ],
     venues: [
-      secludedPlace,
       {
         id: "castle-entrance", labelKey: "destination.castleFront.castle-entrance",
         locationId: "castleEntrance",
@@ -230,6 +228,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
         id: "demonfolk-monster-statue",
         name: "魔族と魔物の像",
         icon: "像",
+        dateInteraction: true,
         source: { mapId: 21, eventId: 16, note: "魔族と魔物の像" },
       },
       {
@@ -249,6 +248,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     atmosphere: "normal",
     spaceType: "private",
     travelDestinations: [
+      { id: "enter-maitRoom", labelKey: "destination.maitHome.enter-maitRoom", locationId: "maitRoom", label: "マイトの部屋へ" },
       { id: "back-to-residential-from-mait", labelKey: "destination.maitHome.back-to-residential-from-mait", locationId: "quingTownResidentialDistrict", label: "外に出る" },
     ],
     venues: [],
@@ -263,16 +263,17 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     banner: placeholder,
     atmosphere: "normal",
     travelDestinations: [
-      { id: "back-to-inn-front", labelKey: "destination.quingTownTavernFront.back-to-inn-front", locationId: "quingTown", label: "宿屋前へ" },
       {
         id: "to-residential-district", labelKey: "destination.quingTownTavernFront.to-residential-district",
         locationId: "quingTownResidentialDistrict",
         label: "居住区へ",
       },
+      { id: "to-quing-castle-front", labelKey: "destination.quingTownTavernFront.to-quing-castle-front", locationId: "quingCastleFront", label: "王城へ" },
+      { id: "back-to-inn-front", labelKey: "destination.quingTownTavernFront.back-to-inn-front", locationId: "quingTown", label: "宿屋・町外へ" },
       {
         id: "to-brothel-front", labelKey: "destination.quingTownTavernFront.to-brothel-front",
         locationId: "quingTownBrothelFront",
-        label: "唱館前へ",
+        label: "唱館・スラムへ",
       },
     ],
     venues: [
@@ -325,12 +326,13 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     banner: placeholder,
     atmosphere: "normal",
     travelDestinations: [
+      { id: "to-quing-castle-from-residential", labelKey: "destination.quingTownResidentialDistrict.to-quing-castle-from-residential", locationId: "quingCastleFront", label: "王城へ" },
+      { id: "to-inn-front-from-residential", labelKey: "destination.quingTownResidentialDistrict.to-inn-front-from-residential", locationId: "quingTown", label: "宿屋・町外へ" },
       {
         id: "back-to-tavern-front-from-residential", labelKey: "destination.quingTownResidentialDistrict.back-to-tavern-front-from-residential",
         locationId: "quingTownTavernFront",
         label: "商業区へ",
       },
-      { id: "to-quing-castle-from-residential", labelKey: "destination.quingTownResidentialDistrict.to-quing-castle-from-residential", locationId: "quingCastleFront", label: "クイング城前へ" },
       { id: "to-forest-park-from-residential", labelKey: "destination.quingTownResidentialDistrict.to-forest-park-from-residential", locationId: "forestPark", label: "森林公園へ" },
     ],
     venues: [
@@ -467,7 +469,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     venues: [{ id: "enter-niina-room", labelKey: "destination.quingTownClothingShop.enter-niina-room", locationId: "niinaRoom", label: "ニーナの自室を訪ねる" }],
     functionalNpcs: [],
     bystanderConversations: [],
-    objects: [],
+    objects: [{ id: "clothing-display", name: "服を見る", icon: "服", dateInteraction: true, source: { mapId: 90, eventId: 17, note: "服屋で服を見る" } }],
     sourceMapIds: [90],
   },
   quingTownInnEast: {
@@ -588,7 +590,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     venues: [],
     functionalNpcs: [],
     bystanderConversations: [],
-    objects: [],
+    objects: [{ id: "cave-depths", name: "山の洞窟の奥", icon: "洞", dateInteraction: true, source: { mapId: 54, eventId: 4, note: "洞窟の奥へ進む" } }],
     sourceMapIds: [54],
   },
   poisonCave: {
@@ -644,7 +646,8 @@ const locationDefinitions: Record<string, LocationDefinition> = {
   },
   quingTownTavernWarehouse: {
     id: "quingTownTavernWarehouse",
-    name: "酒場の倉庫",
+    name: "クイング町 酒場 倉庫",
+    spaceType: "private",
     banner: placeholder,
     atmosphere: "normal",
     travelDestinations: [
@@ -658,7 +661,8 @@ const locationDefinitions: Record<string, LocationDefinition> = {
   },
   quingTownChurchWarehouse: {
     id: "quingTownChurchWarehouse",
-    name: "教会の倉庫",
+    name: "クイング町 教会 倉庫",
+    spaceType: "private",
     banner: placeholder,
     atmosphere: "normal",
     travelDestinations: [
@@ -693,8 +697,9 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     atmosphere: "normal",
     spaceType: "private",
     travelDestinations: [
-    { id: "back-to-residential-from-keith", labelKey: "destination.keithHouse.back-to-residential-from-keith", locationId: "quingTownResidentialDistrict", label: "外に出る" },
-  ],
+      { id: "enter-keithRoom", labelKey: "destination.keithHouse.enter-keithRoom", locationId: "keithRoom", label: "キースの部屋へ" },
+      { id: "back-to-residential-from-keith", labelKey: "destination.keithHouse.back-to-residential-from-keith", locationId: "quingTownResidentialDistrict", label: "外に出る" },
+    ],
     venues: [],
     functionalNpcs: [],
     bystanderConversations: [],
@@ -745,8 +750,9 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     atmosphere: "normal",
     spaceType: "private",
     travelDestinations: [
-    { id: "back-to-ranch-from-coco", labelKey: "destination.cocoHouse.back-to-ranch-from-coco", locationId: "ranch", label: "外に出る" },
-  ],
+      { id: "enter-cocoRoom", labelKey: "destination.cocoHouse.enter-cocoRoom", locationId: "cocoRoom", label: "ココの部屋へ" },
+      { id: "back-to-ranch-from-coco", labelKey: "destination.cocoHouse.back-to-ranch-from-coco", locationId: "ranch", label: "外に出る" },
+    ],
     venues: [],
     functionalNpcs: [],
     bystanderConversations: [],
@@ -762,7 +768,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
       { id: "leave-castle", labelKey: "destination.castleEntrance.leave-castle", locationId: "castleFront", label: "魔王城を出る" },
       { id: "to-harem", labelKey: "destination.castleEntrance.to-harem", locationId: "haremGreatHall", label: "自分のハーレムへ" },
     ],
-    venues: [secludedPlace,
+    venues: [
       { id: "travel-to-demonCastleDemonLordChamber", labelKey: "destination.castleEntrance.travel-to-demonCastleDemonLordChamber", locationId: "demonCastleDemonLordChamber", label: "魔王の部屋へ" },
     ],
     functionalNpcs: [
@@ -778,9 +784,10 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     bystanderConversations: [],
     objects: [
       {
-        id: "castle-pillar",
-        name: "大広間の柱",
-        icon: "柱",
+        id: "demonfolk-monster-statue",
+        name: "魔族と魔物の像",
+        icon: "像",
+        dateInteraction: true,
         source: { mapId: 5, eventId: 22, note: "魔族と魔物の像" },
       },
     ],
@@ -793,11 +800,12 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     atmosphere: "normal",
     travelDestinations: [
       { id: "back-to-castle-entrance", labelKey: "destination.haremGreatHall.back-to-castle-entrance", locationId: "castleEntrance", label: "エントランスへ" },
-      { id: "to-harem-master-chamber", labelKey: "destination.haremGreatHall.to-harem-master-chamber", locationId: "haremMasterChamber", label: "自分の部屋へ" },
       { id: "to-harem-servant-residence", labelKey: "destination.haremGreatHall.to-harem-servant-residence", locationId: "haremServantResidence", label: "シモベ居住棟へ" },
-      { id: "to-harem-basement", labelKey: "destination.haremGreatHall.to-harem-basement", locationId: "haremBasement", label: "地下室へ" },
     ],
-    venues: [],
+    venues: [
+      { id: "to-harem-master-chamber", labelKey: "destination.haremGreatHall.to-harem-master-chamber", locationId: "haremMasterChamber", label: "自分の部屋へ" },
+      { id: "to-harem-basement", labelKey: "destination.haremGreatHall.to-harem-basement", locationId: "haremBasement", label: "地下調教室" },
+    ],
     functionalNpcs: [],
     bystanderConversations: [],
     objects: [],
@@ -809,7 +817,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     banner: placeholder,
     atmosphere: "normal",
     travelDestinations: [{ id: "back-to-harem-great-hall", labelKey: "destination.haremMasterChamber.back-to-harem-great-hall", locationId: "haremGreatHall", label: "部屋を出る" }],
-    venues: [],
+    venues: [{ id: "master-bed-training", labelKey: "destination.haremMasterChamber.master-bed-training", label: "ベッド" }],
     functionalNpcs: [],
     bystanderConversations: [],
     objects: [],
@@ -829,10 +837,11 @@ const locationDefinitions: Record<string, LocationDefinition> = {
   },
   haremBasement: {
     id: "haremBasement",
-    name: "ハーレム 地下室",
+    name: "地下調教室",
     banner: placeholder,
     atmosphere: "normal",
-    travelDestinations: [{ id: "back-to-harem-great-hall", labelKey: "destination.haremBasement.back-to-harem-great-hall", locationId: "haremGreatHall", label: "地下室を出る" }],
+    spaceType: "private",
+    travelDestinations: [],
     venues: [],
     functionalNpcs: [],
     bystanderConversations: [],
@@ -850,16 +859,17 @@ const locationDefinitions: Record<string, LocationDefinition> = {
         locationId: "quingTownTavernFront",
         label: "商業区へ",
       },
+      { id: "to-residential-district", labelKey: "destination.quingTown.to-residential-district", locationId: "quingTownResidentialDistrict", label: "居住区へ" },
+      { id: "to-quing-castle-front", labelKey: "destination.quingTown.to-quing-castle-front", locationId: "quingCastleFront", label: "王城へ" },
       {
         id: "to-quing-town-gate", labelKey: "destination.quingTown.to-quing-town-gate",
         locationId: "quingTownGate",
         label: "町を出る",
       },
-      { id: "carriage", labelKey: "destination.quingTown.carriage", label: "馬車に乗る", carriage: true },
     ],
     venues: [
-      secludedPlace,
       { id: "enter-inn", labelKey: "destination.quingTown.enter-inn", locationId: "quingTownInn", label: "宿屋に入る" },
+      { id: "carriage", labelKey: "destination.quingTown.carriage", label: "馬車に乗る", carriage: true },
     ],
     functionalNpcs: [],
     bystanderConversations: [],
@@ -887,10 +897,12 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     banner: placeholder,
     atmosphere: "normal",
     travelDestinations: [
-      { id: "enter-quingCastleFirstFloorEntrance", labelKey: "destination.quingCastleFront.enter-quingCastleFirstFloorEntrance", locationId: "quingCastleFirstFloorEntrance", label: "クイング城に入る" },
+      { id: "travel-to-quingTown", labelKey: "destination.quingCastleFront.travel-to-quingTown", locationId: "quingTown", label: "宿屋・町外へ" },
+      { id: "travel-to-quingTownTavernFront", labelKey: "destination.quingCastleFront.travel-to-quingTownTavernFront", locationId: "quingTownTavernFront", label: "商業区へ" },
       { id: "travel-to-quingTownResidentialDistrict", labelKey: "destination.quingCastleFront.travel-to-quingTownResidentialDistrict", locationId: "quingTownResidentialDistrict", label: "居住区へ" },
     ],
-    venues: [secludedPlace,
+    venues: [
+      { id: "enter-quingCastleFirstFloorEntrance", labelKey: "destination.quingCastleFront.enter-quingCastleFirstFloorEntrance", locationId: "quingCastleFirstFloorEntrance", label: "クイング城に入る" },
     ],
     functionalNpcs: [],
     bystanderConversations: [],
@@ -910,12 +922,10 @@ const locationDefinitions: Record<string, LocationDefinition> = {
       },
       { id: "back-to-inn-from-park", labelKey: "destination.forestPark.back-to-inn-from-park", locationId: "quingTownInn", label: "宿屋へ" },
     ],
-    venues: [secludedPlace],
+    venues: [],
     functionalNpcs: [],
     bystanderConversations: [],
     objects: [
-      { id: "small-waterfall", name: "小さな滝", icon: "滝", dateInteraction: true },
-      { id: "park-bench", name: "木陰のベンチ", icon: "椅", dateInteraction: true },
       {
         id: "flower-bed",
         name: "花壇",
@@ -1075,6 +1085,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     bystanderConversations: [],
     objects: [
       { id: "light-meal-stall", name: "軽食屋台", icon: "屋台", source: { mapId: 22, eventId: 26, note: "軽食屋台" } },
+      { id: "boutique", name: "ブティック", icon: "服", dateInteraction: true, source: { mapId: 22, eventId: 12, note: "ブティック" } },
     ],
     sourceMapIds: [22],
   },
@@ -1250,8 +1261,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     functionalNpcs: [],
     bystanderConversations: [],
     objects: [
-      { id: "castle-flower-bed", name: "城の花壇", icon: "花", source: { mapId: 46, eventId: 11, note: "城の花壇" } },
-      { id: "castle-garden-flower-bed", name: "城の庭の花壇", icon: "花", source: { mapId: 46, eventId: 15, note: "城の庭の花壇" } },
+      { id: "castle-flower-bed", name: "城の花壇", icon: "花", dateInteraction: true, source: { mapId: 46, eventId: 11, note: "城の花壇／内容E15" } },
     ],
     sourceMapIds: [46],
   },
@@ -1276,7 +1286,8 @@ const locationDefinitions: Record<string, LocationDefinition> = {
         dateInteraction: true,
         source: { mapId: 49, eventId: 1, note: "噴水" },
       },
-      { id: "playground", name: "遊具", icon: "遊", dateInteraction: true, source: { mapId: 49, eventId: 33, note: "遊具" } },
+      { id: "playground-slide", name: "すべり台", icon: "遊", dateInteraction: true, source: { mapId: 49, eventId: 33, note: "遊具／V178=0" } },
+      { id: "playground-swing", name: "ブランコ", icon: "遊", dateInteraction: true, source: { mapId: 49, eventId: 35, note: "遊具／V178=1" } },
     ],
     sourceMapIds: [49],
   },
@@ -1353,7 +1364,10 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     ],
     functionalNpcs: [],
     bystanderConversations: [],
-    objects: [],
+    objects: [
+      { id: "equipment-shop", name: "装備屋", icon: "服", dateInteraction: true, source: { mapId: 57, eventId: 3, note: "装備屋" } },
+      { id: "weapon-shop", name: "武器屋", icon: "剣", dateInteraction: true, source: { mapId: 57, eventId: 4, note: "武器屋" } },
+    ],
     sourceMapIds: [57],
   },
   modanRoad: {
@@ -1509,7 +1523,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     venues: [],
     functionalNpcs: [],
     bystanderConversations: [],
-    objects: [],
+    objects: [{ id: "mixed-bath", name: "雪見露天風呂（混浴）", icon: "湯", dateInteraction: true, source: { mapId: 68, eventId: 20, note: "E20／21 入場→E29" } }],
     sourceMapIds: [68],
   },
   modanCitySouthGate: {
@@ -2178,6 +2192,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     atmosphere: "normal",
     spaceType: "private",
     travelDestinations: [
+      { id: "enter-reiloRoom", labelKey: "destination.reiloApartment.enter-reiloRoom", locationId: "reiloRoom", label: "レイロの部屋へ" },
       { id: "travel-to-cityHeightsFourthFloor", labelKey: "destination.reiloApartment.travel-to-cityHeightsFourthFloor", locationId: "cityHeightsFourthFloor", label: "外に出る" },
     ],
     venues: [],
@@ -2194,6 +2209,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     atmosphere: "normal",
     spaceType: "private",
     travelDestinations: [
+      { id: "enter-rylanRoom", labelKey: "destination.rylanApartment.enter-rylanRoom", locationId: "rylanRoom", label: "ライランの部屋へ" },
       { id: "travel-to-cityHeightsFourthFloor", labelKey: "destination.rylanApartment.travel-to-cityHeightsFourthFloor", locationId: "cityHeightsFourthFloor", label: "外に出る" },
     ],
     venues: [],
@@ -2210,6 +2226,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     atmosphere: "normal",
     spaceType: "private",
     travelDestinations: [
+      { id: "enter-rettaRoom", labelKey: "destination.rettaApartment.enter-rettaRoom", locationId: "rettaRoom", label: "レッタの部屋へ" },
       { id: "travel-to-cityHeightsFifthFloor", labelKey: "destination.rettaApartment.travel-to-cityHeightsFifthFloor", locationId: "cityHeightsFifthFloor", label: "外に出る" },
     ],
     venues: [],
@@ -2226,6 +2243,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     atmosphere: "normal",
     spaceType: "private",
     travelDestinations: [
+      { id: "enter-ethanRoom", labelKey: "destination.ethanApartment.enter-ethanRoom", locationId: "ethanRoom", label: "イーサンの部屋へ" },
       { id: "travel-to-cityHeightsSixthFloor", labelKey: "destination.ethanApartment.travel-to-cityHeightsSixthFloor", locationId: "cityHeightsSixthFloor", label: "外に出る" },
     ],
     venues: [],
@@ -2335,6 +2353,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     atmosphere: "normal",
     spaceType: "private",
     travelDestinations: [
+      { id: "enter-fonRoom", labelKey: "destination.fonApartment.enter-fonRoom", locationId: "fonRoom", label: "フォンの部屋へ" },
       { id: "travel-to-cityHeightsSecondFloor", labelKey: "destination.fonApartment.travel-to-cityHeightsSecondFloor", locationId: "cityHeightsSecondFloor", label: "外に出る" },
     ],
     venues: [],
@@ -2351,6 +2370,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     atmosphere: "normal",
     spaceType: "private",
     travelDestinations: [
+      { id: "enter-asukaRoom", labelKey: "destination.asukaApartment.enter-asukaRoom", locationId: "asukaRoom", label: "アスカの部屋へ" },
       { id: "travel-to-cityHeightsThirdFloor", labelKey: "destination.asukaApartment.travel-to-cityHeightsThirdFloor", locationId: "cityHeightsThirdFloor", label: "外に出る" },
     ],
     venues: [],
@@ -2367,6 +2387,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     atmosphere: "normal",
     spaceType: "private",
     travelDestinations: [
+      { id: "enter-suanRoom", labelKey: "destination.suanApartment.enter-suanRoom", locationId: "suanRoom", label: "スアンの部屋へ" },
       { id: "travel-to-cityHeightsThirdFloor", labelKey: "destination.suanApartment.travel-to-cityHeightsThirdFloor", locationId: "cityHeightsThirdFloor", label: "外に出る" },
     ],
     venues: [],
@@ -2429,6 +2450,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     atmosphere: "normal",
     spaceType: "private",
     travelDestinations: [
+      { id: "enter-marlRoom", labelKey: "destination.marlApartment.enter-marlRoom", locationId: "marlRoom", label: "マールの部屋へ" },
       { id: "travel-to-modanApartmentsSecondFloor", labelKey: "destination.marlApartment.travel-to-modanApartmentsSecondFloor", locationId: "modanApartmentsSecondFloor", label: "外に出る" },
     ],
     venues: [],
@@ -2445,6 +2467,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     atmosphere: "normal",
     spaceType: "private",
     travelDestinations: [
+      { id: "enter-pienRoom", labelKey: "destination.pienApartment.enter-pienRoom", locationId: "pienRoom", label: "ピエンの部屋へ" },
       { id: "travel-to-modanApartmentsSecondFloor", labelKey: "destination.pienApartment.travel-to-modanApartmentsSecondFloor", locationId: "modanApartmentsSecondFloor", label: "外に出る" },
     ],
     venues: [],
@@ -2461,6 +2484,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     atmosphere: "normal",
     spaceType: "private",
     travelDestinations: [
+      { id: "enter-charlieRoom", labelKey: "destination.charlieApartment.enter-charlieRoom", locationId: "charlieRoom", label: "チャーリーの部屋へ" },
       { id: "travel-to-modanApartmentsThirdFloor", labelKey: "destination.charlieApartment.travel-to-modanApartmentsThirdFloor", locationId: "modanApartmentsThirdFloor", label: "外に出る" },
     ],
     venues: [],
@@ -2477,6 +2501,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     atmosphere: "normal",
     spaceType: "private",
     travelDestinations: [
+      { id: "enter-yioRoom", labelKey: "destination.yioApartment.enter-yioRoom", locationId: "yioRoom", label: "イオの部屋へ" },
       { id: "travel-to-modanApartmentsFourthFloor", labelKey: "destination.yioApartment.travel-to-modanApartmentsFourthFloor", locationId: "modanApartmentsFourthFloor", label: "外に出る" },
     ],
     venues: [],
@@ -2493,6 +2518,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     atmosphere: "normal",
     spaceType: "private",
     travelDestinations: [
+      { id: "enter-giovanniRoom", labelKey: "destination.giovanniApartment.enter-giovanniRoom", locationId: "giovanniRoom", label: "ジョバンニの部屋へ" },
       { id: "travel-to-modanApartmentsFifthFloor", labelKey: "destination.giovanniApartment.travel-to-modanApartmentsFifthFloor", locationId: "modanApartmentsFifthFloor", label: "外に出る" },
     ],
     venues: [],
@@ -2509,6 +2535,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     atmosphere: "normal",
     spaceType: "private",
     travelDestinations: [
+      { id: "enter-danRoom", labelKey: "destination.danApartment.enter-danRoom", locationId: "danRoom", label: "ダンの部屋へ" },
       { id: "travel-to-modanApartmentsFifthFloor", labelKey: "destination.danApartment.travel-to-modanApartmentsFifthFloor", locationId: "modanApartmentsFifthFloor", label: "外に出る" },
     ],
     venues: [],
@@ -2684,6 +2711,8 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     atmosphere: "normal",
     spaceType: "private",
     travelDestinations: [
+      { id: "enter-yuaRoom", labelKey: "destination.haiyaHouse.enter-yuaRoom", locationId: "yuaRoom", label: "ユアの部屋へ" },
+      { id: "enter-haiyaRoom", labelKey: "destination.haiyaHouse.enter-haiyaRoom", locationId: "haiyaRoom", label: "ハイヤの部屋へ" },
       { id: "travel-to-portTownDocks", labelKey: "destination.haiyaHouse.travel-to-portTownDocks", locationId: "portTownDocks", label: "外に出る" },
     ],
     venues: [],
@@ -2827,6 +2856,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     atmosphere: "normal",
     spaceType: "private",
     travelDestinations: [
+      { id: "enter-didiRoom", labelKey: "destination.didiHouse.enter-didiRoom", locationId: "didiRoom", label: "ディディの部屋へ" },
       { id: "travel-to-demonfolkVillageSquare", labelKey: "destination.didiHouse.travel-to-demonfolkVillageSquare", locationId: "demonfolkVillageSquare", label: "外に出る" },
     ],
     venues: [],
@@ -2843,6 +2873,7 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     atmosphere: "normal",
     spaceType: "private",
     travelDestinations: [
+      { id: "enter-jaoRoom", labelKey: "destination.jaoHouse.enter-jaoRoom", locationId: "jaoRoom", label: "ジャオの部屋へ" },
       { id: "travel-to-demonfolkVillageSquare", labelKey: "destination.jaoHouse.travel-to-demonfolkVillageSquare", locationId: "demonfolkVillageSquare", label: "外に出る" },
     ],
     venues: [],
@@ -2866,6 +2897,286 @@ const locationDefinitions: Record<string, LocationDefinition> = {
     bystanderConversations: [],
     objects: [],
     sourceMapIds: [188],
+  },
+  maitRoom: {
+    id: "maitRoom",
+    name: "マイトの部屋",
+    unrecognizedDisplay: { characterId: "03", name: "部屋" },
+    banner: placeholder,
+    atmosphere: "normal",
+    spaceType: "private",
+    travelDestinations: [{ id: "leave-room", labelKey: "destination.maitRoom.leave-room", locationId: "maitHome", label: "部屋を出る" }],
+    venues: [],
+    functionalNpcs: [],
+    bystanderConversations: [],
+    objects: [],
+    sourceMapIds: [],
+  },
+  keithRoom: {
+    id: "keithRoom",
+    name: "キースの部屋",
+    unrecognizedDisplay: { characterId: "04", name: "部屋" },
+    banner: placeholder,
+    atmosphere: "normal",
+    spaceType: "private",
+    travelDestinations: [{ id: "leave-room", labelKey: "destination.keithRoom.leave-room", locationId: "keithHouse", label: "部屋を出る" }],
+    venues: [],
+    functionalNpcs: [],
+    bystanderConversations: [],
+    objects: [],
+    sourceMapIds: [],
+  },
+  cocoRoom: {
+    id: "cocoRoom",
+    name: "ココの部屋",
+    unrecognizedDisplay: { characterId: "42", name: "部屋" },
+    banner: placeholder,
+    atmosphere: "normal",
+    spaceType: "private",
+    travelDestinations: [{ id: "leave-room", labelKey: "destination.cocoRoom.leave-room", locationId: "cocoHouse", label: "部屋を出る" }],
+    venues: [],
+    functionalNpcs: [],
+    bystanderConversations: [],
+    objects: [],
+    sourceMapIds: [],
+  },
+  reiloRoom: {
+    id: "reiloRoom",
+    name: "レイロの部屋",
+    unrecognizedDisplay: { characterId: "19", name: "部屋" },
+    banner: placeholder,
+    atmosphere: "normal",
+    spaceType: "private",
+    travelDestinations: [{ id: "leave-room", labelKey: "destination.reiloRoom.leave-room", locationId: "reiloApartment", label: "部屋を出る" }],
+    venues: [],
+    functionalNpcs: [],
+    bystanderConversations: [],
+    objects: [],
+    sourceMapIds: [],
+  },
+  rylanRoom: {
+    id: "rylanRoom",
+    name: "ライランの部屋",
+    unrecognizedDisplay: { characterId: "21", name: "部屋" },
+    banner: placeholder,
+    atmosphere: "normal",
+    spaceType: "private",
+    travelDestinations: [{ id: "leave-room", labelKey: "destination.rylanRoom.leave-room", locationId: "rylanApartment", label: "部屋を出る" }],
+    venues: [],
+    functionalNpcs: [],
+    bystanderConversations: [],
+    objects: [],
+    sourceMapIds: [],
+  },
+  rettaRoom: {
+    id: "rettaRoom",
+    name: "レッタの部屋",
+    unrecognizedDisplay: { characterId: "26", name: "部屋" },
+    banner: placeholder,
+    atmosphere: "normal",
+    spaceType: "private",
+    travelDestinations: [{ id: "leave-room", labelKey: "destination.rettaRoom.leave-room", locationId: "rettaApartment", label: "部屋を出る" }],
+    venues: [],
+    functionalNpcs: [],
+    bystanderConversations: [],
+    objects: [],
+    sourceMapIds: [],
+  },
+  ethanRoom: {
+    id: "ethanRoom",
+    name: "イーサンの部屋",
+    unrecognizedDisplay: { characterId: "22", name: "部屋" },
+    banner: placeholder,
+    atmosphere: "normal",
+    spaceType: "private",
+    travelDestinations: [{ id: "leave-room", labelKey: "destination.ethanRoom.leave-room", locationId: "ethanApartment", label: "部屋を出る" }],
+    venues: [],
+    functionalNpcs: [],
+    bystanderConversations: [],
+    objects: [],
+    sourceMapIds: [],
+  },
+  fonRoom: {
+    id: "fonRoom",
+    name: "フォンの部屋",
+    unrecognizedDisplay: { characterId: "35", name: "部屋" },
+    banner: placeholder,
+    atmosphere: "normal",
+    spaceType: "private",
+    travelDestinations: [{ id: "leave-room", labelKey: "destination.fonRoom.leave-room", locationId: "fonApartment", label: "部屋を出る" }],
+    venues: [],
+    functionalNpcs: [],
+    bystanderConversations: [],
+    objects: [],
+    sourceMapIds: [],
+  },
+  asukaRoom: {
+    id: "asukaRoom",
+    name: "アスカの部屋",
+    unrecognizedDisplay: { characterId: "31", name: "部屋" },
+    banner: placeholder,
+    atmosphere: "normal",
+    spaceType: "private",
+    travelDestinations: [{ id: "leave-room", labelKey: "destination.asukaRoom.leave-room", locationId: "asukaApartment", label: "部屋を出る" }],
+    venues: [],
+    functionalNpcs: [],
+    bystanderConversations: [],
+    objects: [],
+    sourceMapIds: [],
+  },
+  suanRoom: {
+    id: "suanRoom",
+    name: "スアンの部屋",
+    unrecognizedDisplay: { characterId: "38", name: "部屋" },
+    banner: placeholder,
+    atmosphere: "normal",
+    spaceType: "private",
+    travelDestinations: [{ id: "leave-room", labelKey: "destination.suanRoom.leave-room", locationId: "suanApartment", label: "部屋を出る" }],
+    venues: [],
+    functionalNpcs: [],
+    bystanderConversations: [],
+    objects: [],
+    sourceMapIds: [],
+  },
+  marlRoom: {
+    id: "marlRoom",
+    name: "マールの部屋",
+    unrecognizedDisplay: { characterId: "20", name: "部屋" },
+    banner: placeholder,
+    atmosphere: "normal",
+    spaceType: "private",
+    travelDestinations: [{ id: "leave-room", labelKey: "destination.marlRoom.leave-room", locationId: "marlApartment", label: "部屋を出る" }],
+    venues: [],
+    functionalNpcs: [],
+    bystanderConversations: [],
+    objects: [],
+    sourceMapIds: [],
+  },
+  pienRoom: {
+    id: "pienRoom",
+    name: "ピエンの部屋",
+    unrecognizedDisplay: { characterId: "29", name: "部屋" },
+    banner: placeholder,
+    atmosphere: "normal",
+    spaceType: "private",
+    travelDestinations: [{ id: "leave-room", labelKey: "destination.pienRoom.leave-room", locationId: "pienApartment", label: "部屋を出る" }],
+    venues: [],
+    functionalNpcs: [],
+    bystanderConversations: [],
+    objects: [],
+    sourceMapIds: [],
+  },
+  charlieRoom: {
+    id: "charlieRoom",
+    name: "チャーリーの部屋",
+    unrecognizedDisplay: { characterId: "32", name: "部屋" },
+    banner: placeholder,
+    atmosphere: "normal",
+    spaceType: "private",
+    travelDestinations: [{ id: "leave-room", labelKey: "destination.charlieRoom.leave-room", locationId: "charlieApartment", label: "部屋を出る" }],
+    venues: [],
+    functionalNpcs: [],
+    bystanderConversations: [],
+    objects: [],
+    sourceMapIds: [],
+  },
+  yioRoom: {
+    id: "yioRoom",
+    name: "イオの部屋",
+    unrecognizedDisplay: { characterId: "24", name: "部屋" },
+    banner: placeholder,
+    atmosphere: "normal",
+    spaceType: "private",
+    travelDestinations: [{ id: "leave-room", labelKey: "destination.yioRoom.leave-room", locationId: "yioApartment", label: "部屋を出る" }],
+    venues: [],
+    functionalNpcs: [],
+    bystanderConversations: [],
+    objects: [],
+    sourceMapIds: [],
+  },
+  giovanniRoom: {
+    id: "giovanniRoom",
+    name: "ジョバンニの部屋",
+    unrecognizedDisplay: { characterId: "25", name: "部屋" },
+    banner: placeholder,
+    atmosphere: "normal",
+    spaceType: "private",
+    travelDestinations: [{ id: "leave-room", labelKey: "destination.giovanniRoom.leave-room", locationId: "giovanniApartment", label: "部屋を出る" }],
+    venues: [],
+    functionalNpcs: [],
+    bystanderConversations: [],
+    objects: [],
+    sourceMapIds: [],
+  },
+  danRoom: {
+    id: "danRoom",
+    name: "ダンの部屋",
+    unrecognizedDisplay: { characterId: "23", name: "部屋" },
+    banner: placeholder,
+    atmosphere: "normal",
+    spaceType: "private",
+    travelDestinations: [{ id: "leave-room", labelKey: "destination.danRoom.leave-room", locationId: "danApartment", label: "部屋を出る" }],
+    venues: [],
+    functionalNpcs: [],
+    bystanderConversations: [],
+    objects: [],
+    sourceMapIds: [],
+  },
+  haiyaRoom: {
+    id: "haiyaRoom",
+    name: "ハイヤの部屋",
+    unrecognizedDisplay: { characterId: "36", name: "部屋" },
+    banner: placeholder,
+    atmosphere: "normal",
+    spaceType: "private",
+    travelDestinations: [{ id: "leave-room", labelKey: "destination.haiyaRoom.leave-room", locationId: "haiyaHouse", label: "部屋を出る" }],
+    venues: [],
+    functionalNpcs: [],
+    bystanderConversations: [],
+    objects: [],
+    sourceMapIds: [],
+  },
+  yuaRoom: {
+    id: "yuaRoom",
+    name: "ユアの部屋",
+    unrecognizedDisplay: { characterId: "37", name: "部屋" },
+    banner: placeholder,
+    atmosphere: "normal",
+    spaceType: "private",
+    travelDestinations: [{ id: "leave-room", labelKey: "destination.yuaRoom.leave-room", locationId: "haiyaHouse", label: "部屋を出る" }],
+    venues: [],
+    functionalNpcs: [],
+    bystanderConversations: [],
+    objects: [],
+    sourceMapIds: [],
+  },
+  didiRoom: {
+    id: "didiRoom",
+    name: "ディディの部屋",
+    unrecognizedDisplay: { characterId: "40", name: "部屋" },
+    banner: placeholder,
+    atmosphere: "normal",
+    spaceType: "private",
+    travelDestinations: [{ id: "leave-room", labelKey: "destination.didiRoom.leave-room", locationId: "didiHouse", label: "部屋を出る" }],
+    venues: [],
+    functionalNpcs: [],
+    bystanderConversations: [],
+    objects: [],
+    sourceMapIds: [],
+  },
+  jaoRoom: {
+    id: "jaoRoom",
+    name: "ジャオの部屋",
+    unrecognizedDisplay: { characterId: "44", name: "部屋" },
+    banner: placeholder,
+    atmosphere: "normal",
+    spaceType: "private",
+    travelDestinations: [{ id: "leave-room", labelKey: "destination.jaoRoom.leave-room", locationId: "jaoHouse", label: "部屋を出る" }],
+    venues: [],
+    functionalNpcs: [],
+    bystanderConversations: [],
+    objects: [],
+    sourceMapIds: [],
   },
 };
 

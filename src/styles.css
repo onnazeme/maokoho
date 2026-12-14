@@ -573,7 +573,7 @@ button {
 
 .developer-editor-tabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 1px;
   background: #cfc0c7;
 }
@@ -760,6 +760,35 @@ button {
   resize: vertical;
 }
 
+.developer-text-entry > label {
+  display: grid;
+  gap: 4px;
+}
+
+.developer-portrait-fields {
+  display: grid;
+  gap: 6px;
+}
+
+.developer-portrait-previews,
+.developer-portrait-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.developer-portrait-previews figure {
+  margin: 0;
+}
+
+.developer-portrait-previews img {
+  display: block;
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+
 .developer-bystander-editor {
   display: grid;
   min-height: 0;
@@ -891,6 +920,40 @@ button {
   background: linear-gradient(90deg, rgb(17 12 20 / 84%), rgb(17 12 20 / 20%));
 }
 
+.location-banner-isolated .banner-shade {
+  background: linear-gradient(to bottom, #000, transparent);
+}
+
+/* Exploration labels can be longer than formal dialogue choices. */
+.magic-menu .dialogue-choice-grid {
+  grid-auto-rows: minmax(44px, auto);
+}
+
+.magic-menu .dialogue-choice-grid button {
+  max-height: none;
+  padding-block: 8px;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+
+.magic-menu .dialogue-choice-grid button:disabled {
+  background: #eee9ec;
+  color: #584b54;
+  opacity: 1;
+  filter: none;
+}
+
+.portrait-card.date-companion-card {
+  background: #f8dce7;
+  color: #402632;
+  border-color: #c68fa7;
+}
+
+.portrait-card.date-companion-card:hover,
+.portrait-card.date-companion-card:focus-visible {
+  background: #f3c9db;
+}
+
 .location-title {
   position: absolute;
   left: 16px;
@@ -950,6 +1013,76 @@ button {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 9px;
+}
+
+.developer-destination-editor {
+  display: grid;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.developer-destination-editor > header {
+  padding: 12px 14px 6px;
+}
+
+.developer-destination-editor h3,
+.developer-destination-editor h4,
+.developer-destination-editor p {
+  margin: 0;
+}
+
+.developer-destination-editor > header p,
+.developer-destination-item small {
+  color: #766c74;
+  font-size: 0.7rem;
+}
+
+.developer-destination-columns {
+  display: grid;
+  min-height: 0;
+  gap: 10px;
+  overflow-y: auto;
+  padding: 8px 14px 16px;
+}
+
+.developer-destination-columns > section {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  padding: 10px;
+  border: 1px solid #d9d2d6;
+  border-radius: 9px;
+}
+
+.developer-destination-item {
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 7px;
+  background: #f7f3f5;
+}
+
+.developer-destination-item label {
+  display: grid;
+  gap: 3px;
+}
+
+.developer-destination-item label span {
+  color: #766c74;
+  font-family: monospace;
+  font-size: 0.66rem;
+}
+
+.developer-destination-item input,
+.developer-destination-item select {
+  min-width: 0;
+  min-height: 34px;
+}
+
+.developer-destination-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36px 36px;
+  gap: 5px;
 }
 
 .section-heading {
@@ -1090,6 +1223,15 @@ button {
   color: #776d75;
 }
 
+.magic-search-feedback {
+  white-space: pre-line;
+}
+
+.dialogue-box-inert {
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .magic-menu .cancel {
   justify-content: center;
   background: transparent;
@@ -1208,6 +1350,16 @@ button {
   background: color-mix(in srgb, var(--mood-surface) 76%, #fff);
   color: #716770;
   font-size: 0.9rem;
+}
+
+.object-card button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
 .object-icon {
@@ -1830,6 +1982,10 @@ button:focus-visible {
   overflow-x: hidden;
   overflow-y: auto;
   color: var(--mood-deep);
+  cursor: default;
+}
+
+.dialogue-screen.is-advance-enabled {
   cursor: pointer;
 }
 
@@ -1852,12 +2008,63 @@ button:focus-visible {
 
 .dialogue-portrait-face {
   display: block;
+  position: relative;
   width: 100%;
   height: 100%;
   border-radius: 10px;
   background-color: rgb(255 255 255 / 5%);
   background-repeat: no-repeat;
   box-shadow: 0 12px 30px rgb(0 0 0 / 18%);
+}
+
+.conversation-ending-portrait {
+  object-fit: cover;
+}
+
+.interactive-conversation-portrait.is-touch-enabled {
+  outline: 2px solid color-mix(in srgb, var(--mood-main) 76%, #fffaf0);
+  outline-offset: 3px;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--mood-main) 44%, transparent),
+    0 0 16px color-mix(in srgb, var(--mood-main) 24%, transparent),
+    0 12px 30px rgb(0 0 0 / 18%);
+  cursor: pointer;
+  touch-action: none;
+}
+
+.portrait-touch-candidate {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  left: calc(100% + 10px);
+  width: min(
+    118px,
+    max(24px, calc((min(100vw, 460px) - var(--dialogue-portrait-size)) / 2 - 18px))
+  );
+  min-width: 0;
+  padding: 8px 5px;
+  border: 1px solid color-mix(in srgb, var(--mood-main) 58%, #d5cdd2);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--mood-surface) 94%, transparent);
+  box-shadow: 0 7px 18px rgb(0 0 0 / 18%);
+  color: var(--mood-deep);
+  font-size: clamp(0.72rem, 3.2vw, 0.88rem);
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  cursor: pointer;
+  touch-action: manipulation;
+  transform: translateY(-50%);
+}
+
+.portrait-touch-candidate:disabled {
+  border-color: color-mix(in srgb, #8e858c 42%, #d5cdd2);
+  background: color-mix(in srgb, #b8afb5 20%, var(--mood-surface));
+  color: #91878e;
+  cursor: not-allowed;
+  opacity: 0.68;
+  filter: grayscale(0.45);
 }
 
 .dialogue-speaker {
@@ -1894,7 +2101,7 @@ button:focus-visible {
   background: rgb(255 252 246 / 88%);
   box-shadow: none;
   color: var(--mood-deep);
-  cursor: pointer;
+  cursor: inherit;
 }
 
 .dialogue-text {
@@ -1915,13 +2122,30 @@ button:focus-visible {
 .dialogue-text .event-page-line {
   display: block;
   width: auto;
-  max-width: 100%;
+  max-width: none;
   padding: 0;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
-  white-space: pre-wrap;
+  overflow-wrap: normal;
+  white-space: nowrap;
   word-break: keep-all;
+}
+
+.system-message .dialogue-box {
+  border: 1px solid color-mix(in srgb, var(--mood-deep) 22%, transparent);
+  border-radius: 5px;
+  background: rgb(248 246 240 / 96%);
+}
+
+.system-message .dialogue-text {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.system-message-center .dialogue-text {
+  align-items: center;
+  text-align: center;
 }
 
 .event-text-red-bold {
@@ -2005,14 +2229,14 @@ button:focus-visible {
   max-height: var(--dialogue-choice-row-height);
   align-items: center;
   justify-content: center;
-  padding: 5px 10px;
+  padding: 2px 10px;
   border: 1px solid color-mix(in srgb, var(--mood-main) 34%, #d5cdd2);
   border-radius: 8px;
   background: var(--mood-surface);
   color: var(--mood-deep);
   overflow: hidden;
   text-align: center;
-  line-height: 1.3;
+  line-height: 1.2;
   white-space: pre-line;
   text-overflow: ellipsis;
   cursor: pointer;
@@ -2026,6 +2250,15 @@ button:focus-visible {
   cursor: not-allowed;
   opacity: 0.62;
   filter: grayscale(0.45);
+}
+
+.dialogue-choice-fit {
+  container-type: inline-size;
+}
+
+.dialogue-choice-fit > span {
+  white-space: pre;
+  font-size: min(1em, calc(100cqi / var(--choice-longest-line)));
 }
 
 .conversation-dialogue,
@@ -2094,6 +2327,15 @@ button:focus-visible {
 @media (max-width: 359px) {
   .dialogue-choices {
     padding-inline: 10px;
+  }
+}
+
+@media (max-width: 419px) {
+  .dialogue-box {
+    right: 4px;
+    left: 4px;
+    width: calc(100% - 8px);
+    padding-inline: 4px;
   }
 }
 

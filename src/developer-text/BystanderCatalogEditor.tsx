@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   getBystanderConversationsForLocation,
   meetsBystanderCondition,
+  type BystanderFlowContext,
 } from "../game/bystanders";
 import type {
   BystanderCondition,
@@ -17,6 +18,7 @@ import { WorldPresence } from "../game/worldPresence";
 interface Props {
   location: LocationDefinition;
   gameState: GameState;
+  flow?: BystanderFlowContext;
 }
 
 interface DraftConversation {
@@ -38,6 +40,8 @@ function isConditionShape(condition: unknown): condition is BystanderCondition {
   if (!condition || typeof condition !== "object" || !("kind" in condition)) return false;
   const value = condition as Record<string, unknown>;
   if (value.kind === "always" || value.kind === "never") return true;
+  if (value.kind === "companion") return Array.isArray(value.characterIds) && value.characterIds.length > 0;
+  if (value.kind === "bystanderLatch") return typeof value.sourceId === "string" && typeof value.active === "boolean";
   if (value.kind === "all" || value.kind === "any") {
     return Array.isArray(value.conditions) && value.conditions.every(isConditionShape);
   }
@@ -76,7 +80,7 @@ async function saveLocationItems(
   if (!response.ok) throw new Error(payload.error || "保存に失敗しました。");
 }
 
-export default function BystanderCatalogEditor({ location, gameState }: Props) {
+export default function BystanderCatalogEditor({ location, gameState, flow = {} }: Props) {
   const sourceItems = useMemo(
     () => getBystanderConversationsForLocation(location.id),
     [location.id],
@@ -283,7 +287,7 @@ state: { "kind": "stateValue", "path": ["storyProgress", "worldEvents", "flagNam
           {items.map((item, itemIndex) => {
             const parsed = parseCondition(item);
             const eligible = parsed
-              ? meetsBystanderCondition(parsed, gameState, clock, presence)
+              ? meetsBystanderCondition(parsed, gameState, clock, presence, undefined, flow)
               : false;
             return (
               <section className={`developer-bystander-item ${eligible ? "is-eligible" : "is-ineligible"}`} key={item.id}>

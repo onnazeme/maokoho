@@ -1,6 +1,7 @@
 import { characterScheduleDefinitions } from "../content/characters/scheduleRegistry";
 import { getCharacterDialogue } from "../content/characters/interactionRegistry";
-import { busyContactChoices, sleepContactChoices } from "../content/contactApproaches";
+import { sleepContactChoices } from "../content/contactApproaches";
+import { charmContactChoice, characterMagicPage } from "./characterMagicEvents";
 import { DEFAULT_PROTAGONIST_NAME } from "../config/gameDefaults";
 import { resolveCharacterPlacement, resolveEffectiveAllegiance } from "./schedule";
 import { getWorldClockFromState } from "./time";
@@ -77,6 +78,7 @@ export function createSleepContactEvent(
               return target.relationship.charmed ? "wake-accepted" : "wake-refused";
             },
           },
+          sleepContactChoices.force,
           { ...sleepContactChoices.leave, endReason: "declined" },
         ],
       },
@@ -85,10 +87,12 @@ export function createSleepContactEvent(
         onEnterEffects: [{ type: "adjustRelationship", characterId, stat: "affection", delta: -4 }],
         choices: [
           { ...sleepContactChoices.apologize, nextNodeId: "apologized" },
-          busyContactChoices.charm,
+          charmContactChoice(state, characterId, "sleep", "wake-charmed"),
+          sleepContactChoices.force,
         ],
       },
       apologized: { id: "apologized", pages: [sleep.apologized], endReason: "declined" },
+      "wake-charmed": { id: "wake-charmed", pages: [characterMagicPage(state, characterId, "charm", 5)], onEnterEffects: talkedEffects, startConversation: true },
       "wake-accepted": { id: "wake-accepted", pages: [acceptedPage], onEnterEffects: talkedEffects, startConversation: true },
       "wake-servant": {
         id: "wake-servant", pages: [acceptedPage], startConversation: true,

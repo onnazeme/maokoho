@@ -1,5 +1,6 @@
 import {
   withDeveloperTextSources,
+  commonDialogueSource,
   type CharacterDialogueSourceOwner,
   type DialoguePageContent,
   type DialogueTextSource,
@@ -9,6 +10,27 @@ import { applyRelationshipDelta, type GameState } from "./state";
 import { characterScheduleDefinitions } from "../content/characters/scheduleRegistry";
 import { resolveScheduleSlot } from "./schedule";
 import { getWorldClockFromState } from "./time";
+import { CommonConversationDialogue } from "../content/commonDialogue";
+import { narrationPage } from "../content/characters/page";
+import { characterCatalog } from "./characterCatalog";
+
+/** CE45 preserves the preceding portrait while presenting its separate common narration. */
+export function angryDeparturePage(characterId: string, portraitExpression?: number): DialoguePageContent {
+  const source = commonDialogueSource(CommonConversationDialogue.developerTextOwner,
+    CommonConversationDialogue, CommonConversationDialogue.angryDeparture, "怒りによる離場");
+  const lines = CommonConversationDialogue.angryDeparture.map((line) => line.replaceAll("{{target}}", characterCatalog[characterId].name));
+  return withDeveloperTextSources({ ...narrationPage(lines), speaker: "", portraitExpression }, source ? [source] : []);
+}
+
+/** CE45 cmd8–23: the only currently enabled branch; no turn cost or extra dialogue. */
+export function completeAngryDeparture(gameState: GameState, characterId: string): GameState {
+  const character = gameState.characters[characterId];
+  if (!character) throw new Error(`Unknown characterId: ${characterId}`);
+  return { ...gameState, characters: { ...gameState.characters, [characterId]: {
+    ...character,
+    relationship: { ...character.relationship, avoidsProtagonist: true },
+  } } };
+}
 
 /** CE20 adds 12 quarter-hour turns to V48 after a successful retention. */
 export const DEPARTURE_EXTENSION_TURNS = 12;
@@ -29,10 +51,11 @@ export interface CharacterDepartureDialogue {
   readonly farewell: DialoguePageContent;
   readonly retainAccepted: DialoguePageContent;
   readonly retainRefused: DialoguePageContent;
+  readonly extensionEnded: DialoguePageContent;
 }
 
 export type DepartureReason = "otherDestination" | "returnHome" | "goOut" | "work" | "sleep" | "school";
-export type DepartureDialogueKey = "farewell" | "retainAccepted" | "retainRefused";
+export type DepartureDialogueKey = "farewell" | "retainAccepted" | "retainRefused" | "extensionEnded";
 
 export function resolveDepartureDialoguePage(
   dialogue: CharacterDepartureDialogue,
@@ -78,6 +101,53 @@ export function resolveScheduleDepartureReason(
 export function canOfferDepartureChoice(gameState: GameState, characterId: string) {
   return !gameState.characters[characterId]?.relationship.charmed
     && !gameState.characters[characterId]?.relationship.allegiance?.includes("player");
+}
+
+export type DepartureBoundaryDecision =
+  | { readonly kind: "offer"; readonly reason: DepartureReason }
+  | { readonly kind: "finalChoice"; readonly reason: DepartureReason }
+  | { readonly kind: "continueExempt"; readonly extensionEndsAtTurn: number }
+  | null;
+
+/**
+ * CE19 → CE20 departure priority. State29 means the current contact has
+ * already been retained once, so later schedule changes cannot create a new
+ * first-retention offer. Charm/servant targets keep CE19's automatic
+ * twelve-turn postponement while that exception remains active.
+ */
+export function resolveDepartureBoundary(
+  gameState: GameState,
+  characterId: string,
+  options: {
+    readonly extended: boolean;
+    readonly departureReason?: DepartureReason;
+    readonly extensionEndsAtTurn?: number;
+    readonly scheduleReason: DepartureReason | null;
+  },
+): DepartureBoundaryDecision {
+  const canLeaveNormally = canOfferDepartureChoice(gameState, characterId);
+  if (options.extended) {
+    const expired = options.extensionEndsAtTurn === undefined
+      || hasDepartureExtensionExpired(gameState.world.totalTurns, options.extensionEndsAtTurn);
+    if (!expired) return null;
+    if (canLeaveNormally) {
+      return {
+        kind: "finalChoice",
+        reason: options.departureReason ?? options.scheduleReason ?? "otherDestination",
+      };
+    }
+    const previousDeadline = options.extensionEndsAtTurn ?? gameState.world.totalTurns;
+    const elapsedIntervals = Math.floor(
+      Math.max(0, gameState.world.totalTurns - previousDeadline) / DEPARTURE_EXTENSION_TURNS,
+    ) + 1;
+    return {
+      kind: "continueExempt",
+      extensionEndsAtTurn: previousDeadline + elapsedIntervals * DEPARTURE_EXTENSION_TURNS,
+    };
+  }
+  return options.scheduleReason !== null && canLeaveNormally
+    ? { kind: "offer", reason: options.scheduleReason }
+    : null;
 }
 
 /** CE19: an ordinary conversation is interrupted when the target has left the source location. */

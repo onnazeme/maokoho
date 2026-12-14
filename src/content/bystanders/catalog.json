@@ -182,13 +182,13 @@
         "turns": [
           {
             "speaker": "魔族の女",
-            "text": "なぁ、疲れたろ？ちょっとあそこで休んでいかない？大丈夫大丈夫！　何もしないから！　絶対！",
+            "text": "なぁ、疲れたろ？　ちょっとあそこで休んでいかない？　大丈夫大丈夫！　何もしないから！　絶対！",
             "speakerKey": "bystander.bystander-002.turn.0.speaker",
             "textKey": "bystander.bystander-002.turn.0.text"
           },
           {
             "speaker": "魔族の男",
-            "text": "えぇ……？　本当に、変なことしない？どうしようかな……。",
+            "text": "えぇ……？　本当に、変なことしない？　どうしようかな……。",
             "speakerKey": "bystander.bystander-002.turn.1.speaker",
             "textKey": "bystander.bystander-002.turn.1.text"
           }
@@ -239,7 +239,7 @@
         "turns": [
           {
             "speaker": "町民の婆さん",
-            "text": "大昔のクイング地方の人は魔族と敵対していて、何度も戦いが繰り広げられたそうだ。今は和解して、すごく平和だけどね。",
+            "text": "大昔のクイング地方の人々は魔族と敵対していて、何度も戦いが繰り広げられたそうだ。今は和解して、すごく平和だけどね。",
             "speakerKey": "bystander.bystander-010.turn.0.speaker",
             "textKey": "bystander.bystander-010.turn.0.text"
           }
@@ -2683,15 +2683,30 @@
           "kind": "all",
           "conditions": [
             {
-              "kind": "timeBand",
-              "operator": "in",
-              "timeBands": [
-                "06-09",
-                "09-12",
-                "12-15",
-                "15-18",
-                "18-21"
+              "kind": "all",
+              "conditions": [
+                {
+                  "kind": "timeBand",
+                  "operator": "in",
+                  "timeBands": [
+                    "06-09",
+                    "09-12",
+                    "12-15",
+                    "15-18",
+                    "18-21"
+                  ]
+                }
               ]
+            },
+            {
+              "kind": "not",
+              "condition": {
+                "kind": "companion",
+                "characterIds": [
+                  "04",
+                  "07"
+                ]
+              }
             }
           ]
         },
@@ -2716,21 +2731,36 @@
           "kind": "all",
           "conditions": [
             {
-              "kind": "timeBand",
-              "operator": "in",
-              "timeBands": [
-                "06-09",
-                "09-12",
-                "12-15",
-                "15-18",
-                "18-21"
+              "kind": "all",
+              "conditions": [
+                {
+                  "kind": "timeBand",
+                  "operator": "in",
+                  "timeBands": [
+                    "06-09",
+                    "09-12",
+                    "12-15",
+                    "15-18",
+                    "18-21"
+                  ]
+                },
+                {
+                  "kind": "characterExistence",
+                  "characterId": "04",
+                  "operator": "equals",
+                  "value": "eliminated"
+                }
               ]
             },
             {
-              "kind": "characterExistence",
-              "characterId": "04",
-              "operator": "equals",
-              "value": "eliminated"
+              "kind": "not",
+              "condition": {
+                "kind": "companion",
+                "characterIds": [
+                  "04",
+                  "07"
+                ]
+              }
             }
           ]
         },
@@ -2755,21 +2785,36 @@
           "kind": "all",
           "conditions": [
             {
-              "kind": "timeBand",
-              "operator": "in",
-              "timeBands": [
-                "06-09",
-                "09-12",
-                "12-15",
-                "15-18",
-                "18-21"
+              "kind": "all",
+              "conditions": [
+                {
+                  "kind": "timeBand",
+                  "operator": "in",
+                  "timeBands": [
+                    "06-09",
+                    "09-12",
+                    "12-15",
+                    "15-18",
+                    "18-21"
+                  ]
+                },
+                {
+                  "kind": "characterExistence",
+                  "characterId": "04",
+                  "operator": "notEquals",
+                  "value": "eliminated"
+                }
               ]
             },
             {
-              "kind": "characterExistence",
-              "characterId": "04",
-              "operator": "notEquals",
-              "value": "eliminated"
+              "kind": "not",
+              "condition": {
+                "kind": "companion",
+                "characterIds": [
+                  "04",
+                  "07"
+                ]
+              }
             }
           ]
         },
@@ -2794,15 +2839,30 @@
           "kind": "all",
           "conditions": [
             {
-              "kind": "timeBand",
-              "operator": "in",
-              "timeBands": [
-                "06-09",
-                "09-12",
-                "12-15",
-                "15-18",
-                "18-21"
+              "kind": "all",
+              "conditions": [
+                {
+                  "kind": "timeBand",
+                  "operator": "in",
+                  "timeBands": [
+                    "06-09",
+                    "09-12",
+                    "12-15",
+                    "15-18",
+                    "18-21"
+                  ]
+                }
               ]
+            },
+            {
+              "kind": "not",
+              "condition": {
+                "kind": "companion",
+                "characterIds": [
+                  "04",
+                  "07"
+                ]
+              }
             }
           ]
         },
@@ -2827,21 +2887,36 @@
           "kind": "all",
           "conditions": [
             {
-              "kind": "timeBand",
-              "operator": "in",
-              "timeBands": [
-                "06-09",
-                "09-12",
-                "12-15",
-                "15-18",
-                "18-21"
+              "kind": "all",
+              "conditions": [
+                {
+                  "kind": "timeBand",
+                  "operator": "in",
+                  "timeBands": [
+                    "06-09",
+                    "09-12",
+                    "12-15",
+                    "15-18",
+                    "18-21"
+                  ]
+                },
+                {
+                  "kind": "characterExistence",
+                  "characterId": "04",
+                  "operator": "equals",
+                  "value": "eliminated"
+                }
               ]
             },
             {
-              "kind": "characterExistence",
-              "characterId": "04",
-              "operator": "equals",
-              "value": "eliminated"
+              "kind": "not",
+              "condition": {
+                "kind": "companion",
+                "characterIds": [
+                  "04",
+                  "07"
+                ]
+              }
             }
           ]
         },
@@ -2866,21 +2941,36 @@
           "kind": "all",
           "conditions": [
             {
-              "kind": "timeBand",
-              "operator": "in",
-              "timeBands": [
-                "06-09",
-                "09-12",
-                "12-15",
-                "15-18",
-                "18-21"
+              "kind": "all",
+              "conditions": [
+                {
+                  "kind": "timeBand",
+                  "operator": "in",
+                  "timeBands": [
+                    "06-09",
+                    "09-12",
+                    "12-15",
+                    "15-18",
+                    "18-21"
+                  ]
+                },
+                {
+                  "kind": "characterExistence",
+                  "characterId": "04",
+                  "operator": "notEquals",
+                  "value": "eliminated"
+                }
               ]
             },
             {
-              "kind": "characterExistence",
-              "characterId": "04",
-              "operator": "notEquals",
-              "value": "eliminated"
+              "kind": "not",
+              "condition": {
+                "kind": "companion",
+                "characterIds": [
+                  "04",
+                  "07"
+                ]
+              }
             }
           ]
         },
@@ -3064,6 +3154,270 @@
             "text": "おおっ、さすが隊長！　よっ！　女の中の女！",
             "speakerKey": "bystander.bystander-104.turn.1.speaker",
             "textKey": "bystander.bystander-104.turn.1.text"
+          }
+        ]
+      },
+      {
+        "id": "bystander-9a4102c9049c898d",
+        "when": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "timeBand",
+              "operator": "in",
+              "timeBands": [
+                "06-09",
+                "09-12",
+                "12-15",
+                "15-18",
+                "18-21"
+              ]
+            },
+            {
+              "kind": "companion",
+              "characterIds": [
+                "04"
+              ]
+            }
+          ]
+        },
+        "turns": [
+          {
+            "speaker": "",
+            "text": "兵士はキースのほうをチラチラと見ている。",
+            "speakerKey": "bystander.bystander-9a4102c9049c898d.turn.0.speaker",
+            "textKey": "bystander.bystander-9a4102c9049c898d.turn.0.text"
+          }
+        ]
+      },
+      {
+        "id": "bystander-77890a4652619acb",
+        "when": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "timeBand",
+              "operator": "in",
+              "timeBands": [
+                "06-09",
+                "09-12",
+                "12-15",
+                "15-18",
+                "18-21"
+              ]
+            },
+            {
+              "kind": "companion",
+              "characterIds": [
+                "07"
+              ]
+            }
+          ]
+        },
+        "turns": [
+          {
+            "speaker": "女",
+            "text": "あ、だ、団長……な、なんでここに……。",
+            "speakerKey": "bystander.bystander-77890a4652619acb.turn.0.speaker",
+            "textKey": "bystander.bystander-77890a4652619acb.turn.0.text"
+          }
+        ]
+      },
+      {
+        "id": "bystander-de6a0f4e72ac845f",
+        "when": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "timeBand",
+              "operator": "in",
+              "timeBands": [
+                "06-09",
+                "09-12",
+                "12-15",
+                "15-18",
+                "18-21"
+              ]
+            },
+            {
+              "kind": "companion",
+              "characterIds": [
+                "04"
+              ]
+            }
+          ]
+        },
+        "turns": [
+          {
+            "speaker": "",
+            "text": "兵士はキースのほうをチラチラと見ている。",
+            "speakerKey": "bystander.bystander-de6a0f4e72ac845f.turn.0.speaker",
+            "textKey": "bystander.bystander-de6a0f4e72ac845f.turn.0.text"
+          }
+        ]
+      },
+      {
+        "id": "bystander-a5872c97a00fbc96",
+        "when": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "timeBand",
+              "operator": "in",
+              "timeBands": [
+                "06-09",
+                "09-12",
+                "12-15",
+                "15-18",
+                "18-21"
+              ]
+            },
+            {
+              "kind": "companion",
+              "characterIds": [
+                "07"
+              ]
+            }
+          ]
+        },
+        "turns": [
+          {
+            "speaker": "女",
+            "text": "あ、団長、お疲れ様です。",
+            "speakerKey": "bystander.bystander-a5872c97a00fbc96.turn.0.speaker",
+            "textKey": "bystander.bystander-a5872c97a00fbc96.turn.0.text"
+          }
+        ]
+      },
+      {
+        "id": "bystander-b2f42505761ab0a4",
+        "when": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "timeBand",
+              "operator": "in",
+              "timeBands": [
+                "06-09",
+                "09-12",
+                "12-15",
+                "15-18",
+                "18-21"
+              ]
+            },
+            {
+              "kind": "companion",
+              "characterIds": [
+                "04"
+              ]
+            }
+          ]
+        },
+        "turns": [
+          {
+            "speaker": "女",
+            "text": "あれ、キース……？",
+            "speakerKey": "bystander.bystander-b2f42505761ab0a4.turn.0.speaker",
+            "textKey": "bystander.bystander-b2f42505761ab0a4.turn.0.text"
+          }
+        ]
+      },
+      {
+        "id": "bystander-5e9df516809bf770",
+        "when": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "timeBand",
+              "operator": "in",
+              "timeBands": [
+                "06-09",
+                "09-12",
+                "12-15",
+                "15-18",
+                "18-21"
+              ]
+            },
+            {
+              "kind": "companion",
+              "characterIds": [
+                "07"
+              ]
+            }
+          ]
+        },
+        "turns": [
+          {
+            "speaker": "女",
+            "text": "だ、団長……、\nここにいらっしゃるなんて珍しいですね……。",
+            "speakerKey": "bystander.bystander-5e9df516809bf770.turn.0.speaker",
+            "textKey": "bystander.bystander-5e9df516809bf770.turn.0.text"
+          }
+        ]
+      },
+      {
+        "id": "bystander-adf21d449fb1c8a6",
+        "when": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "timeBand",
+              "operator": "in",
+              "timeBands": [
+                "06-09",
+                "09-12",
+                "12-15",
+                "15-18",
+                "18-21"
+              ]
+            },
+            {
+              "kind": "companion",
+              "characterIds": [
+                "04"
+              ]
+            }
+          ]
+        },
+        "turns": [
+          {
+            "speaker": "女",
+            "text": "え？　キースさん？！　……なんだその女？",
+            "speakerKey": "bystander.bystander-adf21d449fb1c8a6.turn.0.speaker",
+            "textKey": "bystander.bystander-adf21d449fb1c8a6.turn.0.text"
+          }
+        ]
+      },
+      {
+        "id": "bystander-bf6a7c6320d2db3b",
+        "when": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "timeBand",
+              "operator": "in",
+              "timeBands": [
+                "06-09",
+                "09-12",
+                "12-15",
+                "15-18",
+                "18-21"
+              ]
+            },
+            {
+              "kind": "companion",
+              "characterIds": [
+                "07"
+              ]
+            }
+          ]
+        },
+        "turns": [
+          {
+            "speaker": "女",
+            "text": "げっ……あ、いや、なんでもありません……。",
+            "speakerKey": "bystander.bystander-bf6a7c6320d2db3b.turn.0.speaker",
+            "textKey": "bystander.bystander-bf6a7c6320d2db3b.turn.0.text"
           }
         ]
       }
@@ -8568,13 +8922,31 @@
           "kind": "all",
           "conditions": [
             {
-              "kind": "timeBand",
-              "operator": "in",
-              "timeBands": [
-                "09-12",
-                "12-15",
-                "15-18"
+              "kind": "all",
+              "conditions": [
+                {
+                  "kind": "timeBand",
+                  "operator": "in",
+                  "timeBands": [
+                    "09-12",
+                    "12-15",
+                    "15-18"
+                  ]
+                }
               ]
+            },
+            {
+              "kind": "not",
+              "condition": {
+                "kind": "companion",
+                "characterIds": [
+                  "15",
+                  "39",
+                  "40",
+                  "41",
+                  "44"
+                ]
+              }
             }
           ]
         },
@@ -8584,6 +8956,98 @@
             "text": "教会に来れば汚らわしい魔族どもを見かけないで済むからいいわ。",
             "speakerKey": "bystander.bystander-308.turn.0.speaker",
             "textKey": "bystander.bystander-308.turn.0.text"
+          }
+        ]
+      },
+      {
+        "id": "bystander-ff01f305e025100e",
+        "when": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "timeBand",
+              "operator": "in",
+              "timeBands": [
+                "09-12",
+                "12-15",
+                "15-18"
+              ]
+            },
+            {
+              "kind": "companion",
+              "characterIds": [
+                "15",
+                "39",
+                "40",
+                "41",
+                "44"
+              ]
+            },
+            {
+              "kind": "bystanderLatch",
+              "sourceId": "map096-event15-page1",
+              "active": false
+            }
+          ]
+        },
+        "turns": [
+          {
+            "speaker": "女",
+            "text": "教会に来れば\n汚らわしい魔族どもを見かけないで済むからいいわ。",
+            "speakerKey": "bystander.bystander-ff01f305e025100e.turn.0.speaker",
+            "textKey": "bystander.bystander-ff01f305e025100e.turn.0.text"
+          },
+          {
+            "speaker": "女",
+            "text": "……と思ったらお前の連れ……\n魔族じゃねーか！\nちっ、神聖な教会を汚すな！",
+            "speakerKey": "bystander.bystander-ff01f305e025100e.turn.1.speaker",
+            "textKey": "bystander.bystander-ff01f305e025100e.turn.1.text"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "setBystanderLatch",
+            "sourceId": "map096-event15-page1"
+          }
+        ]
+      },
+      {
+        "id": "bystander-0fa763e44d92d157",
+        "when": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "timeBand",
+              "operator": "in",
+              "timeBands": [
+                "09-12",
+                "12-15",
+                "15-18"
+              ]
+            },
+            {
+              "kind": "companion",
+              "characterIds": [
+                "15",
+                "39",
+                "40",
+                "41",
+                "44"
+              ]
+            },
+            {
+              "kind": "bystanderLatch",
+              "sourceId": "map096-event15-page1",
+              "active": true
+            }
+          ]
+        },
+        "turns": [
+          {
+            "speaker": "女",
+            "text": "神聖な教会を汚すな！",
+            "speakerKey": "bystander.bystander-0fa763e44d92d157.turn.0.speaker",
+            "textKey": "bystander.bystander-0fa763e44d92d157.turn.0.text"
           }
         ]
       }
@@ -13241,15 +13705,29 @@
           "kind": "all",
           "conditions": [
             {
-              "kind": "timeBand",
-              "operator": "in",
-              "timeBands": [
-                "00-06",
-                "12-15",
-                "15-18",
-                "18-21",
-                "21-24"
+              "kind": "all",
+              "conditions": [
+                {
+                  "kind": "timeBand",
+                  "operator": "in",
+                  "timeBands": [
+                    "00-06",
+                    "12-15",
+                    "15-18",
+                    "18-21",
+                    "21-24"
+                  ]
+                }
               ]
+            },
+            {
+              "kind": "not",
+              "condition": {
+                "kind": "companion",
+                "characterIds": [
+                  "27"
+                ]
+              }
             }
           ]
         },
@@ -13650,12 +14128,26 @@
           "kind": "all",
           "conditions": [
             {
-              "kind": "timeBand",
-              "operator": "in",
-              "timeBands": [
-                "06-09",
-                "09-12"
+              "kind": "all",
+              "conditions": [
+                {
+                  "kind": "timeBand",
+                  "operator": "in",
+                  "timeBands": [
+                    "06-09",
+                    "09-12"
+                  ]
+                }
               ]
+            },
+            {
+              "kind": "not",
+              "condition": {
+                "kind": "companion",
+                "characterIds": [
+                  "27"
+                ]
+              }
             }
           ]
         },
@@ -13692,6 +14184,69 @@
             "text": "\\c[4]かなり忙しそうだ。",
             "speakerKey": "bystander.bystander-493-2.turn.0.speaker",
             "textKey": "bystander.bystander-493-2.turn.0.text"
+          }
+        ]
+      },
+      {
+        "id": "bystander-062740b2df378f4f",
+        "when": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "timeBand",
+              "operator": "in",
+              "timeBands": [
+                "00-06",
+                "12-15",
+                "15-18",
+                "18-21",
+                "21-24"
+              ]
+            },
+            {
+              "kind": "companion",
+              "characterIds": [
+                "27"
+              ]
+            }
+          ]
+        },
+        "turns": [
+          {
+            "speaker": "スタッフ",
+            "text": "オーナー、お疲れ様です。",
+            "speakerKey": "bystander.bystander-062740b2df378f4f.turn.0.speaker",
+            "textKey": "bystander.bystander-062740b2df378f4f.turn.0.text"
+          }
+        ]
+      },
+      {
+        "id": "bystander-c95677fc0b00f130",
+        "when": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "timeBand",
+              "operator": "in",
+              "timeBands": [
+                "06-09",
+                "09-12"
+              ]
+            },
+            {
+              "kind": "companion",
+              "characterIds": [
+                "27"
+              ]
+            }
+          ]
+        },
+        "turns": [
+          {
+            "speaker": "スタッフ",
+            "text": "あっ、オーナー、お疲れ様です。",
+            "speakerKey": "bystander.bystander-c95677fc0b00f130.turn.0.speaker",
+            "textKey": "bystander.bystander-c95677fc0b00f130.turn.0.text"
           }
         ]
       }
@@ -14235,37 +14790,51 @@
           "kind": "all",
           "conditions": [
             {
-              "kind": "timeBand",
-              "operator": "in",
-              "timeBands": [
-                "15-18"
+              "kind": "all",
+              "conditions": [
+                {
+                  "kind": "timeBand",
+                  "operator": "in",
+                  "timeBands": [
+                    "15-18"
+                  ]
+                },
+                {
+                  "kind": "weekday",
+                  "operator": "notEquals",
+                  "weekdays": [
+                    "wed",
+                    "fri"
+                  ]
+                },
+                {
+                  "kind": "characterExistence",
+                  "characterId": "04",
+                  "operator": "equals",
+                  "value": "present"
+                },
+                {
+                  "kind": "characterLocation",
+                  "characterId": "04",
+                  "locationId": "quingTownGate",
+                  "operator": "notEquals"
+                }
               ]
             },
             {
-              "kind": "weekday",
-              "operator": "notEquals",
-              "weekdays": [
-                "wed",
-                "fri"
-              ]
-            },
-            {
-              "kind": "characterExistence",
-              "characterId": "04",
-              "operator": "equals",
-              "value": "present"
-            },
-            {
-              "kind": "characterLocation",
-              "characterId": "04",
-              "locationId": "quingTownGate",
-              "operator": "notEquals"
+              "kind": "not",
+              "condition": {
+                "kind": "companion",
+                "characterIds": [
+                  "04"
+                ]
+              }
             }
           ]
         },
         "turns": [
           {
-            "speaker": "女",
+            "speaker": "門番の女",
             "text": "キースさん、どうしちゃったんだろう……あの美しい横顔をチラ見するのがこの仕事の唯一の楽しみだったのに……",
             "speakerKey": "bystander.bystander-513.turn.0.speaker",
             "textKey": "bystander.bystander-513.turn.0.text"
@@ -14278,45 +14847,59 @@
           "kind": "all",
           "conditions": [
             {
-              "kind": "timeBand",
-              "operator": "in",
-              "timeBands": [
-                "15-18"
+              "kind": "all",
+              "conditions": [
+                {
+                  "kind": "timeBand",
+                  "operator": "in",
+                  "timeBands": [
+                    "15-18"
+                  ]
+                },
+                {
+                  "kind": "weekday",
+                  "operator": "notEquals",
+                  "weekdays": [
+                    "wed",
+                    "fri"
+                  ]
+                },
+                {
+                  "kind": "characterExistence",
+                  "characterId": "04",
+                  "operator": "equals",
+                  "value": "present"
+                },
+                {
+                  "kind": "characterLocation",
+                  "characterId": "04",
+                  "locationId": "quingTownGate",
+                  "operator": "equals"
+                },
+                {
+                  "kind": "characterRelationship",
+                  "characterId": "04",
+                  "key": "acquainted",
+                  "operator": "equals",
+                  "value": true
+                }
               ]
             },
             {
-              "kind": "weekday",
-              "operator": "notEquals",
-              "weekdays": [
-                "wed",
-                "fri"
-              ]
-            },
-            {
-              "kind": "characterExistence",
-              "characterId": "04",
-              "operator": "equals",
-              "value": "present"
-            },
-            {
-              "kind": "characterLocation",
-              "characterId": "04",
-              "locationId": "quingTownGate",
-              "operator": "equals"
-            },
-            {
-              "kind": "characterRelationship",
-              "characterId": "04",
-              "key": "acquainted",
-              "operator": "equals",
-              "value": true
+              "kind": "not",
+              "condition": {
+                "kind": "companion",
+                "characterIds": [
+                  "04"
+                ]
+              }
             }
           ]
         },
         "turns": [
           {
-            "speaker": "女",
-            "text": "（チラッ、チラッ……）\\c[4]──門番はキースのほうをチラチラと見ている。",
+            "speaker": "門番の女",
+            "text": "門番はキースのほうをチラチラと見ている。",
             "speakerKey": "bystander.bystander-514.turn.0.speaker",
             "textKey": "bystander.bystander-514.turn.0.text"
           }
@@ -14328,45 +14911,59 @@
           "kind": "all",
           "conditions": [
             {
-              "kind": "timeBand",
-              "operator": "in",
-              "timeBands": [
-                "15-18"
+              "kind": "all",
+              "conditions": [
+                {
+                  "kind": "timeBand",
+                  "operator": "in",
+                  "timeBands": [
+                    "15-18"
+                  ]
+                },
+                {
+                  "kind": "weekday",
+                  "operator": "notEquals",
+                  "weekdays": [
+                    "wed",
+                    "fri"
+                  ]
+                },
+                {
+                  "kind": "characterExistence",
+                  "characterId": "04",
+                  "operator": "equals",
+                  "value": "present"
+                },
+                {
+                  "kind": "characterLocation",
+                  "characterId": "04",
+                  "locationId": "quingTownGate",
+                  "operator": "equals"
+                },
+                {
+                  "kind": "characterRelationship",
+                  "characterId": "04",
+                  "key": "acquainted",
+                  "operator": "notEquals",
+                  "value": true
+                }
               ]
             },
             {
-              "kind": "weekday",
-              "operator": "notEquals",
-              "weekdays": [
-                "wed",
-                "fri"
-              ]
-            },
-            {
-              "kind": "characterExistence",
-              "characterId": "04",
-              "operator": "equals",
-              "value": "present"
-            },
-            {
-              "kind": "characterLocation",
-              "characterId": "04",
-              "locationId": "quingTownGate",
-              "operator": "equals"
-            },
-            {
-              "kind": "characterRelationship",
-              "characterId": "04",
-              "key": "acquainted",
-              "operator": "notEquals",
-              "value": true
+              "kind": "not",
+              "condition": {
+                "kind": "companion",
+                "characterIds": [
+                  "04"
+                ]
+              }
             }
           ]
         },
         "turns": [
           {
-            "speaker": "女",
-            "text": "（チラッ、チラッ……）\\c[4]──門番はもう一人の男門番のほうをチラチラと見ている。",
+            "speaker": "門番の女",
+            "text": "門番はもう一人の男門番のほうをチラチラと見ている。",
             "speakerKey": "bystander.bystander-515.turn.0.speaker",
             "textKey": "bystander.bystander-515.turn.0.text"
           }
@@ -14378,16 +14975,30 @@
           "kind": "all",
           "conditions": [
             {
-              "kind": "timeBand",
-              "operator": "in",
-              "timeBands": [
-                "00-06",
-                "06-09",
-                "09-12",
-                "12-15",
-                "18-21",
-                "21-24"
+              "kind": "all",
+              "conditions": [
+                {
+                  "kind": "timeBand",
+                  "operator": "in",
+                  "timeBands": [
+                    "00-06",
+                    "06-09",
+                    "09-12",
+                    "12-15",
+                    "18-21",
+                    "21-24"
+                  ]
+                }
               ]
+            },
+            {
+              "kind": "not",
+              "condition": {
+                "kind": "companion",
+                "characterIds": [
+                  "04"
+                ]
+              }
             }
           ]
         },
@@ -14406,19 +15017,33 @@
           "kind": "all",
           "conditions": [
             {
-              "kind": "timeBand",
-              "operator": "in",
-              "timeBands": [
-                "15-18"
+              "kind": "all",
+              "conditions": [
+                {
+                  "kind": "timeBand",
+                  "operator": "in",
+                  "timeBands": [
+                    "15-18"
+                  ]
+                },
+                {
+                  "kind": "weekday",
+                  "operator": "equals",
+                  "weekdays": [
+                    "wed",
+                    "fri"
+                  ]
+                }
               ]
             },
             {
-              "kind": "weekday",
-              "operator": "equals",
-              "weekdays": [
-                "wed",
-                "fri"
-              ]
+              "kind": "not",
+              "condition": {
+                "kind": "companion",
+                "characterIds": [
+                  "04"
+                ]
+              }
             }
           ]
         },
@@ -14437,25 +15062,39 @@
           "kind": "all",
           "conditions": [
             {
-              "kind": "timeBand",
-              "operator": "in",
-              "timeBands": [
-                "15-18"
+              "kind": "all",
+              "conditions": [
+                {
+                  "kind": "timeBand",
+                  "operator": "in",
+                  "timeBands": [
+                    "15-18"
+                  ]
+                },
+                {
+                  "kind": "weekday",
+                  "operator": "notEquals",
+                  "weekdays": [
+                    "wed",
+                    "fri"
+                  ]
+                },
+                {
+                  "kind": "characterExistence",
+                  "characterId": "04",
+                  "operator": "equals",
+                  "value": "eliminated"
+                }
               ]
             },
             {
-              "kind": "weekday",
-              "operator": "notEquals",
-              "weekdays": [
-                "wed",
-                "fri"
-              ]
-            },
-            {
-              "kind": "characterExistence",
-              "characterId": "04",
-              "operator": "equals",
-              "value": "eliminated"
+              "kind": "not",
+              "condition": {
+                "kind": "companion",
+                "characterIds": [
+                  "04"
+                ]
+              }
             }
           ]
         },
@@ -14474,17 +15113,31 @@
           "kind": "all",
           "conditions": [
             {
-              "kind": "timeBand",
-              "operator": "in",
-              "timeBands": [
-                "00-06",
-                "06-09",
-                "09-12",
-                "12-15",
-                "15-18",
-                "18-21",
-                "21-24"
+              "kind": "all",
+              "conditions": [
+                {
+                  "kind": "timeBand",
+                  "operator": "in",
+                  "timeBands": [
+                    "00-06",
+                    "06-09",
+                    "09-12",
+                    "12-15",
+                    "15-18",
+                    "18-21",
+                    "21-24"
+                  ]
+                }
               ]
+            },
+            {
+              "kind": "not",
+              "condition": {
+                "kind": "companion",
+                "characterIds": [
+                  "04"
+                ]
+              }
             }
           ]
         },
@@ -14496,6 +15149,76 @@
             "textKey": "bystander.bystander-519.turn.0.text"
           }
         ]
+      },
+      {
+        "id": "bystander-f870da3b54d4f5e6",
+        "when": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "timeBand",
+              "operator": "in",
+              "timeBands": [
+                "00-06",
+                "06-09",
+                "09-12",
+                "12-15",
+                "15-18",
+                "18-21",
+                "21-24"
+              ]
+            },
+            {
+              "kind": "companion",
+              "characterIds": [
+                "04"
+              ]
+            }
+          ]
+        },
+        "turns": [
+          {
+            "speaker": "門番の女",
+            "text": "キ、キースさんとデート……？！\nくぅ～、うらやましいっ！！　おいそこ代われ！",
+            "speakerKey": "bystander.bystander-f870da3b54d4f5e6.turn.0.speaker",
+            "textKey": "bystander.bystander-f870da3b54d4f5e6.turn.0.text"
+          }
+        ]
+      },
+      {
+        "id": "bystander-b71913e3a2517e3b",
+        "when": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "timeBand",
+              "operator": "in",
+              "timeBands": [
+                "00-06",
+                "06-09",
+                "09-12",
+                "12-15",
+                "15-18",
+                "18-21",
+                "21-24"
+              ]
+            },
+            {
+              "kind": "companion",
+              "characterIds": [
+                "04"
+              ]
+            }
+          ]
+        },
+        "turns": [
+          {
+            "speaker": "門番の女",
+            "text": "キ、キースさんとデート……？！\nくぅ～、うらやましいっ！！　おいそこ代われ！",
+            "speakerKey": "bystander.bystander-b71913e3a2517e3b.turn.0.speaker",
+            "textKey": "bystander.bystander-b71913e3a2517e3b.turn.0.text"
+          }
+        ]
       }
     ],
     "quingCastleFirstFloorEntrance": [
@@ -14505,12 +15228,27 @@
           "kind": "all",
           "conditions": [
             {
-              "kind": "timeBand",
-              "operator": "in",
-              "timeBands": [
-                "00-06",
-                "21-24"
+              "kind": "all",
+              "conditions": [
+                {
+                  "kind": "timeBand",
+                  "operator": "in",
+                  "timeBands": [
+                    "00-06",
+                    "21-24"
+                  ]
+                }
               ]
+            },
+            {
+              "kind": "not",
+              "condition": {
+                "kind": "companion",
+                "characterIds": [
+                  "04",
+                  "07"
+                ]
+              }
             }
           ]
         },
@@ -14529,15 +15267,30 @@
           "kind": "all",
           "conditions": [
             {
-              "kind": "timeBand",
-              "operator": "in",
-              "timeBands": [
-                "06-09",
-                "09-12",
-                "12-15",
-                "15-18",
-                "18-21"
+              "kind": "all",
+              "conditions": [
+                {
+                  "kind": "timeBand",
+                  "operator": "in",
+                  "timeBands": [
+                    "06-09",
+                    "09-12",
+                    "12-15",
+                    "15-18",
+                    "18-21"
+                  ]
+                }
               ]
+            },
+            {
+              "kind": "not",
+              "condition": {
+                "kind": "companion",
+                "characterIds": [
+                  "04",
+                  "07"
+                ]
+              }
             }
           ]
         },
@@ -14556,12 +15309,27 @@
           "kind": "all",
           "conditions": [
             {
-              "kind": "timeBand",
-              "operator": "in",
-              "timeBands": [
-                "00-06",
-                "21-24"
+              "kind": "all",
+              "conditions": [
+                {
+                  "kind": "timeBand",
+                  "operator": "in",
+                  "timeBands": [
+                    "00-06",
+                    "21-24"
+                  ]
+                }
               ]
+            },
+            {
+              "kind": "not",
+              "condition": {
+                "kind": "companion",
+                "characterIds": [
+                  "04",
+                  "07"
+                ]
+              }
             }
           ]
         },
@@ -14580,15 +15348,30 @@
           "kind": "all",
           "conditions": [
             {
-              "kind": "timeBand",
-              "operator": "in",
-              "timeBands": [
-                "06-09",
-                "09-12",
-                "12-15",
-                "15-18",
-                "18-21"
+              "kind": "all",
+              "conditions": [
+                {
+                  "kind": "timeBand",
+                  "operator": "in",
+                  "timeBands": [
+                    "06-09",
+                    "09-12",
+                    "12-15",
+                    "15-18",
+                    "18-21"
+                  ]
+                }
               ]
+            },
+            {
+              "kind": "not",
+              "condition": {
+                "kind": "companion",
+                "characterIds": [
+                  "04",
+                  "07"
+                ]
+              }
             }
           ]
         },
@@ -14607,39 +15390,54 @@
           "kind": "all",
           "conditions": [
             {
-              "kind": "timeBand",
-              "operator": "in",
-              "timeBands": [
-                "09-12",
-                "18-21"
+              "kind": "all",
+              "conditions": [
+                {
+                  "kind": "timeBand",
+                  "operator": "in",
+                  "timeBands": [
+                    "09-12",
+                    "18-21"
+                  ]
+                },
+                {
+                  "kind": "weekday",
+                  "operator": "notEquals",
+                  "weekdays": [
+                    "wed",
+                    "fri"
+                  ]
+                },
+                {
+                  "kind": "characterExistence",
+                  "characterId": "04",
+                  "operator": "equals",
+                  "value": "present"
+                },
+                {
+                  "kind": "characterRelationship",
+                  "characterId": "04",
+                  "key": "avoidsProtagonist",
+                  "operator": "notEquals",
+                  "value": true
+                },
+                {
+                  "kind": "characterLocation",
+                  "characterId": "04",
+                  "locationId": "quingCastleFirstFloorEntrance",
+                  "operator": "notEquals"
+                }
               ]
             },
             {
-              "kind": "weekday",
-              "operator": "notEquals",
-              "weekdays": [
-                "wed",
-                "fri"
-              ]
-            },
-            {
-              "kind": "characterExistence",
-              "characterId": "04",
-              "operator": "equals",
-              "value": "present"
-            },
-            {
-              "kind": "characterRelationship",
-              "characterId": "04",
-              "key": "avoidsProtagonist",
-              "operator": "notEquals",
-              "value": true
-            },
-            {
-              "kind": "characterLocation",
-              "characterId": "04",
-              "locationId": "quingCastleFirstFloorEntrance",
-              "operator": "notEquals"
+              "kind": "not",
+              "condition": {
+                "kind": "companion",
+                "characterIds": [
+                  "04",
+                  "07"
+                ]
+              }
             }
           ]
         },
@@ -14658,46 +15456,61 @@
           "kind": "all",
           "conditions": [
             {
-              "kind": "timeBand",
-              "operator": "in",
-              "timeBands": [
-                "09-12",
-                "18-21"
+              "kind": "all",
+              "conditions": [
+                {
+                  "kind": "timeBand",
+                  "operator": "in",
+                  "timeBands": [
+                    "09-12",
+                    "18-21"
+                  ]
+                },
+                {
+                  "kind": "weekday",
+                  "operator": "notEquals",
+                  "weekdays": [
+                    "wed",
+                    "fri"
+                  ]
+                },
+                {
+                  "kind": "characterExistence",
+                  "characterId": "04",
+                  "operator": "equals",
+                  "value": "present"
+                },
+                {
+                  "kind": "characterRelationship",
+                  "characterId": "04",
+                  "key": "avoidsProtagonist",
+                  "operator": "notEquals",
+                  "value": true
+                },
+                {
+                  "kind": "characterLocation",
+                  "characterId": "04",
+                  "locationId": "quingCastleFirstFloorEntrance",
+                  "operator": "equals"
+                },
+                {
+                  "kind": "characterRelationship",
+                  "characterId": "04",
+                  "key": "acquainted",
+                  "operator": "equals",
+                  "value": true
+                }
               ]
             },
             {
-              "kind": "weekday",
-              "operator": "notEquals",
-              "weekdays": [
-                "wed",
-                "fri"
-              ]
-            },
-            {
-              "kind": "characterExistence",
-              "characterId": "04",
-              "operator": "equals",
-              "value": "present"
-            },
-            {
-              "kind": "characterRelationship",
-              "characterId": "04",
-              "key": "avoidsProtagonist",
-              "operator": "notEquals",
-              "value": true
-            },
-            {
-              "kind": "characterLocation",
-              "characterId": "04",
-              "locationId": "quingCastleFirstFloorEntrance",
-              "operator": "equals"
-            },
-            {
-              "kind": "characterRelationship",
-              "characterId": "04",
-              "key": "acquainted",
-              "operator": "equals",
-              "value": true
+              "kind": "not",
+              "condition": {
+                "kind": "companion",
+                "characterIds": [
+                  "04",
+                  "07"
+                ]
+              }
             }
           ]
         },
@@ -14716,15 +15529,30 @@
           "kind": "all",
           "conditions": [
             {
-              "kind": "timeBand",
-              "operator": "in",
-              "timeBands": [
-                "00-06",
-                "06-09",
-                "12-15",
-                "15-18",
-                "21-24"
+              "kind": "all",
+              "conditions": [
+                {
+                  "kind": "timeBand",
+                  "operator": "in",
+                  "timeBands": [
+                    "00-06",
+                    "06-09",
+                    "12-15",
+                    "15-18",
+                    "21-24"
+                  ]
+                }
               ]
+            },
+            {
+              "kind": "not",
+              "condition": {
+                "kind": "companion",
+                "characterIds": [
+                  "04",
+                  "07"
+                ]
+              }
             }
           ]
         },
@@ -14743,20 +15571,35 @@
           "kind": "all",
           "conditions": [
             {
-              "kind": "timeBand",
-              "operator": "in",
-              "timeBands": [
-                "09-12",
-                "18-21"
+              "kind": "all",
+              "conditions": [
+                {
+                  "kind": "timeBand",
+                  "operator": "in",
+                  "timeBands": [
+                    "09-12",
+                    "18-21"
+                  ]
+                },
+                {
+                  "kind": "weekday",
+                  "operator": "equals",
+                  "weekdays": [
+                    "wed",
+                    "fri"
+                  ]
+                }
               ]
             },
             {
-              "kind": "weekday",
-              "operator": "equals",
-              "weekdays": [
-                "wed",
-                "fri"
-              ]
+              "kind": "not",
+              "condition": {
+                "kind": "companion",
+                "characterIds": [
+                  "04",
+                  "07"
+                ]
+              }
             }
           ]
         },
@@ -14775,26 +15618,41 @@
           "kind": "all",
           "conditions": [
             {
-              "kind": "timeBand",
-              "operator": "in",
-              "timeBands": [
-                "09-12",
-                "18-21"
+              "kind": "all",
+              "conditions": [
+                {
+                  "kind": "timeBand",
+                  "operator": "in",
+                  "timeBands": [
+                    "09-12",
+                    "18-21"
+                  ]
+                },
+                {
+                  "kind": "weekday",
+                  "operator": "notEquals",
+                  "weekdays": [
+                    "wed",
+                    "fri"
+                  ]
+                },
+                {
+                  "kind": "characterExistence",
+                  "characterId": "04",
+                  "operator": "equals",
+                  "value": "eliminated"
+                }
               ]
             },
             {
-              "kind": "weekday",
-              "operator": "notEquals",
-              "weekdays": [
-                "wed",
-                "fri"
-              ]
-            },
-            {
-              "kind": "characterExistence",
-              "characterId": "04",
-              "operator": "equals",
-              "value": "eliminated"
+              "kind": "not",
+              "condition": {
+                "kind": "companion",
+                "characterIds": [
+                  "04",
+                  "07"
+                ]
+              }
             }
           ]
         },
@@ -14813,33 +15671,48 @@
           "kind": "all",
           "conditions": [
             {
-              "kind": "timeBand",
-              "operator": "in",
-              "timeBands": [
-                "09-12",
-                "18-21"
+              "kind": "all",
+              "conditions": [
+                {
+                  "kind": "timeBand",
+                  "operator": "in",
+                  "timeBands": [
+                    "09-12",
+                    "18-21"
+                  ]
+                },
+                {
+                  "kind": "weekday",
+                  "operator": "notEquals",
+                  "weekdays": [
+                    "wed",
+                    "fri"
+                  ]
+                },
+                {
+                  "kind": "characterExistence",
+                  "characterId": "04",
+                  "operator": "equals",
+                  "value": "present"
+                },
+                {
+                  "kind": "characterRelationship",
+                  "characterId": "04",
+                  "key": "avoidsProtagonist",
+                  "operator": "equals",
+                  "value": true
+                }
               ]
             },
             {
-              "kind": "weekday",
-              "operator": "notEquals",
-              "weekdays": [
-                "wed",
-                "fri"
-              ]
-            },
-            {
-              "kind": "characterExistence",
-              "characterId": "04",
-              "operator": "equals",
-              "value": "present"
-            },
-            {
-              "kind": "characterRelationship",
-              "characterId": "04",
-              "key": "avoidsProtagonist",
-              "operator": "equals",
-              "value": true
+              "kind": "not",
+              "condition": {
+                "kind": "companion",
+                "characterIds": [
+                  "04",
+                  "07"
+                ]
+              }
             }
           ]
         },
@@ -14907,6 +15780,216 @@
             "text": "ここは音が響くので、あまり大声で話さないように。",
             "speakerKey": "bystander.bystander-531.turn.0.speaker",
             "textKey": "bystander.bystander-531.turn.0.text"
+          }
+        ]
+      },
+      {
+        "id": "bystander-cc80838f259124d5",
+        "when": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "timeBand",
+              "operator": "in",
+              "timeBands": [
+                "00-06",
+                "06-09",
+                "09-12",
+                "12-15",
+                "15-18",
+                "18-21",
+                "21-24"
+              ]
+            },
+            {
+              "kind": "companion",
+              "characterIds": [
+                "04"
+              ]
+            }
+          ]
+        },
+        "turns": [
+          {
+            "speaker": "",
+            "text": "兵士はキースのほうをチラチラと見ている。",
+            "speakerKey": "bystander.bystander-cc80838f259124d5.turn.0.speaker",
+            "textKey": "bystander.bystander-cc80838f259124d5.turn.0.text"
+          }
+        ]
+      },
+      {
+        "id": "bystander-abd0a59a5e881ebb",
+        "when": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "timeBand",
+              "operator": "in",
+              "timeBands": [
+                "00-06",
+                "06-09",
+                "09-12",
+                "12-15",
+                "15-18",
+                "18-21",
+                "21-24"
+              ]
+            },
+            {
+              "kind": "companion",
+              "characterIds": [
+                "07"
+              ]
+            }
+          ]
+        },
+        "turns": [
+          {
+            "speaker": "女",
+            "text": "はっ、団長！　お疲れ様です！",
+            "speakerKey": "bystander.bystander-abd0a59a5e881ebb.turn.0.speaker",
+            "textKey": "bystander.bystander-abd0a59a5e881ebb.turn.0.text"
+          }
+        ]
+      },
+      {
+        "id": "bystander-6c0dc81725188243",
+        "when": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "timeBand",
+              "operator": "in",
+              "timeBands": [
+                "00-06",
+                "06-09",
+                "09-12",
+                "12-15",
+                "15-18",
+                "18-21",
+                "21-24"
+              ]
+            },
+            {
+              "kind": "companion",
+              "characterIds": [
+                "04"
+              ]
+            }
+          ]
+        },
+        "turns": [
+          {
+            "speaker": "",
+            "text": "兵士はキースのほうをチラチラと見ている。",
+            "speakerKey": "bystander.bystander-6c0dc81725188243.turn.0.speaker",
+            "textKey": "bystander.bystander-6c0dc81725188243.turn.0.text"
+          }
+        ]
+      },
+      {
+        "id": "bystander-8c396766f5670fc4",
+        "when": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "timeBand",
+              "operator": "in",
+              "timeBands": [
+                "00-06",
+                "06-09",
+                "09-12",
+                "12-15",
+                "15-18",
+                "18-21",
+                "21-24"
+              ]
+            },
+            {
+              "kind": "companion",
+              "characterIds": [
+                "07"
+              ]
+            }
+          ]
+        },
+        "turns": [
+          {
+            "speaker": "女",
+            "text": "はっ、団長！　こちら異常ございません！",
+            "speakerKey": "bystander.bystander-8c396766f5670fc4.turn.0.speaker",
+            "textKey": "bystander.bystander-8c396766f5670fc4.turn.0.text"
+          }
+        ]
+      },
+      {
+        "id": "bystander-935868655d287be8",
+        "when": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "timeBand",
+              "operator": "in",
+              "timeBands": [
+                "00-06",
+                "06-09",
+                "09-12",
+                "12-15",
+                "15-18",
+                "18-21",
+                "21-24"
+              ]
+            },
+            {
+              "kind": "companion",
+              "characterIds": [
+                "04"
+              ]
+            }
+          ]
+        },
+        "turns": [
+          {
+            "speaker": "女",
+            "text": "ん？　キースちゃん……に似た子だよね、きっと。\nあのキースちゃんがこんなところで\n女と一緒に歩くなんて見たことないし。",
+            "speakerKey": "bystander.bystander-935868655d287be8.turn.0.speaker",
+            "textKey": "bystander.bystander-935868655d287be8.turn.0.text"
+          }
+        ]
+      },
+      {
+        "id": "bystander-a88653ddc6730012",
+        "when": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "timeBand",
+              "operator": "in",
+              "timeBands": [
+                "00-06",
+                "06-09",
+                "09-12",
+                "12-15",
+                "15-18",
+                "18-21",
+                "21-24"
+              ]
+            },
+            {
+              "kind": "companion",
+              "characterIds": [
+                "07"
+              ]
+            }
+          ]
+        },
+        "turns": [
+          {
+            "speaker": "女",
+            "text": "団長はこれからご公務でしょうか？　お疲れ様です。",
+            "speakerKey": "bystander.bystander-a88653ddc6730012.turn.0.speaker",
+            "textKey": "bystander.bystander-a88653ddc6730012.turn.0.text"
           }
         ]
       }

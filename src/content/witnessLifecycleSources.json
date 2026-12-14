@@ -1,0 +1,1332 @@
+{
+  "commonEvents": [
+    {
+      "ceId": 19,
+      "hash": "520674fac96e7af3376f867edf46ed69c8090411a547c2026da4166983afbf06"
+    },
+    {
+      "ceId": 20,
+      "hash": "872391480e4d171c9d130d4ee3e37661dc28b857c6ebe8ff91025cb99e060978"
+    },
+    {
+      "ceId": 24,
+      "hash": "06790c0e4346ba1f16b2247fe67fbda2cf111b80aa8656941f08a35b93caf529"
+    },
+    {
+      "ceId": 35,
+      "hash": "d74eb286065c97ea94bc3b2faf59fb5142159876355af4954553551a67cf5a39"
+    }
+  ],
+  "regionWriters": [
+    {
+      "map": 35,
+      "event": 7,
+      "page": 1,
+      "command": 40,
+      "locationId": null,
+      "ignored": true,
+      "when": [],
+      "pageHash": "474d87d14ef00d88c45ab2a4edd988a906a77a3ede6bdeb7c8ae312fcc936f39"
+    },
+    {
+      "map": 56,
+      "event": 6,
+      "page": 1,
+      "command": 109,
+      "locationId": "demonfolkVillageSquare",
+      "ignored": false,
+      "when": [],
+      "pageHash": "d1615a3cf304e5b5beef0a4a5257e45a8e1aacc87706dc960aaf6241f1ac044e"
+    },
+    {
+      "map": 56,
+      "event": 6,
+      "page": 1,
+      "command": 123,
+      "locationId": "demonfolkVillageSquare",
+      "ignored": true,
+      "when": [
+        {
+          "condition": [
+            12,
+            "$gameVariables.value(99) < 4 && $gameVariables.value(100) < 4"
+          ],
+          "negated": false
+        }
+      ],
+      "pageHash": "d1615a3cf304e5b5beef0a4a5257e45a8e1aacc87706dc960aaf6241f1ac044e"
+    },
+    {
+      "map": 93,
+      "event": 3,
+      "page": 1,
+      "command": 93,
+      "locationId": "quingTownInnEast",
+      "ignored": true,
+      "when": [],
+      "pageHash": "9b18b4f019fa90ccaa49e1609daebb6083f5a33590ff70f9ee5cbdbd2f4868df"
+    },
+    {
+      "map": 94,
+      "event": 4,
+      "page": 1,
+      "command": 58,
+      "locationId": "quingTownInnWest",
+      "ignored": false,
+      "when": [
+        {
+          "condition": [
+            12,
+            "$gameVariables.value(99) < 10 && $gameVariables.value(100) < 9 "
+          ],
+          "negated": false
+        },
+        {
+          "condition": [
+            1,
+            99,
+            0,
+            5,
+            4
+          ],
+          "negated": false
+        }
+      ],
+      "pageHash": "8075769f7bb9b19b730b1eec6ee5024c71364f8ccb58c1529b556b3d7157425f"
+    },
+    {
+      "map": 94,
+      "event": 4,
+      "page": 1,
+      "command": 63,
+      "locationId": "quingTownInnWest",
+      "ignored": true,
+      "when": [
+        {
+          "condition": [
+            12,
+            "$gameVariables.value(99) < 10 && $gameVariables.value(100) < 9 "
+          ],
+          "negated": false
+        },
+        {
+          "condition": [
+            1,
+            99,
+            0,
+            5,
+            4
+          ],
+          "negated": true
+        }
+      ],
+      "pageHash": "8075769f7bb9b19b730b1eec6ee5024c71364f8ccb58c1529b556b3d7157425f"
+    },
+    {
+      "map": 94,
+      "event": 4,
+      "page": 1,
+      "command": 69,
+      "locationId": "quingTownInnWest",
+      "ignored": true,
+      "when": [
+        {
+          "condition": [
+            12,
+            "$gameVariables.value(99) < 10 && $gameVariables.value(100) < 9 "
+          ],
+          "negated": true
+        }
+      ],
+      "pageHash": "8075769f7bb9b19b730b1eec6ee5024c71364f8ccb58c1529b556b3d7157425f"
+    },
+    {
+      "map": 102,
+      "event": 2,
+      "page": 1,
+      "command": 111,
+      "locationId": "maitHome",
+      "ignored": true,
+      "when": [
+        {
+          "condition": [
+            1,
+            99,
+            0,
+            7,
+            3
+          ],
+          "negated": false
+        }
+      ],
+      "pageHash": "9cc5bf1377dc9b04ba4b6835d7ff66ef15d732ad9bdb0cf2db970c136421a35a"
+    },
+    {
+      "map": 102,
+      "event": 2,
+      "page": 1,
+      "command": 113,
+      "locationId": "maitHome",
+      "ignored": false,
+      "when": [
+        {
+          "condition": [
+            1,
+            99,
+            0,
+            7,
+            3
+          ],
+          "negated": false
+        },
+        {
+          "condition": [
+            0,
+            35,
+            0
+          ],
+          "negated": false
+        }
+      ],
+      "pageHash": "9cc5bf1377dc9b04ba4b6835d7ff66ef15d732ad9bdb0cf2db970c136421a35a"
+    },
+    {
+      "map": 102,
+      "event": 2,
+      "page": 1,
+      "command": 120,
+      "locationId": "maitHome",
+      "ignored": false,
+      "when": [
+        {
+          "condition": [
+            1,
+            99,
+            0,
+            7,
+            3
+          ],
+          "negated": true
+        },
+        {
+          "condition": [
+            1,
+            100,
+            0,
+            6,
+            4
+          ],
+          "negated": false
+        }
+      ],
+      "pageHash": "9cc5bf1377dc9b04ba4b6835d7ff66ef15d732ad9bdb0cf2db970c136421a35a"
+    },
+    {
+      "map": 102,
+      "event": 2,
+      "page": 1,
+      "command": 122,
+      "locationId": "maitHome",
+      "ignored": true,
+      "when": [
+        {
+          "condition": [
+            1,
+            99,
+            0,
+            7,
+            3
+          ],
+          "negated": true
+        },
+        {
+          "condition": [
+            1,
+            100,
+            0,
+            6,
+            4
+          ],
+          "negated": false
+        },
+        {
+          "condition": [
+            0,
+            35,
+            0
+          ],
+          "negated": false
+        }
+      ],
+      "pageHash": "9cc5bf1377dc9b04ba4b6835d7ff66ef15d732ad9bdb0cf2db970c136421a35a"
+    },
+    {
+      "map": 102,
+      "event": 2,
+      "page": 1,
+      "command": 128,
+      "locationId": "maitHome",
+      "ignored": true,
+      "when": [
+        {
+          "condition": [
+            1,
+            99,
+            0,
+            7,
+            3
+          ],
+          "negated": true
+        },
+        {
+          "condition": [
+            1,
+            100,
+            0,
+            6,
+            4
+          ],
+          "negated": true
+        }
+      ],
+      "pageHash": "9cc5bf1377dc9b04ba4b6835d7ff66ef15d732ad9bdb0cf2db970c136421a35a"
+    },
+    {
+      "map": 105,
+      "event": 7,
+      "page": 1,
+      "command": 163,
+      "locationId": "keithHouse",
+      "ignored": true,
+      "when": [
+        {
+          "condition": [
+            1,
+            100,
+            0,
+            8,
+            3
+          ],
+          "negated": false
+        }
+      ],
+      "pageHash": "76c5d70735c7252a44afce613b3bc989b0059b41b7d1562945bf601b9ad15f08"
+    },
+    {
+      "map": 105,
+      "event": 7,
+      "page": 1,
+      "command": 205,
+      "locationId": "keithHouse",
+      "ignored": true,
+      "when": [
+        {
+          "condition": [
+            1,
+            100,
+            0,
+            8,
+            3
+          ],
+          "negated": true
+        },
+        {
+          "condition": [
+            1,
+            99,
+            0,
+            5,
+            4
+          ],
+          "negated": false
+        }
+      ],
+      "pageHash": "76c5d70735c7252a44afce613b3bc989b0059b41b7d1562945bf601b9ad15f08"
+    },
+    {
+      "map": 105,
+      "event": 7,
+      "page": 1,
+      "command": 215,
+      "locationId": "keithHouse",
+      "ignored": true,
+      "when": [
+        {
+          "condition": [
+            1,
+            100,
+            0,
+            8,
+            3
+          ],
+          "negated": true
+        },
+        {
+          "condition": [
+            1,
+            99,
+            0,
+            5,
+            4
+          ],
+          "negated": true
+        }
+      ],
+      "pageHash": "76c5d70735c7252a44afce613b3bc989b0059b41b7d1562945bf601b9ad15f08"
+    },
+    {
+      "map": 114,
+      "event": 4,
+      "page": 1,
+      "command": 99,
+      "locationId": "cocoHouse",
+      "ignored": true,
+      "when": [],
+      "pageHash": "81aece1a7bbb0a433e0943e39f69480c8b9c8598c98a92e3725bd24a4ede0a45"
+    },
+    {
+      "map": 119,
+      "event": 12,
+      "page": 1,
+      "command": 215,
+      "locationId": "muofaVillageInn",
+      "ignored": true,
+      "when": [
+        {
+          "condition": [
+            1,
+            100,
+            0,
+            8,
+            3
+          ],
+          "negated": true
+        }
+      ],
+      "pageHash": "36e3f06f885949d5696f21735f96be246156fb4a89761f9339e94ebc89b1fbe7"
+    },
+    {
+      "map": 134,
+      "event": 5,
+      "page": 1,
+      "command": 38,
+      "locationId": "examinationRoom",
+      "ignored": true,
+      "when": [
+        {
+          "condition": [
+            1,
+            99,
+            0,
+            8,
+            3
+          ],
+          "negated": false
+        }
+      ],
+      "pageHash": "a18f8937d721d431097c6f46b5c47087ee9fe0d28549bf098d0baa78eb2ba121"
+    },
+    {
+      "map": 134,
+      "event": 5,
+      "page": 1,
+      "command": 46,
+      "locationId": "examinationRoom",
+      "ignored": false,
+      "when": [
+        {
+          "condition": [
+            1,
+            99,
+            0,
+            8,
+            3
+          ],
+          "negated": true
+        }
+      ],
+      "pageHash": "a18f8937d721d431097c6f46b5c47087ee9fe0d28549bf098d0baa78eb2ba121"
+    },
+    {
+      "map": 135,
+      "event": 5,
+      "page": 1,
+      "command": 106,
+      "locationId": "hospitalRoom",
+      "ignored": true,
+      "when": [
+        {
+          "condition": [
+            1,
+            100,
+            0,
+            7,
+            3
+          ],
+          "negated": false
+        }
+      ],
+      "pageHash": "f0a3306b5fd5ba775be3c19edaec6998381d7541e8f004007748bb7002dd75e9"
+    },
+    {
+      "map": 135,
+      "event": 5,
+      "page": 1,
+      "command": 112,
+      "locationId": "hospitalRoom",
+      "ignored": true,
+      "when": [
+        {
+          "condition": [
+            1,
+            100,
+            0,
+            7,
+            3
+          ],
+          "negated": true
+        },
+        {
+          "condition": [
+            1,
+            99,
+            0,
+            9,
+            4
+          ],
+          "negated": false
+        }
+      ],
+      "pageHash": "f0a3306b5fd5ba775be3c19edaec6998381d7541e8f004007748bb7002dd75e9"
+    },
+    {
+      "map": 135,
+      "event": 5,
+      "page": 1,
+      "command": 129,
+      "locationId": "hospitalRoom",
+      "ignored": true,
+      "when": [
+        {
+          "condition": [
+            1,
+            100,
+            0,
+            7,
+            3
+          ],
+          "negated": true
+        },
+        {
+          "condition": [
+            1,
+            99,
+            0,
+            9,
+            4
+          ],
+          "negated": true
+        }
+      ],
+      "pageHash": "f0a3306b5fd5ba775be3c19edaec6998381d7541e8f004007748bb7002dd75e9"
+    },
+    {
+      "map": 150,
+      "event": 5,
+      "page": 1,
+      "command": 71,
+      "locationId": "fonApartment",
+      "ignored": false,
+      "when": [
+        {
+          "condition": [
+            1,
+            99,
+            0,
+            5,
+            3
+          ],
+          "negated": false
+        }
+      ],
+      "pageHash": "36d20cdb8b146e1758c46579cb962782f2dcef615bae5c080b56492f1f03fb67"
+    },
+    {
+      "map": 150,
+      "event": 5,
+      "page": 1,
+      "command": 73,
+      "locationId": "fonApartment",
+      "ignored": true,
+      "when": [
+        {
+          "condition": [
+            1,
+            99,
+            0,
+            5,
+            3
+          ],
+          "negated": false
+        },
+        {
+          "condition": [
+            0,
+            36,
+            0
+          ],
+          "negated": false
+        }
+      ],
+      "pageHash": "36d20cdb8b146e1758c46579cb962782f2dcef615bae5c080b56492f1f03fb67"
+    },
+    {
+      "map": 150,
+      "event": 5,
+      "page": 1,
+      "command": 79,
+      "locationId": "fonApartment",
+      "ignored": false,
+      "when": [
+        {
+          "condition": [
+            1,
+            99,
+            0,
+            5,
+            3
+          ],
+          "negated": true
+        }
+      ],
+      "pageHash": "36d20cdb8b146e1758c46579cb962782f2dcef615bae5c080b56492f1f03fb67"
+    },
+    {
+      "map": 150,
+      "event": 5,
+      "page": 1,
+      "command": 81,
+      "locationId": "fonApartment",
+      "ignored": true,
+      "when": [
+        {
+          "condition": [
+            1,
+            99,
+            0,
+            5,
+            3
+          ],
+          "negated": true
+        },
+        {
+          "condition": [
+            0,
+            35,
+            0
+          ],
+          "negated": false
+        }
+      ],
+      "pageHash": "36d20cdb8b146e1758c46579cb962782f2dcef615bae5c080b56492f1f03fb67"
+    },
+    {
+      "map": 151,
+      "event": 5,
+      "page": 1,
+      "command": 98,
+      "locationId": "asukaApartment",
+      "ignored": true,
+      "when": [
+        {
+          "condition": [
+            1,
+            99,
+            0,
+            5,
+            3
+          ],
+          "negated": false
+        }
+      ],
+      "pageHash": "b0f948d9088074a87b07d53de367c420c6a3e51d3134aabc4375be522ab6ba6a"
+    },
+    {
+      "map": 151,
+      "event": 5,
+      "page": 1,
+      "command": 100,
+      "locationId": "asukaApartment",
+      "ignored": false,
+      "when": [
+        {
+          "condition": [
+            1,
+            99,
+            0,
+            5,
+            3
+          ],
+          "negated": false
+        },
+        {
+          "condition": [
+            0,
+            35,
+            0
+          ],
+          "negated": false
+        }
+      ],
+      "pageHash": "b0f948d9088074a87b07d53de367c420c6a3e51d3134aabc4375be522ab6ba6a"
+    },
+    {
+      "map": 151,
+      "event": 5,
+      "page": 1,
+      "command": 106,
+      "locationId": "asukaApartment",
+      "ignored": false,
+      "when": [
+        {
+          "condition": [
+            1,
+            99,
+            0,
+            5,
+            3
+          ],
+          "negated": true
+        }
+      ],
+      "pageHash": "b0f948d9088074a87b07d53de367c420c6a3e51d3134aabc4375be522ab6ba6a"
+    },
+    {
+      "map": 151,
+      "event": 5,
+      "page": 1,
+      "command": 108,
+      "locationId": "asukaApartment",
+      "ignored": true,
+      "when": [
+        {
+          "condition": [
+            1,
+            99,
+            0,
+            5,
+            3
+          ],
+          "negated": true
+        },
+        {
+          "condition": [
+            0,
+            35,
+            0
+          ],
+          "negated": false
+        }
+      ],
+      "pageHash": "b0f948d9088074a87b07d53de367c420c6a3e51d3134aabc4375be522ab6ba6a"
+    },
+    {
+      "map": 152,
+      "event": 5,
+      "page": 1,
+      "command": 114,
+      "locationId": "suanApartment",
+      "ignored": true,
+      "when": [
+        {
+          "condition": [
+            1,
+            99,
+            0,
+            5,
+            3
+          ],
+          "negated": false
+        }
+      ],
+      "pageHash": "80784d8a02cf5064254b8475ed84d54a2fa52d984a6f8d344722d584e9cb32da"
+    },
+    {
+      "map": 152,
+      "event": 5,
+      "page": 1,
+      "command": 116,
+      "locationId": "suanApartment",
+      "ignored": false,
+      "when": [
+        {
+          "condition": [
+            1,
+            99,
+            0,
+            5,
+            3
+          ],
+          "negated": false
+        },
+        {
+          "condition": [
+            0,
+            35,
+            0
+          ],
+          "negated": false
+        }
+      ],
+      "pageHash": "80784d8a02cf5064254b8475ed84d54a2fa52d984a6f8d344722d584e9cb32da"
+    },
+    {
+      "map": 152,
+      "event": 5,
+      "page": 1,
+      "command": 122,
+      "locationId": "suanApartment",
+      "ignored": false,
+      "when": [
+        {
+          "condition": [
+            1,
+            99,
+            0,
+            5,
+            3
+          ],
+          "negated": true
+        }
+      ],
+      "pageHash": "80784d8a02cf5064254b8475ed84d54a2fa52d984a6f8d344722d584e9cb32da"
+    },
+    {
+      "map": 152,
+      "event": 5,
+      "page": 1,
+      "command": 124,
+      "locationId": "suanApartment",
+      "ignored": true,
+      "when": [
+        {
+          "condition": [
+            1,
+            99,
+            0,
+            5,
+            3
+          ],
+          "negated": true
+        },
+        {
+          "condition": [
+            0,
+            35,
+            0
+          ],
+          "negated": false
+        }
+      ],
+      "pageHash": "80784d8a02cf5064254b8475ed84d54a2fa52d984a6f8d344722d584e9cb32da"
+    },
+    {
+      "map": 156,
+      "event": 5,
+      "page": 1,
+      "command": 81,
+      "locationId": "marlApartment",
+      "ignored": false,
+      "when": [
+        {
+          "condition": [
+            12,
+            "$gameVariables.value(99) < 11 && $gameVariables.value(100) < 7"
+          ],
+          "negated": false
+        }
+      ],
+      "pageHash": "1b4bbd4fd2ebe0c2dd25433d53955b7990a329c6b2e23f2b42fd9f370db5bf53"
+    },
+    {
+      "map": 156,
+      "event": 5,
+      "page": 1,
+      "command": 83,
+      "locationId": "marlApartment",
+      "ignored": true,
+      "when": [
+        {
+          "condition": [
+            12,
+            "$gameVariables.value(99) < 11 && $gameVariables.value(100) < 7"
+          ],
+          "negated": false
+        },
+        {
+          "condition": [
+            0,
+            35,
+            0
+          ],
+          "negated": false
+        }
+      ],
+      "pageHash": "1b4bbd4fd2ebe0c2dd25433d53955b7990a329c6b2e23f2b42fd9f370db5bf53"
+    },
+    {
+      "map": 156,
+      "event": 5,
+      "page": 1,
+      "command": 97,
+      "locationId": "marlApartment",
+      "ignored": false,
+      "when": [
+        {
+          "condition": [
+            12,
+            "$gameVariables.value(99) < 11 && $gameVariables.value(100) < 7"
+          ],
+          "negated": true
+        }
+      ],
+      "pageHash": "1b4bbd4fd2ebe0c2dd25433d53955b7990a329c6b2e23f2b42fd9f370db5bf53"
+    },
+    {
+      "map": 156,
+      "event": 5,
+      "page": 1,
+      "command": 99,
+      "locationId": "marlApartment",
+      "ignored": true,
+      "when": [
+        {
+          "condition": [
+            12,
+            "$gameVariables.value(99) < 11 && $gameVariables.value(100) < 7"
+          ],
+          "negated": true
+        },
+        {
+          "condition": [
+            0,
+            36,
+            0
+          ],
+          "negated": false
+        }
+      ],
+      "pageHash": "1b4bbd4fd2ebe0c2dd25433d53955b7990a329c6b2e23f2b42fd9f370db5bf53"
+    },
+    {
+      "map": 159,
+      "event": 5,
+      "page": 1,
+      "command": 102,
+      "locationId": "yioApartment",
+      "ignored": false,
+      "when": [
+        {
+          "condition": [
+            12,
+            "$gameVariables.value(99) < 11 && $gameVariables.value(100) < 7"
+          ],
+          "negated": false
+        }
+      ],
+      "pageHash": "76b1b1fadc602557d75dc58d5ea58e386a0747815bf2ee98920e33fd5cf9e0fb"
+    },
+    {
+      "map": 159,
+      "event": 5,
+      "page": 1,
+      "command": 104,
+      "locationId": "yioApartment",
+      "ignored": true,
+      "when": [
+        {
+          "condition": [
+            12,
+            "$gameVariables.value(99) < 11 && $gameVariables.value(100) < 7"
+          ],
+          "negated": false
+        },
+        {
+          "condition": [
+            0,
+            35,
+            0
+          ],
+          "negated": false
+        }
+      ],
+      "pageHash": "76b1b1fadc602557d75dc58d5ea58e386a0747815bf2ee98920e33fd5cf9e0fb"
+    },
+    {
+      "map": 159,
+      "event": 5,
+      "page": 1,
+      "command": 118,
+      "locationId": "yioApartment",
+      "ignored": true,
+      "when": [
+        {
+          "condition": [
+            12,
+            "$gameVariables.value(99) < 11 && $gameVariables.value(100) < 7"
+          ],
+          "negated": true
+        }
+      ],
+      "pageHash": "76b1b1fadc602557d75dc58d5ea58e386a0747815bf2ee98920e33fd5cf9e0fb"
+    },
+    {
+      "map": 159,
+      "event": 5,
+      "page": 1,
+      "command": 120,
+      "locationId": "yioApartment",
+      "ignored": false,
+      "when": [
+        {
+          "condition": [
+            12,
+            "$gameVariables.value(99) < 11 && $gameVariables.value(100) < 7"
+          ],
+          "negated": true
+        },
+        {
+          "condition": [
+            0,
+            35,
+            0
+          ],
+          "negated": false
+        }
+      ],
+      "pageHash": "76b1b1fadc602557d75dc58d5ea58e386a0747815bf2ee98920e33fd5cf9e0fb"
+    },
+    {
+      "map": 161,
+      "event": 5,
+      "page": 1,
+      "command": 102,
+      "locationId": "danApartment",
+      "ignored": true,
+      "when": [
+        {
+          "condition": [
+            12,
+            "$gameVariables.value(100) < 8 && $gameVariables.value(99) < 6"
+          ],
+          "negated": false
+        }
+      ],
+      "pageHash": "36d936269d66e67a960f9e1a7ce91ec87c515073ff57993112d135034bab1e79"
+    },
+    {
+      "map": 161,
+      "event": 5,
+      "page": 1,
+      "command": 104,
+      "locationId": "danApartment",
+      "ignored": false,
+      "when": [
+        {
+          "condition": [
+            12,
+            "$gameVariables.value(100) < 8 && $gameVariables.value(99) < 6"
+          ],
+          "negated": false
+        },
+        {
+          "condition": [
+            0,
+            37,
+            0
+          ],
+          "negated": false
+        }
+      ],
+      "pageHash": "36d936269d66e67a960f9e1a7ce91ec87c515073ff57993112d135034bab1e79"
+    },
+    {
+      "map": 161,
+      "event": 5,
+      "page": 1,
+      "command": 112,
+      "locationId": "danApartment",
+      "ignored": true,
+      "when": [
+        {
+          "condition": [
+            12,
+            "$gameVariables.value(100) < 8 && $gameVariables.value(99) < 6"
+          ],
+          "negated": true
+        },
+        {
+          "condition": [
+            12,
+            "$gameVariables.value(100) < 8 && $gameVariables.value(99) < 11"
+          ],
+          "negated": false
+        }
+      ],
+      "pageHash": "36d936269d66e67a960f9e1a7ce91ec87c515073ff57993112d135034bab1e79"
+    },
+    {
+      "map": 161,
+      "event": 5,
+      "page": 1,
+      "command": 121,
+      "locationId": "danApartment",
+      "ignored": true,
+      "when": [
+        {
+          "condition": [
+            12,
+            "$gameVariables.value(100) < 8 && $gameVariables.value(99) < 6"
+          ],
+          "negated": true
+        },
+        {
+          "condition": [
+            12,
+            "$gameVariables.value(100) < 8 && $gameVariables.value(99) < 11"
+          ],
+          "negated": true
+        }
+      ],
+      "pageHash": "36d936269d66e67a960f9e1a7ce91ec87c515073ff57993112d135034bab1e79"
+    },
+    {
+      "map": 161,
+      "event": 5,
+      "page": 1,
+      "command": 123,
+      "locationId": "danApartment",
+      "ignored": false,
+      "when": [
+        {
+          "condition": [
+            12,
+            "$gameVariables.value(100) < 8 && $gameVariables.value(99) < 6"
+          ],
+          "negated": true
+        },
+        {
+          "condition": [
+            12,
+            "$gameVariables.value(100) < 8 && $gameVariables.value(99) < 11"
+          ],
+          "negated": true
+        },
+        {
+          "condition": [
+            12,
+            "$gameSwitches.value(35) || $gameSwitches.value(36)"
+          ],
+          "negated": false
+        }
+      ],
+      "pageHash": "36d936269d66e67a960f9e1a7ce91ec87c515073ff57993112d135034bab1e79"
+    },
+    {
+      "map": 179,
+      "event": 2,
+      "page": 1,
+      "command": 88,
+      "locationId": "hotSpringInnGuestRoom",
+      "ignored": true,
+      "when": [],
+      "pageHash": "6b652b8f304c47c4bc17da6dbc7ef6f8febb7dc14cf9ef8138d41d0491184839"
+    },
+    {
+      "map": 184,
+      "event": 6,
+      "page": 1,
+      "command": 113,
+      "locationId": "demonfolkVillageInn",
+      "ignored": true,
+      "when": [],
+      "pageHash": "cc0e15326245c0337160465cfca3bc41a43b0bb18bf740b1edd8407ec96bb426"
+    },
+    {
+      "map": 186,
+      "event": 2,
+      "page": 1,
+      "command": 68,
+      "locationId": "didiHouse",
+      "ignored": true,
+      "when": [
+        {
+          "condition": [
+            12,
+            "$gameVariables.value(99) > 10 || $gameVariables.value(100) < 7"
+          ],
+          "negated": false
+        }
+      ],
+      "pageHash": "d247aa943e84e382524ed2d89299a88517d995b1ff8a185bd079463ceb95c6b8"
+    },
+    {
+      "map": 186,
+      "event": 2,
+      "page": 1,
+      "command": 71,
+      "locationId": "didiHouse",
+      "ignored": false,
+      "when": [
+        {
+          "condition": [
+            12,
+            "$gameVariables.value(99) > 10 || $gameVariables.value(100) < 7"
+          ],
+          "negated": false
+        },
+        {
+          "condition": [
+            0,
+            35,
+            0
+          ],
+          "negated": false
+        }
+      ],
+      "pageHash": "d247aa943e84e382524ed2d89299a88517d995b1ff8a185bd079463ceb95c6b8"
+    },
+    {
+      "map": 186,
+      "event": 2,
+      "page": 1,
+      "command": 78,
+      "locationId": "didiHouse",
+      "ignored": true,
+      "when": [
+        {
+          "condition": [
+            12,
+            "$gameVariables.value(99) > 10 || $gameVariables.value(100) < 7"
+          ],
+          "negated": true
+        }
+      ],
+      "pageHash": "d247aa943e84e382524ed2d89299a88517d995b1ff8a185bd079463ceb95c6b8"
+    },
+    {
+      "map": 186,
+      "event": 2,
+      "page": 1,
+      "command": 80,
+      "locationId": "didiHouse",
+      "ignored": false,
+      "when": [
+        {
+          "condition": [
+            12,
+            "$gameVariables.value(99) > 10 || $gameVariables.value(100) < 7"
+          ],
+          "negated": true
+        },
+        {
+          "condition": [
+            0,
+            36,
+            0
+          ],
+          "negated": false
+        }
+      ],
+      "pageHash": "d247aa943e84e382524ed2d89299a88517d995b1ff8a185bd079463ceb95c6b8"
+    },
+    {
+      "map": 187,
+      "event": 2,
+      "page": 1,
+      "command": 95,
+      "locationId": "jaoHouse",
+      "ignored": true,
+      "when": [
+        {
+          "condition": [
+            12,
+            "$gameVariables.value(99) > 8 || $gameVariables.value(100) < 6"
+          ],
+          "negated": false
+        }
+      ],
+      "pageHash": "5f355b7b3bdf61f65b7f2d29573768f924d5bed19a0590bc76a3a95a4d9287a1"
+    },
+    {
+      "map": 187,
+      "event": 2,
+      "page": 1,
+      "command": 97,
+      "locationId": "jaoHouse",
+      "ignored": false,
+      "when": [
+        {
+          "condition": [
+            12,
+            "$gameVariables.value(99) > 8 || $gameVariables.value(100) < 6"
+          ],
+          "negated": false
+        },
+        {
+          "condition": [
+            0,
+            35,
+            0
+          ],
+          "negated": false
+        }
+      ],
+      "pageHash": "5f355b7b3bdf61f65b7f2d29573768f924d5bed19a0590bc76a3a95a4d9287a1"
+    },
+    {
+      "map": 187,
+      "event": 2,
+      "page": 1,
+      "command": 103,
+      "locationId": "jaoHouse",
+      "ignored": false,
+      "when": [
+        {
+          "condition": [
+            12,
+            "$gameVariables.value(99) > 8 || $gameVariables.value(100) < 6"
+          ],
+          "negated": true
+        }
+      ],
+      "pageHash": "5f355b7b3bdf61f65b7f2d29573768f924d5bed19a0590bc76a3a95a4d9287a1"
+    },
+    {
+      "map": 187,
+      "event": 2,
+      "page": 1,
+      "command": 105,
+      "locationId": "jaoHouse",
+      "ignored": true,
+      "when": [
+        {
+          "condition": [
+            12,
+            "$gameVariables.value(99) > 8 || $gameVariables.value(100) < 6"
+          ],
+          "negated": true
+        },
+        {
+          "condition": [
+            0,
+            35,
+            0
+          ],
+          "negated": false
+        }
+      ],
+      "pageHash": "5f355b7b3bdf61f65b7f2d29573768f924d5bed19a0590bc76a3a95a4d9287a1"
+    }
+  ]
+}

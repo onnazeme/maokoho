@@ -1,0 +1,190 @@
+{
+  "version": 1,
+  "duplicate": {
+    "identity": "map016-event16-page1:window0",
+    "runtime": false
+  },
+  "sources": [
+    {
+      "identity": "map011-event15-page1:window0",
+      "id": "bystander-f870da3b54d4f5e6",
+      "location": "quingTownGate",
+      "commands": [
+        3
+      ],
+      "pagesHash": "e0401f41b674e3345bc3fe9833c41e16e21da7cf4348eefc48cb25e9f78f005d"
+    },
+    {
+      "identity": "map016-event15-page1:window0",
+      "id": "bystander-b71913e3a2517e3b",
+      "location": "quingTownGate",
+      "commands": [
+        1
+      ],
+      "pagesHash": "19d6ac1aae8d6a0e3a7a59a2c649de7ddc5a61b38ab93aebc08ce8d3e5052fc1"
+    },
+    {
+      "identity": "map019-event15-page1:window0",
+      "id": "bystander-cc80838f259124d5",
+      "location": "quingCastleFirstFloorEntrance",
+      "commands": [
+        1
+      ],
+      "pagesHash": "6b4f7374138fd379208eb6899e272206803584dfc1451849b5913a0f5c796245"
+    },
+    {
+      "identity": "map019-event15-page1:window1",
+      "id": "bystander-abd0a59a5e881ebb",
+      "location": "quingCastleFirstFloorEntrance",
+      "commands": [
+        7
+      ],
+      "pagesHash": "6b4f7374138fd379208eb6899e272206803584dfc1451849b5913a0f5c796245"
+    },
+    {
+      "identity": "map019-event16-page1:window0",
+      "id": "bystander-6c0dc81725188243",
+      "location": "quingCastleFirstFloorEntrance",
+      "commands": [
+        1
+      ],
+      "pagesHash": "7e7830ffd53d5d13e6bb4cb70714ceb2355a5c145090255af4bf8be9a752a56e"
+    },
+    {
+      "identity": "map019-event16-page1:window1",
+      "id": "bystander-8c396766f5670fc4",
+      "location": "quingCastleFirstFloorEntrance",
+      "commands": [
+        7
+      ],
+      "pagesHash": "7e7830ffd53d5d13e6bb4cb70714ceb2355a5c145090255af4bf8be9a752a56e"
+    },
+    {
+      "identity": "map019-event17-page1:window0",
+      "id": "bystander-935868655d287be8",
+      "location": "quingCastleFirstFloorEntrance",
+      "commands": [
+        3
+      ],
+      "pagesHash": "2165feef7906440235aee94bcfe49d8707f8e0a3478211d762b476008d08330c"
+    },
+    {
+      "identity": "map019-event17-page1:window1",
+      "id": "bystander-a88653ddc6730012",
+      "location": "quingCastleFirstFloorEntrance",
+      "commands": [
+        15
+      ],
+      "pagesHash": "2165feef7906440235aee94bcfe49d8707f8e0a3478211d762b476008d08330c"
+    },
+    {
+      "identity": "map038-event7-page1:window0",
+      "id": "bystander-9a4102c9049c898d",
+      "location": "quingCastleFirstFloorDiningHall",
+      "commands": [
+        1
+      ],
+      "pagesHash": "4a1c29c5eba3b9f59d1bd7c0b9ea14622f61ae03c494fe4e6362edbc8956f1ef"
+    },
+    {
+      "identity": "map038-event7-page1:window1",
+      "id": "bystander-77890a4652619acb",
+      "location": "quingCastleFirstFloorDiningHall",
+      "commands": [
+        9
+      ],
+      "pagesHash": "4a1c29c5eba3b9f59d1bd7c0b9ea14622f61ae03c494fe4e6362edbc8956f1ef"
+    },
+    {
+      "identity": "map038-event8-page1:window0",
+      "id": "bystander-de6a0f4e72ac845f",
+      "location": "quingCastleFirstFloorDiningHall",
+      "commands": [
+        1
+      ],
+      "pagesHash": "fcfe37fca8a22f85bd7a7d6715069ebe6da8ea9788155da1912b162a75534f6d"
+    },
+    {
+      "identity": "map038-event8-page1:window1",
+      "id": "bystander-a5872c97a00fbc96",
+      "location": "quingCastleFirstFloorDiningHall",
+      "commands": [
+        9
+      ],
+      "pagesHash": "fcfe37fca8a22f85bd7a7d6715069ebe6da8ea9788155da1912b162a75534f6d"
+    },
+    {
+      "identity": "map038-event9-page1:window0",
+      "id": "bystander-b2f42505761ab0a4",
+      "location": "quingCastleFirstFloorDiningHall",
+      "commands": [
+        3
+      ],
+      "pagesHash": "74509d4e5c4e6c9ca59939fa8da8c7df46a380e9d4064f2fb83e1cf9cf280b54"
+    },
+    {
+      "identity": "map038-event9-page1:window1",
+      "id": "bystander-5e9df516809bf770",
+      "location": "quingCastleFirstFloorDiningHall",
+      "commands": [
+        13
+      ],
+      "pagesHash": "74509d4e5c4e6c9ca59939fa8da8c7df46a380e9d4064f2fb83e1cf9cf280b54"
+    },
+    {
+      "identity": "map038-event10-page1:window0",
+      "id": "bystander-adf21d449fb1c8a6",
+      "location": "quingCastleFirstFloorDiningHall",
+      "commands": [
+        3
+      ],
+      "pagesHash": "708a5b45cc38dc9925990ba21e9d7e5e7f6c76641c7c9e356c53bb6268e1e403"
+    },
+    {
+      "identity": "map038-event10-page1:window1",
+      "id": "bystander-bf6a7c6320d2db3b",
+      "location": "quingCastleFirstFloorDiningHall",
+      "commands": [
+        13
+      ],
+      "pagesHash": "708a5b45cc38dc9925990ba21e9d7e5e7f6c76641c7c9e356c53bb6268e1e403"
+    },
+    {
+      "identity": "map096-event15-page1:window1",
+      "id": "bystander-ff01f305e025100e",
+      "location": "quingTownChurch",
+      "commands": [
+        1,
+        6
+      ],
+      "pagesHash": "d8bdff66119f2e4d7d824614c98b8e346249773efbfc083dea423349703be65f"
+    },
+    {
+      "identity": "map096-event15-page1:window2",
+      "id": "bystander-0fa763e44d92d157",
+      "location": "quingTownChurch",
+      "commands": [
+        17
+      ],
+      "pagesHash": "d8bdff66119f2e4d7d824614c98b8e346249773efbfc083dea423349703be65f"
+    },
+    {
+      "identity": "map173-event8-page1:window0",
+      "id": "bystander-062740b2df378f4f",
+      "location": "portTownDiner",
+      "commands": [
+        1
+      ],
+      "pagesHash": "f29bf511457761aa4500a744795640e04cbfba67f055d5dd8197f4b1d1f9e992"
+    },
+    {
+      "identity": "map173-event28-page1:window0",
+      "id": "bystander-c95677fc0b00f130",
+      "location": "portTownDiner",
+      "commands": [
+        5
+      ],
+      "pagesHash": "964c675dac97fad968ae469d439e14554e7ef72fc8f141969fde8602cdd43574"
+    }
+  ]
+}

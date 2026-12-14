@@ -3,6 +3,16 @@ import { locations } from "./locations";
 import { getWorldClockFromState } from "./time";
 import type { CharacterRuntimeState, GameState } from "./state";
 import { DEFAULT_PROTAGONIST_NAME } from "../config/gameDefaults";
+import { withCharacterPortrait, type CharacterPortraitEntry, type PortraitByPage } from "./dialoguePortrait";
+
+/** Resolve authored character-address tokens only at display time. */
+export function resolveCharacterDialogueVariables(line: string, state: GameState, characterId: string): string {
+  const address = state.characters[characterId]?.protagonistAddress;
+  if (!address) throw new Error(`Missing protagonist address for character ${characterId}`);
+  return line
+    .replaceAll("{{protagonistAddress}}", address)
+    .replaceAll("{{protagonist}}", state.protagonist.name);
+}
 
 export type DialogueEmphasis = "redBold" | "goldBold" | "narration";
 
@@ -24,6 +34,8 @@ interface DialogueTextSourceBase {
   path: DialogueSourcePathPart[];
   /** Formal source text, before runtime variable substitution. */
   lines: readonly string[];
+  /** Optional per-line display style retained by the developer editor. */
+  lineEmphasis?: readonly (DialogueEmphasis | undefined)[];
   label?: string;
 }
 
@@ -32,6 +44,7 @@ export type DialogueTextSource =
   | (DialogueTextSourceBase & { kind: "commonDialogue" });
 
 export interface DialoguePageContent {
+  systemMessageAlign?: "center" | "left";
   /** Each nested entry is one authored display line. */
   lines: DialogueTextRun[][];
   /** Empty string is a narrator page; omitted keeps the current speaker. */
@@ -40,6 +53,9 @@ export interface DialoguePageContent {
   portraitExpression?: number;
   /** One entry per independently writable source segment shown on this page. */
   developerTextSources?: readonly DialogueTextSource[];
+  /** Formal source for a non-profile speaker, such as CE126's unknown name. */
+  developerSpeakerSource?: DialogueTextSource;
+  developerPortrait?: CharacterPortraitEntry;
 }
 
 export interface CharacterDialogueSourceOwner {
@@ -92,9 +108,17 @@ export function commonDialogueSource(
   root: unknown,
   lines: readonly string[],
   label?: string,
+  lineEmphasis?: readonly (DialogueEmphasis | undefined)[],
 ): DialogueTextSource | null {
   const path = findDialogueSourcePath(root, lines);
-  return path ? { kind: "commonDialogue", ...owner, path, lines, ...(label ? { label } : {}) } : null;
+  return path ? {
+    kind: "commonDialogue",
+    ...owner,
+    path,
+    lines,
+    ...(lineEmphasis ? { lineEmphasis } : {}),
+    ...(label ? { label } : {}),
+  } : null;
 }
 
 export function withDeveloperTextSources(
@@ -148,6 +172,7 @@ export interface CharacterGreetingDialogue {
   intimate: Record<GreetingRelationshipType, readonly string[]>;
   expressionByBranch?: Partial<Record<GreetingBranch, number>>;
   expressionByRelationship?: Partial<Record<`${GreetingBranch}:${GreetingRelationshipType}`, number>>;
+  portraitByPage?: PortraitByPage;
   createPage?: (lines: readonly string[], expression: number) => DialoguePageContent;
   createFarewellPage?: () => DialoguePageContent;
   farewell?: readonly string[];
@@ -166,12 +191,13 @@ export interface GreetingResolution {
   lines: string[];
 }
 
-/** CE3: V73 uses submission first, then desire, otherwise love on ties. */
+/** CE3: all-equal is love; otherwise submission wins ties, then desire. MV floors variable writes. */
 export function resolveGreetingRelationshipType(character: CharacterRuntimeState): GreetingRelationshipType {
   const { affection, desire, submission, development } = character.parameters;
-  const loveScore = affection + (development.p + development.b) / 2;
-  const desireScore = desire + (development.p + development.b + development.a) / 3;
+  const loveScore = affection + Math.floor((development.p + development.b) / 2);
+  const desireScore = desire + Math.floor((development.p + development.b + development.a) / 3);
   const submissionScore = submission + development.m;
+  if (loveScore === desireScore && desireScore === submissionScore) return "love";
   if (submissionScore >= loveScore && submissionScore >= desireScore) return "submission";
   if (desireScore >= loveScore && desireScore >= submissionScore) return "desire";
   return "love";
@@ -229,18 +255,19 @@ export function resolveGreetingDialogue(
     : dialogue.expressionByRelationship?.[expressionKey]
       ?? dialogue.expressionByBranch?.[branch]
       ?? 0;
-  const page = dialogue.createPage
+  const page: DialoguePageContent = dialogue.createPage
     ? dialogue.createPage(lines, expression)
     : { lines: lines.map((line) => [{ text: line }]) };
   const pageSource = characterDialogueSource(dialogue.developerTextOwner, dialogue, sourceLines, "会話台詞");
-  const pages = [withDeveloperTextSources(page, [pageSource])];
+  const pages = [withCharacterPortrait(withDeveloperTextSources({ ...page, portraitExpression: page.portraitExpression ?? 0 }, [pageSource]),
+    pageSource, "GreetingDialogue", "portraitByPage", dialogue.portraitByPage)];
   if (endingAfterGreeting && dialogue.createFarewellPage) {
     const farewellPage = dialogue.createFarewellPage();
-    pages.push(withDeveloperTextSources(farewellPage, [
-      dialogue.farewell
-        ? characterDialogueSource(dialogue.developerTextOwner, dialogue, dialogue.farewell, "別れの台詞")
-        : null,
-    ]));
+    const farewellSource = dialogue.farewell
+      ? characterDialogueSource(dialogue.developerTextOwner, dialogue, dialogue.farewell, "別れの台詞")
+      : null;
+    pages.push(withCharacterPortrait(withDeveloperTextSources({ ...farewellPage, portraitExpression: farewellPage.portraitExpression ?? 0 }, [farewellSource]),
+      farewellSource, "GreetingDialogue", "portraitByPage", dialogue.portraitByPage));
   }
   return pages;
 }

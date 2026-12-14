@@ -1,0 +1,3811 @@
+{
+  "lifecycle": [
+    {
+      "ceId": 2,
+      "hash": "59ae6c92cd250ed675f210fec9431c257ea433d5ca01978ed47583fe4b1f7c77"
+    },
+    {
+      "ceId": 9,
+      "hash": "71c7c73e88de8ec64b631a0d54977fc0dbc0a6fd5c58c666a43ac91e7a294208"
+    },
+    {
+      "ceId": 14,
+      "hash": "f0c3d2a386d0689741cce638ef8bb8c4484fee4d56a7795170712a0ead07dfec"
+    },
+    {
+      "ceId": 16,
+      "hash": "3d5850ddc7d81a095ba70565cada2277a772f3676da6d8ef94934e2ad955e184"
+    },
+    {
+      "ceId": 24,
+      "hash": "06790c0e4346ba1f16b2247fe67fbda2cf111b80aa8656941f08a35b93caf529"
+    },
+    {
+      "ceId": 34,
+      "hash": "66a0c5049e227dad36d4958d6665f5342f761e22f88ae644a7270e4e937314aa"
+    },
+    {
+      "ceId": 35,
+      "hash": "d74eb286065c97ea94bc3b2faf59fb5142159876355af4954553551a67cf5a39"
+    },
+    {
+      "ceId": 51,
+      "hash": "9708df3ce853aea54e7d97dd7ea3173f7d2de612c34b8228d6ff2218f3c74e44"
+    },
+    {
+      "ceId": 57,
+      "hash": "fcc9aac5614fe283d334ac1dba899833c1f97b9d9b4f784119f402a22a3b66a3"
+    },
+    {
+      "ceId": 59,
+      "hash": "87d2475de0e119a93c1bd818c9abcc86e8eb3d42070875e6067e2213538084e5"
+    },
+    {
+      "ceId": 65,
+      "hash": "e41f7e32d39cd23f6822d653c42590541c89c4c52178c502a320b66bbf445f5b"
+    },
+    {
+      "ceId": 77,
+      "hash": "87a860c6545d69347451b1ba51d713c79e0c8d8b006f9167aff9a1e61e0f8cc6"
+    },
+    {
+      "ceId": 90,
+      "hash": "e34c3a91b5929a6ceef7fe9ffc7d86e482720bcb92cd3ea723ba2aa7efb1463f"
+    },
+    {
+      "ceId": 98,
+      "hash": "c50515a89576784f487ab0b81fb81b0aa9de28861d261a4dea38c3c68ed1f01b"
+    },
+    {
+      "ceId": 119,
+      "hash": "b730c62dd786020bfcdbbcda578ca483d1445cfb3827eb5946be6e93ab847712"
+    },
+    {
+      "ceId": 129,
+      "hash": "b64c6d2f69730c1345a89f7246d6fa5099af5686339edcf61fa8b68955794409"
+    }
+  ],
+  "routes": [
+    {
+      "id": "quingTownTavernFront-private-route-1c49a1228ddc",
+      "locationId": "quingTownTavernFront",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-080a9ed42855",
+            "locationId": "quingTownTavernFront",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 0,
+              "y": 12
+            },
+            "direction": 8
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 1,
+        "event": 21,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "0163a779b37de64a2ca34eaf0d3e6f6812a1e6227b9154f2dd9b12f41eb2c3cb"
+    },
+    {
+      "id": "quingTown-private-route-5f0054b69f7d",
+      "locationId": "quingTown",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-46b1884167c4",
+            "locationId": "quingTown",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 16,
+              "y": 0
+            },
+            "direction": 0
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 4,
+        "event": 26,
+        "page": 1,
+        "command": 15
+      },
+      "pageHash": "fd2cdcd57aa782338635e70f1f2ecc1230b95d95364ef2f37d0fd3fbfa06157e"
+    },
+    {
+      "id": "quingCastleFront-private-route-9726a42ebc78",
+      "locationId": "quingCastleFront",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-16390873ae6b",
+            "locationId": "quingTownResidentialDistrict",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 0,
+              "y": 12
+            },
+            "direction": 8
+          },
+          "sourceCommand": 2
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 6,
+        "event": 18,
+        "page": 1,
+        "command": 13
+      },
+      "pageHash": "5a894b77f2f7a2b51972c8e23493fde1568849d1b36337c19b78f08f11707228"
+    },
+    {
+      "id": "forestPark-private-route-b0bcdad3ef80",
+      "locationId": "forestPark",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-589ffd3acf52",
+            "locationId": "forestPark",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 13,
+              "y": 2
+            },
+            "direction": 6
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 7,
+        "event": 14,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "676b9c2d838a5336c56bd282f06dffc81eaae0e0c793d5184f0b0ba51d72d1bc"
+    },
+    {
+      "id": "quingTownResidentialDistrict-private-route-046d4bcb13e2",
+      "locationId": "quingTownResidentialDistrict",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-16390873ae6b",
+            "locationId": "quingTownResidentialDistrict",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 0,
+              "y": 12
+            },
+            "direction": 8
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 9,
+        "event": 21,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "51f06a90e04c75fdd026a8fa82a3dfda4161582763442f6938291f9a43b803e7"
+    },
+    {
+      "id": "modanCityHotelDistrict-private-route-47b780850b67",
+      "locationId": "modanCityHotelDistrict",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-41164c427f4c",
+            "locationId": "modanCityHotelDistrict",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 2,
+              "y": 1
+            },
+            "direction": 2
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 10,
+        "event": 18,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "f752dc0d852612bbd9d6f1f2ca481b939bb7446e8d642a90e9a9f74aaf36930e"
+    },
+    {
+      "id": "quingTownGate-private-route-2ffc06769f44",
+      "locationId": "quingTownGate",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-46b1884167c4",
+            "locationId": "quingTown",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 16,
+              "y": 0
+            },
+            "direction": 0
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 11,
+        "event": 19,
+        "page": 1,
+        "command": 15
+      },
+      "pageHash": "fd2cdcd57aa782338635e70f1f2ecc1230b95d95364ef2f37d0fd3fbfa06157e"
+    },
+    {
+      "id": "quingMountainSummit-private-route-4882306c909b",
+      "locationId": "quingMountainSummit",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-3bcf2afdb32e",
+            "locationId": "summitFront",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 16,
+              "y": 9
+            },
+            "direction": 4
+          },
+          "sourceCommand": 2
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 12,
+        "event": 7,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "e3f6ed4bfc82384853397c89922d6c4b40e4727024ab21bfc3630305e3de0679"
+    },
+    {
+      "id": "mountainPath-private-route-4c34cf3cdf31",
+      "locationId": "mountainPath",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-236152a2723c",
+            "locationId": "mountainCave",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 13,
+              "y": 3
+            },
+            "direction": 2
+          },
+          "sourceCommand": 2
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 13,
+        "event": 9,
+        "page": 1,
+        "command": 13
+      },
+      "pageHash": "c2e871bcb33880cc8e2680ab301dc703487e26c740bf0fb991097839bfc32f04"
+    },
+    {
+      "id": "quingTownGate-private-route-ad258a964d65",
+      "locationId": "quingTownGate",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-46b1884167c4",
+            "locationId": "quingTown",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 16,
+              "y": 0
+            },
+            "direction": 0
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 16,
+        "event": 17,
+        "page": 1,
+        "command": 15
+      },
+      "pageHash": "fd2cdcd57aa782338635e70f1f2ecc1230b95d95364ef2f37d0fd3fbfa06157e"
+    },
+    {
+      "id": "modanCityResidentialDistrict-private-route-4401d6706fce",
+      "locationId": "modanCityResidentialDistrict",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-fe3b7b3db077",
+            "locationId": "modanCityResidentialDistrict",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 14,
+              "y": 0
+            },
+            "direction": 4
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 17,
+        "event": 28,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "48d911858a946c091db304f58ae7311802f7e3111c72bbd028fc61c92b80f30b"
+    },
+    {
+      "id": "modanCityCultureDistrict-private-route-308e34f3799b",
+      "locationId": "modanCityCultureDistrict",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-5c43cd9d0adb",
+            "locationId": "modanCityCultureDistrict",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 16,
+              "y": 7
+            },
+            "direction": 8
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 18,
+        "event": 8,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "63a6a735db617feb1890c3bfadd050c9605554daaed411f1933ebf1a90f66876"
+    },
+    {
+      "id": "quingCastleFirstFloorEntrance-private-route-b2a9d106d134",
+      "locationId": "quingCastleFirstFloorEntrance",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-b86b1ea11b28",
+            "sceneKind": "privateInteractionScene",
+            "position": {
+              "x": 6,
+              "y": 8
+            },
+            "direction": 6
+          },
+          "sourceCommand": 2
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 19,
+        "event": 19,
+        "page": 1,
+        "command": 13
+      },
+      "pageHash": "0958c40c22c0cf72cd5707e611e8d52dee71be075e44642e6a0ac6506c2b4b4c"
+    },
+    {
+      "id": "castleFront-private-route-2534682d9deb",
+      "locationId": "castleFront",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-3db4e2d15128",
+            "locationId": "castleFront",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 15,
+              "y": 1
+            },
+            "direction": 2
+          },
+          "sourceCommand": 2
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 21,
+        "event": 24,
+        "page": 1,
+        "command": 13
+      },
+      "pageHash": "5e042644fe0ca3b9c48197f7ffa7fc69221bf528be93b0ce4326ebd1367cda22"
+    },
+    {
+      "id": "modanCityShoppingStreet-private-route-71cd577fd8b2",
+      "locationId": "modanCityShoppingStreet",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-eb3c4eb5d08c",
+            "locationId": "modanCityShoppingStreet",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "direction": 6
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 22,
+        "event": 13,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "0236feab10140ff1a29481587a4cbb8540c281e2d797117aa03b7631f80ed1bf"
+    },
+    {
+      "id": "modanCitySchoolDistrict-private-route-2ee1132b4f4c",
+      "locationId": "modanCitySchoolDistrict",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-41164c427f4c",
+            "locationId": "modanCityHotelDistrict",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 2,
+              "y": 1
+            },
+            "direction": 2
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 23,
+        "event": 16,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "f752dc0d852612bbd9d6f1f2ca481b939bb7446e8d642a90e9a9f74aaf36930e"
+    },
+    {
+      "id": "modanCityHospitalDistrict-private-route-9cc718a9ab83",
+      "locationId": "modanCityHospitalDistrict",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-41164c427f4c",
+            "locationId": "modanCityHotelDistrict",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 2,
+              "y": 1
+            },
+            "direction": 2
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 24,
+        "event": 7,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "f752dc0d852612bbd9d6f1f2ca481b939bb7446e8d642a90e9a9f74aaf36930e"
+    },
+    {
+      "id": "quingTownBrothelFront-private-route-e4646677543f",
+      "locationId": "quingTownBrothelFront",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-b022d439d70b",
+            "locationId": "quingTownBrothelFront",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 0,
+              "y": 12
+            },
+            "direction": 8
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 25,
+        "event": 13,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "7d5a886f2d40d9beac14d17d013b205e1d654d6d8633f402aadd1a35d4eb414c"
+    },
+    {
+      "id": "forest-private-route-fdafc0fb7bd6",
+      "locationId": "forest",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-37b2bc0db85b",
+            "sceneKind": "privateInteractionScene",
+            "position": {
+              "x": 6,
+              "y": 5
+            },
+            "direction": 6
+          },
+          "sourceCommand": 2
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 26,
+        "event": 9,
+        "page": 1,
+        "command": 13
+      },
+      "pageHash": "281f7befe946991f7d2d53a82317fd3f9a6c02f4113d8b88e9d0c62eb44511aa"
+    },
+    {
+      "id": "quingTownSlums-private-route-958a90f1a382",
+      "locationId": "quingTownSlums",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": [
+              {
+                "kind": "compare",
+                "field": "target.characterId",
+                "operator": "eq",
+                "value": "05"
+              }
+            ]
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-e7d570d84d4f",
+            "locationId": "kiyaShack",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 8,
+              "y": 5
+            },
+            "direction": 2
+          },
+          "sourceCommand": 4
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": [
+              {
+                "kind": "not",
+                "condition": {
+                  "kind": "compare",
+                  "field": "target.characterId",
+                  "operator": "eq",
+                  "value": "05"
+                }
+              }
+            ]
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-b022d439d70b",
+            "locationId": "quingTownBrothelFront",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 0,
+              "y": 10
+            },
+            "direction": 2
+          },
+          "sourceCommand": 7
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 27,
+        "event": 8,
+        "page": 1,
+        "command": 20
+      },
+      "pageHash": "79c7a8516847af8500fc71f3fca33d97f0e70a8affd5a40df2d0d73023c95c91"
+    },
+    {
+      "id": "quingCastleFirstFloorKnightsOffice-private-route-e8448ebf467e",
+      "locationId": "quingCastleFirstFloorKnightsOffice",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-b86b1ea11b28",
+            "sceneKind": "privateInteractionScene",
+            "position": {
+              "x": 6,
+              "y": 8
+            },
+            "direction": 6
+          },
+          "sourceCommand": 2
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 37,
+        "event": 4,
+        "page": 1,
+        "command": 13
+      },
+      "pageHash": "0958c40c22c0cf72cd5707e611e8d52dee71be075e44642e6a0ac6506c2b4b4c"
+    },
+    {
+      "id": "quingCastleFirstFloorDiningHall-private-route-138bc2cc6b89",
+      "locationId": "quingCastleFirstFloorDiningHall",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-b86b1ea11b28",
+            "sceneKind": "privateInteractionScene",
+            "position": {
+              "x": 6,
+              "y": 8
+            },
+            "direction": 6
+          },
+          "sourceCommand": 2
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 38,
+        "event": 6,
+        "page": 1,
+        "command": 13
+      },
+      "pageHash": "0958c40c22c0cf72cd5707e611e8d52dee71be075e44642e6a0ac6506c2b4b4c"
+    },
+    {
+      "id": "quingCastleSecondFloor-private-route-99853a9483c0",
+      "locationId": "quingCastleSecondFloor",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-5c441ccce965",
+            "locationId": "quingCastleSecondFloorGarden",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 9,
+              "y": 3
+            },
+            "direction": 4
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 39,
+        "event": 14,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "d8952515cc3521443f8f674e1212383aa3ee43c8c1cdb3c08480f9172e316e3a"
+    },
+    {
+      "id": "quingCastleSecondFloorLibrary-private-route-8b74db38fa52",
+      "locationId": "quingCastleSecondFloorLibrary",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-5c441ccce965",
+            "locationId": "quingCastleSecondFloorGarden",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 9,
+              "y": 3
+            },
+            "direction": 4
+          },
+          "sourceCommand": 2
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 40,
+        "event": 6,
+        "page": 1,
+        "command": 13
+      },
+      "pageHash": "6cd823bc0d5621fb0ef23e1783a56704f2eb406c51afec122231a30f890802db"
+    },
+    {
+      "id": "quingCastleThirdFloor-private-route-c82967485251",
+      "locationId": "quingCastleThirdFloor",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-b86b1ea11b28",
+            "sceneKind": "privateInteractionScene",
+            "position": {
+              "x": 6,
+              "y": 8
+            },
+            "direction": 6
+          },
+          "sourceCommand": 2
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 43,
+        "event": 12,
+        "page": 1,
+        "command": 13
+      },
+      "pageHash": "0958c40c22c0cf72cd5707e611e8d52dee71be075e44642e6a0ac6506c2b4b4c"
+    },
+    {
+      "id": "quingCastleSecondFloorGarden-private-route-bd56e54e3dd8",
+      "locationId": "quingCastleSecondFloorGarden",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-5c441ccce965",
+            "locationId": "quingCastleSecondFloorGarden",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 9,
+              "y": 3
+            },
+            "direction": 4
+          },
+          "sourceCommand": 2
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 46,
+        "event": 9,
+        "page": 1,
+        "command": 13
+      },
+      "pageHash": "6cd823bc0d5621fb0ef23e1783a56704f2eb406c51afec122231a30f890802db"
+    },
+    {
+      "id": "muofaVillageFront-private-route-8b059b035994",
+      "locationId": "muofaVillageFront",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-37b2bc0db85b",
+            "sceneKind": "privateInteractionScene",
+            "position": {
+              "x": 6,
+              "y": 5
+            },
+            "direction": 6
+          },
+          "sourceCommand": 2
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 47,
+        "event": 7,
+        "page": 1,
+        "command": 13
+      },
+      "pageHash": "281f7befe946991f7d2d53a82317fd3f9a6c02f4113d8b88e9d0c62eb44511aa"
+    },
+    {
+      "id": "forestLake-private-route-c1421b033946",
+      "locationId": "forestLake",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-37b2bc0db85b",
+            "sceneKind": "privateInteractionScene",
+            "position": {
+              "x": 6,
+              "y": 5
+            },
+            "direction": 6
+          },
+          "sourceCommand": 2
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 48,
+        "event": 7,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "69d831a5c46e80ba8792f87f01a4616e9bc771f471405fb5f0c4c35b9e95350a"
+    },
+    {
+      "id": "modanCityFountainPark-private-route-e13f98d38abe",
+      "locationId": "modanCityFountainPark",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-bc62668c7fae",
+            "locationId": "fountainParkToiletStall",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 8,
+              "y": 6
+            },
+            "direction": 2
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 49,
+        "event": 13,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "dd2fb67658d53f341357903b23274ed2ee76a60f7c48908d31f50795565b44ea"
+    },
+    {
+      "id": "muofaVillage-private-route-f71c6cfefe52",
+      "locationId": "muofaVillage",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-2e826489cf9b",
+            "locationId": "muofaVillage",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 16,
+              "y": 2
+            },
+            "direction": 8
+          },
+          "sourceCommand": 2
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 50,
+        "event": 19,
+        "page": 1,
+        "command": 13
+      },
+      "pageHash": "5dbe830211e3610f52202dab64729ea06ecc4bdbda8de7b460b585074515fce6"
+    },
+    {
+      "id": "ranch-private-route-407bec7a92bf",
+      "locationId": "ranch",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-46b1884167c4",
+            "locationId": "quingTown",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 16,
+              "y": 0
+            },
+            "direction": 0
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 51,
+        "event": 17,
+        "page": 1,
+        "command": 15
+      },
+      "pageHash": "fd2cdcd57aa782338635e70f1f2ecc1230b95d95364ef2f37d0fd3fbfa06157e"
+    },
+    {
+      "id": "magicResearchInstitute-private-route-a83532bb7fb8",
+      "locationId": "magicResearchInstitute",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-2e826489cf9b",
+            "locationId": "muofaVillage",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 16,
+              "y": 2
+            },
+            "direction": 8
+          },
+          "sourceCommand": 2
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 52,
+        "event": 8,
+        "page": 1,
+        "command": 13
+      },
+      "pageHash": "5dbe830211e3610f52202dab64729ea06ecc4bdbda8de7b460b585074515fce6"
+    },
+    {
+      "id": "beach-private-route-0d04668134e3",
+      "locationId": "beach",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-2a3892461524",
+            "locationId": "beach",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 16,
+              "y": 0
+            },
+            "direction": 2
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 55,
+        "event": 3,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "96a75c0ddaceee2d1d1cb2254898620443eb4ed5d210ccdadad7a2675ef0286e"
+    },
+    {
+      "id": "demonfolkVillageSquare-private-route-b22e3e1addc5",
+      "locationId": "demonfolkVillageSquare",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-0494aeb56d68",
+            "locationId": "demonfolkVillageSquare",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 3,
+              "y": 1
+            },
+            "direction": 2
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 56,
+        "event": 8,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "fa60eebbb5876c7976f7bc4460069deefa71b89b2b2b0d934de69fd10daf542a"
+    },
+    {
+      "id": "demonfolkVillageUndergroundDistrict-private-route-7b60e1e41b27",
+      "locationId": "demonfolkVillageUndergroundDistrict",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-a36ff6889c44",
+            "locationId": "demonfolkVillageUndergroundDistrict",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 1,
+              "y": 2
+            },
+            "direction": 2
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 57,
+        "event": 5,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "03c7957174a3babf7602ed631dd44764c4274e53f5a01d93da458ac22600626b"
+    },
+    {
+      "id": "mensBath-private-route-0aee19bbc9ec",
+      "locationId": "mensBath",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-9adb1464d8e0",
+            "locationId": "snowviewOpenAirBath",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 13,
+              "y": 1
+            },
+            "direction": 4
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 60,
+        "event": 14,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "05ccb570c8b0abba763d9d1e2f6e65e804060ee4600a48262fdb64428d4dcc14"
+    },
+    {
+      "id": "snowviewOpenAirBath-private-route-25a545e7ab4c",
+      "locationId": "snowviewOpenAirBath",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-9adb1464d8e0",
+            "locationId": "snowviewOpenAirBath",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 13,
+              "y": 1
+            },
+            "direction": 4
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 61,
+        "event": 14,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "8943c8772ce105d7f959d8f22cae7f0f419050051f149e9d1cd9ce9afcbcdb4e"
+    },
+    {
+      "id": "modanCityWestGate-private-route-7dfa756ee7f7",
+      "locationId": "modanCityWestGate",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-d1a8f22afc93",
+            "locationId": "modanRoad",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 16,
+              "y": 2
+            },
+            "direction": 2
+          },
+          "sourceCommand": 2
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 62,
+        "event": 26,
+        "page": 1,
+        "command": 13
+      },
+      "pageHash": "a9de0872130e3c005c3b7a119680dbde207eebe6dd7f751a785f3541f84ed601"
+    },
+    {
+      "id": "hotSpringVillage-private-route-c83043ab7878",
+      "locationId": "hotSpringVillage",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-5d8ee50cb728",
+            "locationId": "hotSpringVillage",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 10,
+              "y": 1
+            },
+            "direction": 4
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 65,
+        "event": 11,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "64b4e5f944e937a3c7bf50ee1ac6cd0574868b601895aed21ea8343eda9f82bb"
+    },
+    {
+      "id": "snowfield-private-route-b62003f380d5",
+      "locationId": "snowfield",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-5d8ee50cb728",
+            "locationId": "hotSpringVillage",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 10,
+              "y": 1
+            },
+            "direction": 4
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 66,
+        "event": 19,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "64b4e5f944e937a3c7bf50ee1ac6cd0574868b601895aed21ea8343eda9f82bb"
+    },
+    {
+      "id": "iceCave-private-route-92ee09fd4cf1",
+      "locationId": "iceCave",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-5d8ee50cb728",
+            "locationId": "hotSpringVillage",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 10,
+              "y": 1
+            },
+            "direction": 4
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 67,
+        "event": 12,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "64b4e5f944e937a3c7bf50ee1ac6cd0574868b601895aed21ea8343eda9f82bb"
+    },
+    {
+      "id": "portTown-private-route-7d3dfbad8dfa",
+      "locationId": "portTown",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-8b303d7783c7",
+            "locationId": "portTown",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 12,
+              "y": 10
+            },
+            "direction": 8
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 73,
+        "event": 11,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "e7046f27a775b22d8b418ad6fed96dd83aca43e3fa33f545988f8766b2cea4f5"
+    },
+    {
+      "id": "portTownGate-private-route-b7fad3bf633c",
+      "locationId": "portTownGate",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-5fb6526ed57d",
+            "locationId": "portTownGate",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 0,
+              "y": 4
+            },
+            "direction": 6
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 74,
+        "event": 17,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "6f84b51ed8e586b14eba03d8b072696638c99c4fac40aca93a91dd0dcfc18369"
+    },
+    {
+      "id": "portTownWaterfrontPark-private-route-0fbaae5a0d1f",
+      "locationId": "portTownWaterfrontPark",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-8b303d7783c7",
+            "locationId": "portTown",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 12,
+              "y": 10
+            },
+            "direction": 8
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 77,
+        "event": 2,
+        "page": 1,
+        "command": 15
+      },
+      "pageHash": "dc0b1f05f062c91029a6d40338e82f21f41cabdfe5b9a5182887d678019c01a9"
+    },
+    {
+      "id": "portTownDocks-private-route-62dbbcd13d1c",
+      "locationId": "portTownDocks",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-8b303d7783c7",
+            "locationId": "portTown",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 12,
+              "y": 10
+            },
+            "direction": 8
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 78,
+        "event": 6,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "e7046f27a775b22d8b418ad6fed96dd83aca43e3fa33f545988f8766b2cea4f5"
+    },
+    {
+      "id": "arena-private-route-3665f439f86b",
+      "locationId": "arena",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-a32256b3b38e",
+            "sceneKind": "privateInteractionScene",
+            "position": {
+              "x": 8,
+              "y": 4
+            },
+            "direction": 2
+          },
+          "sourceCommand": 2
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 81,
+        "event": 5,
+        "page": 1,
+        "command": 13
+      },
+      "pageHash": "aa4f2224aa7fb8f5cb9d25e6a3820f1d4a03049c1e504dff0172463f00d41703"
+    },
+    {
+      "id": "amusementPark-private-route-97e1bc5951e1",
+      "locationId": "amusementPark",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-09af4c02a7fc",
+            "locationId": "amusementPark",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 8,
+              "y": 6
+            },
+            "direction": 2
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 82,
+        "event": 6,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "b72c7f1e2e33bd16a7eda7136ea56ffe1a353b878504290058705abda710412f"
+    },
+    {
+      "id": "quingTownClothingShop-private-route-90596068f534",
+      "locationId": "quingTownClothingShop",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-080a9ed42855",
+            "locationId": "quingTownTavernFront",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 0,
+              "y": 12
+            },
+            "direction": 8
+          },
+          "sourceCommand": 2
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 90,
+        "event": 12,
+        "page": 1,
+        "command": 13
+      },
+      "pageHash": "615af205deeae1c846621178c398010fb634905c81e19dc1b15f25c50d789896"
+    },
+    {
+      "id": "quingTownInn-private-route-c565457e6d6c",
+      "locationId": "quingTownInn",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-46b1884167c4",
+            "locationId": "quingTown",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 16,
+              "y": 0
+            },
+            "direction": 0
+          },
+          "sourceCommand": 2
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 92,
+        "event": 14,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "d957a33e7d95b657bb24c45571488015956d23bed1daca90acf43335b9e92bc7"
+    },
+    {
+      "id": "quingTownTavern-private-route-40366b982050",
+      "locationId": "quingTownTavern",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-f96df5fac036",
+            "locationId": "quingTownTavernWarehouse",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 9,
+              "y": 7
+            },
+            "direction": 2
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 95,
+        "event": 18,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "8f0785aac5c76a3a579c16ad01bcf75b0af047f98e8535354090ab3b00af4d99"
+    },
+    {
+      "id": "quingTownChurch-private-route-13d9d2d314f1",
+      "locationId": "quingTownChurch",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-db41c6194846",
+            "locationId": "quingTownChurchWarehouse",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 8,
+              "y": 6
+            },
+            "direction": 2
+          },
+          "sourceCommand": 2
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 96,
+        "event": 7,
+        "page": 1,
+        "command": 13
+      },
+      "pageHash": "f1c2cf845f6999a2bfa75a668c3bbd1f4e8c09a9cebfd16a8489f60180798306"
+    },
+    {
+      "id": "banditHangout-private-route-f3b790517968",
+      "locationId": "banditHangout",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-cbacec60bc38",
+            "locationId": "banditBossHut",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 5,
+              "y": 5
+            },
+            "direction": 2
+          },
+          "sourceCommand": 2
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 101,
+        "event": 5,
+        "page": 1,
+        "command": 13
+      },
+      "pageHash": "5787a7c3400287dfb89fef25c4b3f66caf26cf9ea242e94a93c3a997221c53b2"
+    },
+    {
+      "id": "maitHome-private-route-598dd431c201",
+      "locationId": "maitHome",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "atHome",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 3
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-cb2128fa588a",
+            "locationId": "maitHome",
+            "roomOwnerCharacterId": "03",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 1,
+              "y": 3
+            },
+            "direction": 0
+          },
+          "sourceCommand": 4
+        }
+      ],
+      "clearAtHomeAfterReturn": true,
+      "source": {
+        "map": 102,
+        "event": 7,
+        "page": 1,
+        "command": 16
+      },
+      "pageHash": "b661e3919715b50178966013a5ff8c478395cac513d7b9c3feeec76075f8ded0"
+    },
+    {
+      "id": "banditBossHut-private-route-6229500a08bd",
+      "locationId": "banditBossHut",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "atHome",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 3
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-cbacec60bc38",
+            "locationId": "banditBossHut",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 5,
+              "y": 3
+            },
+            "direction": 2
+          },
+          "sourceCommand": 4
+        }
+      ],
+      "clearAtHomeAfterReturn": true,
+      "source": {
+        "map": 103,
+        "event": 7,
+        "page": 1,
+        "command": 15
+      },
+      "pageHash": "3372b3080bda35c4dccf0167dbed2d0876968db806b6db7ccde385223e3468dc"
+    },
+    {
+      "id": "keithHouse-private-route-afa18c62a68d",
+      "locationId": "keithHouse",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-16390873ae6b",
+            "locationId": "quingTownResidentialDistrict",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 0,
+              "y": 12
+            },
+            "direction": 8
+          },
+          "sourceCommand": 2
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 105,
+        "event": 13,
+        "page": 1,
+        "command": 13
+      },
+      "pageHash": "5a894b77f2f7a2b51972c8e23493fde1568849d1b36337c19b78f08f11707228"
+    },
+    {
+      "id": "airiHouse-private-route-3916d35f806b",
+      "locationId": "airiHouse",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-87ee755851bc",
+            "sceneKind": "privateInteractionScene",
+            "position": {
+              "x": 8,
+              "y": 5
+            },
+            "direction": 2
+          },
+          "sourceCommand": 2
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 108,
+        "event": 13,
+        "page": 1,
+        "command": 13
+      },
+      "pageHash": "1d1125a629dd3fd5dd0cd64e1a3b55ce3bf7e9afa68ed747b347ee3b02ea31b2"
+    },
+    {
+      "id": "mumuHouse-private-route-97c3e45a7834",
+      "locationId": "mumuHouse",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-b0d939fe538f",
+            "locationId": "quingTownSlums",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 0,
+              "y": 6
+            },
+            "direction": 6
+          },
+          "sourceCommand": 2
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 110,
+        "event": 7,
+        "page": 1,
+        "command": 13
+      },
+      "pageHash": "5cb242cd3d10b1275a7d01dbcdf074883437be45e1c258a58d6b800d81ef5ae6"
+    },
+    {
+      "id": "airiRoom-private-route-e978df52660a",
+      "locationId": "airiRoom",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-87ee755851bc",
+            "sceneKind": "privateInteractionScene",
+            "position": {
+              "x": 8,
+              "y": 5
+            },
+            "direction": 2
+          },
+          "sourceCommand": 2
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 112,
+        "event": 8,
+        "page": 1,
+        "command": 13
+      },
+      "pageHash": "1d1125a629dd3fd5dd0cd64e1a3b55ce3bf7e9afa68ed747b347ee3b02ea31b2"
+    },
+    {
+      "id": "mansionKitchen-private-route-a5f1722d716b",
+      "locationId": "mansionKitchen",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-87ee755851bc",
+            "sceneKind": "privateInteractionScene",
+            "position": {
+              "x": 8,
+              "y": 5
+            },
+            "direction": 2
+          },
+          "sourceCommand": 2
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 113,
+        "event": 6,
+        "page": 1,
+        "command": 13
+      },
+      "pageHash": "1d1125a629dd3fd5dd0cd64e1a3b55ce3bf7e9afa68ed747b347ee3b02ea31b2"
+    },
+    {
+      "id": "cocoHouse-private-route-0738378f5bbe",
+      "locationId": "cocoHouse",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "atHome",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 3
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-02802f66bfe7",
+            "locationId": "cocoHouse",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 9,
+              "y": 4
+            },
+            "direction": 2
+          },
+          "sourceCommand": 4
+        }
+      ],
+      "clearAtHomeAfterReturn": true,
+      "source": {
+        "map": 114,
+        "event": 8,
+        "page": 1,
+        "command": 15
+      },
+      "pageHash": "8ac83389f7b026f716a435860d23a320cfb80e09c7c1e7a26cebc0800d478ce0"
+    },
+    {
+      "id": "muofaVillageInn-private-route-704de4d006d6",
+      "locationId": "muofaVillageInn",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-2e826489cf9b",
+            "locationId": "muofaVillage",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 16,
+              "y": 2
+            },
+            "direction": 8
+          },
+          "sourceCommand": 2
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 119,
+        "event": 11,
+        "page": 1,
+        "command": 13
+      },
+      "pageHash": "5dbe830211e3610f52202dab64729ea06ecc4bdbda8de7b460b585074515fce6"
+    },
+    {
+      "id": "muofaVillageChurch-private-route-9bf4d12102f6",
+      "locationId": "muofaVillageChurch",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-2e826489cf9b",
+            "locationId": "muofaVillage",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 16,
+              "y": 2
+            },
+            "direction": 8
+          },
+          "sourceCommand": 2
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 120,
+        "event": 4,
+        "page": 1,
+        "command": 13
+      },
+      "pageHash": "5dbe830211e3610f52202dab64729ea06ecc4bdbda8de7b460b585074515fce6"
+    },
+    {
+      "id": "magicResearchInstituteHall-private-route-db03053b897e",
+      "locationId": "magicResearchInstituteHall",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-d15b88858777",
+            "sceneKind": "privateInteractionScene",
+            "position": {
+              "x": 8,
+              "y": 6
+            },
+            "direction": 2
+          },
+          "sourceCommand": 2
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 121,
+        "event": 12,
+        "page": 1,
+        "command": 13
+      },
+      "pageHash": "57196ac007395d381376faa9890334a434dede95563b446c1469100d63f668e4"
+    },
+    {
+      "id": "modanCityPub-private-route-5fce69dcdc5f",
+      "locationId": "modanCityPub",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 18
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-41164c427f4c",
+            "locationId": "modanCityHotelDistrict",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 2,
+              "y": 1
+            },
+            "direction": 2
+          },
+          "sourceCommand": 19
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 127,
+        "event": 2,
+        "page": 1,
+        "command": 30
+      },
+      "pageHash": "913fabc3f4e3fcffab19c983ae462a1da05f4d2bed974e04cf9659843e4ec76b"
+    },
+    {
+      "id": "school-private-route-e7d3439dd1f6",
+      "locationId": "school",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-7fd3d1891646",
+            "locationId": "girlsRestroomStall",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 8,
+              "y": 6
+            },
+            "direction": 2
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 129,
+        "event": 16,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "22e7ef8abd118c1d5c29f9ddd4b646ac0c0cc8de698fab79556b7f9968a5e7cf"
+    },
+    {
+      "id": "schoolyard-private-route-69e9fe6a0c0d",
+      "locationId": "schoolyard",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-7fd3d1891646",
+            "locationId": "girlsRestroomStall",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 8,
+              "y": 6
+            },
+            "direction": 2
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 130,
+        "event": 4,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "22e7ef8abd118c1d5c29f9ddd4b646ac0c0cc8de698fab79556b7f9968a5e7cf"
+    },
+    {
+      "id": "upperclassmenClassroom-private-route-64093d0bfb75",
+      "locationId": "upperclassmenClassroom",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-7fd3d1891646",
+            "locationId": "girlsRestroomStall",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 8,
+              "y": 6
+            },
+            "direction": 2
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 131,
+        "event": 3,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "22e7ef8abd118c1d5c29f9ddd4b646ac0c0cc8de698fab79556b7f9968a5e7cf"
+    },
+    {
+      "id": "schoolFacultyRoom-private-route-82d742c05228",
+      "locationId": "schoolFacultyRoom",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-7fd3d1891646",
+            "locationId": "girlsRestroomStall",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 8,
+              "y": 6
+            },
+            "direction": 2
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 132,
+        "event": 3,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "22e7ef8abd118c1d5c29f9ddd4b646ac0c0cc8de698fab79556b7f9968a5e7cf"
+    },
+    {
+      "id": "hospital-private-route-4caad97cccf5",
+      "locationId": "hospital",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-ca831949887c",
+            "locationId": "womensRestroomStall",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 8,
+              "y": 6
+            },
+            "direction": 2
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 133,
+        "event": 14,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "7525e60aee0136263cd2f0f89f7b05b65df41d755d1b96c2058acf28f6c67efc"
+    },
+    {
+      "id": "examinationRoom-private-route-2cfcb7d2f885",
+      "locationId": "examinationRoom",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-a2cb382e5900",
+            "locationId": "examinationRoom",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 12,
+              "y": 7
+            },
+            "direction": 4
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 134,
+        "event": 8,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "876c4a9d6a9765bed78833f2cfe73c83afc6e8bb2d9d20ccfcd269c0927d917b"
+    },
+    {
+      "id": "hospitalRoom-private-route-56b54756bc42",
+      "locationId": "hospitalRoom",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-ca831949887c",
+            "locationId": "womensRestroomStall",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 8,
+              "y": 6
+            },
+            "direction": 2
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 135,
+        "event": 14,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "7525e60aee0136263cd2f0f89f7b05b65df41d755d1b96c2058acf28f6c67efc"
+    },
+    {
+      "id": "underclassmenClassroom-private-route-acd6d742dd87",
+      "locationId": "underclassmenClassroom",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-7fd3d1891646",
+            "locationId": "girlsRestroomStall",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 8,
+              "y": 6
+            },
+            "direction": 2
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 136,
+        "event": 3,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "22e7ef8abd118c1d5c29f9ddd4b646ac0c0cc8de698fab79556b7f9968a5e7cf"
+    },
+    {
+      "id": "cityHeights-private-route-e87d0a0d3396",
+      "locationId": "cityHeights",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-fe3b7b3db077",
+            "locationId": "modanCityResidentialDistrict",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 14,
+              "y": 0
+            },
+            "direction": 4
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 137,
+        "event": 8,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "48d911858a946c091db304f58ae7311802f7e3111c72bbd028fc61c92b80f30b"
+    },
+    {
+      "id": "modanApartments-private-route-68f266879edd",
+      "locationId": "modanApartments",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-fe3b7b3db077",
+            "locationId": "modanCityResidentialDistrict",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 14,
+              "y": 0
+            },
+            "direction": 4
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 138,
+        "event": 6,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "48d911858a946c091db304f58ae7311802f7e3111c72bbd028fc61c92b80f30b"
+    },
+    {
+      "id": "convenienceStore-private-route-9e46fa5a0a7b",
+      "locationId": "convenienceStore",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-fe3b7b3db077",
+            "locationId": "modanCityResidentialDistrict",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 14,
+              "y": 0
+            },
+            "direction": 4
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 139,
+        "event": 20,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "48d911858a946c091db304f58ae7311802f7e3111c72bbd028fc61c92b80f30b"
+    },
+    {
+      "id": "fonApartment-private-route-ea7c6c2fbc98",
+      "locationId": "fonApartment",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "atHome",
+            "value": true
+          },
+          "sourceCommand": 3
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-67a3dda4fee2",
+            "locationId": "fonApartment",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 2,
+              "y": 4
+            },
+            "direction": 6
+          },
+          "sourceCommand": 4
+        }
+      ],
+      "clearAtHomeAfterReturn": true,
+      "source": {
+        "map": 150,
+        "event": 4,
+        "page": 1,
+        "command": 15
+      },
+      "pageHash": "6edbc4a3df8d14be7744b2aeada2ff848417a6dc9f949d39d834da8bbaf0cab2"
+    },
+    {
+      "id": "asukaApartment-private-route-22e4d27c874f",
+      "locationId": "asukaApartment",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "atHome",
+            "value": true
+          },
+          "sourceCommand": 3
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-af343db1e811",
+            "locationId": "asukaApartment",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 1,
+              "y": 4
+            },
+            "direction": 6
+          },
+          "sourceCommand": 4
+        }
+      ],
+      "clearAtHomeAfterReturn": true,
+      "source": {
+        "map": 151,
+        "event": 4,
+        "page": 1,
+        "command": 15
+      },
+      "pageHash": "c693fb31e0c32df03623c70f2acbbe64e1befb5e968e21375cbc56cfa7cb84ad"
+    },
+    {
+      "id": "suanApartment-private-route-a23dbb1c7814",
+      "locationId": "suanApartment",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "atHome",
+            "value": true
+          },
+          "sourceCommand": 3
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-fcf180e1a3f8",
+            "locationId": "suanApartment",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 2,
+              "y": 4
+            },
+            "direction": 6
+          },
+          "sourceCommand": 4
+        }
+      ],
+      "clearAtHomeAfterReturn": true,
+      "source": {
+        "map": 152,
+        "event": 4,
+        "page": 1,
+        "command": 15
+      },
+      "pageHash": "daacb27cf5271030718e3ddc416e06b37889ca89b91c8680fdde4d6184ab3661"
+    },
+    {
+      "id": "modanApartmentsFifthFloor-private-route-3ea8313cc627",
+      "locationId": "modanApartmentsFifthFloor",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "atHome",
+            "value": true
+          },
+          "sourceCommand": 3
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-dd8c4c7ac579",
+            "locationId": "danApartment",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 4,
+              "y": 2
+            },
+            "direction": 2
+          },
+          "sourceCommand": 4
+        }
+      ],
+      "clearAtHomeAfterReturn": true,
+      "source": {
+        "map": 155,
+        "event": 7,
+        "page": 1,
+        "command": 13
+      },
+      "pageHash": "138bd2b69f374db51836544db7f9477902dffb7f0662aa2e104afa49480755e2"
+    },
+    {
+      "id": "marlApartment-private-route-3dd29b2d9553",
+      "locationId": "marlApartment",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "atHome",
+            "value": true
+          },
+          "sourceCommand": 3
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-9884092439ea",
+            "locationId": "marlApartment",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 10,
+              "y": 4
+            },
+            "direction": 4
+          },
+          "sourceCommand": 4
+        }
+      ],
+      "clearAtHomeAfterReturn": true,
+      "source": {
+        "map": 156,
+        "event": 4,
+        "page": 1,
+        "command": 13
+      },
+      "pageHash": "333ed2984628b03554f9ab654c9e330af62a7d428c4a7fc3afe76be3339f24e5"
+    },
+    {
+      "id": "yioApartment-private-route-17d7c6c68234",
+      "locationId": "yioApartment",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "atHome",
+            "value": true
+          },
+          "sourceCommand": 3
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-d41abac0e2bc",
+            "locationId": "yioApartment",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 8,
+              "y": 2
+            },
+            "direction": 2
+          },
+          "sourceCommand": 4
+        }
+      ],
+      "clearAtHomeAfterReturn": true,
+      "source": {
+        "map": 159,
+        "event": 4,
+        "page": 1,
+        "command": 15
+      },
+      "pageHash": "658621b10c60d34bd9f8c2db77e26cc681913728b3c8776c064b9a3b3038ce72"
+    },
+    {
+      "id": "danApartment-private-route-48909fde4b7f",
+      "locationId": "danApartment",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "atHome",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": [
+              {
+                "kind": "compare",
+                "field": "flag.appearance-f11ebc9b368c",
+                "operator": "eq",
+                "value": false
+              }
+            ]
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-dd8c4c7ac579",
+            "locationId": "danApartment",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 3,
+              "y": 2
+            },
+            "direction": 4
+          },
+          "sourceCommand": 4
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": [
+              {
+                "kind": "not",
+                "condition": {
+                  "kind": "compare",
+                  "field": "flag.appearance-f11ebc9b368c",
+                  "operator": "eq",
+                  "value": false
+                }
+              }
+            ]
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-dd8c4c7ac579",
+            "locationId": "danApartment",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 10,
+              "y": 3
+            },
+            "direction": 4
+          },
+          "sourceCommand": 7
+        }
+      ],
+      "clearAtHomeAfterReturn": true,
+      "source": {
+        "map": 161,
+        "event": 12,
+        "page": 1,
+        "command": 18
+      },
+      "pageHash": "98c5f1c128d3cadfc502156127e47d8d814abc58d4e2b6c58c7f10e8f0949898"
+    },
+    {
+      "id": "cafe-private-route-1ede00f2e543",
+      "locationId": "cafe",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-eb3c4eb5d08c",
+            "locationId": "modanCityShoppingStreet",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "direction": 6
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 162,
+        "event": 2,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "0236feab10140ff1a29481587a4cbb8540c281e2d797117aa03b7631f80ed1bf"
+    },
+    {
+      "id": "office-private-route-83677cadd399",
+      "locationId": "office",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-eb2775fb93a6",
+            "sceneKind": "privateInteractionScene",
+            "position": {
+              "x": 5,
+              "y": 7
+            },
+            "direction": 6
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 167,
+        "event": 2,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "db3eb65f054a4a0599e7eb0a16ac5765a36470c313491992eb304797ef8dae56"
+    },
+    {
+      "id": "maidCafe-private-route-091d9609b360",
+      "locationId": "maidCafe",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-5c43cd9d0adb",
+            "locationId": "modanCityCultureDistrict",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 16,
+              "y": 7
+            },
+            "direction": 8
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 168,
+        "event": 2,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "63a6a735db617feb1890c3bfadd050c9605554daaed411f1933ebf1a90f66876"
+    },
+    {
+      "id": "otakuShop-private-route-fe5d4efdc2ad",
+      "locationId": "otakuShop",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-74b05b5903a2",
+            "sceneKind": "privateInteractionScene",
+            "position": {
+              "x": 5,
+              "y": 4
+            },
+            "direction": 6
+          },
+          "sourceCommand": 2
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 170,
+        "event": 4,
+        "page": 1,
+        "command": 13
+      },
+      "pageHash": "b9f2bd6baa1748b88804c2fd1aaef260bd0706c4f0cd3eb5778eb0daa52f956a"
+    },
+    {
+      "id": "portTownDiner-private-route-1ebe1979dac2",
+      "locationId": "portTownDiner",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 18
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": [
+              {
+                "kind": "compare",
+                "field": "target.characterId",
+                "operator": "eq",
+                "value": "27"
+              }
+            ]
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-f9691255b3db",
+            "locationId": "alvaRoom",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 14,
+              "y": 6
+            },
+            "direction": 2
+          },
+          "sourceCommand": 20
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": [
+              {
+                "kind": "not",
+                "condition": {
+                  "kind": "compare",
+                  "field": "target.characterId",
+                  "operator": "eq",
+                  "value": "27"
+                }
+              }
+            ]
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-8b303d7783c7",
+            "locationId": "portTown",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 12,
+              "y": 10
+            },
+            "direction": 8
+          },
+          "sourceCommand": 33
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 173,
+        "event": 18,
+        "page": 1,
+        "command": 46
+      },
+      "pageHash": "5629efb0b42284a8b91257b7d69a5bcc664903d57dab89de460e954422577ece"
+    },
+    {
+      "id": "haiyaHouse-private-route-faf3a50d257e",
+      "locationId": "haiyaHouse",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-d13b9c251bbd",
+            "locationId": "haiyaHouse",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 3,
+              "y": 3
+            },
+            "direction": 2
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 176,
+        "event": 14,
+        "page": 1,
+        "command": 12
+      },
+      "pageHash": "dd7b7fefec7eddf8f6f928a46e34be31d603bd810275b140b431e9690fc5e3b3"
+    },
+    {
+      "id": "hotSpringInn-private-route-93dae44202c4",
+      "locationId": "hotSpringInn",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-5d8ee50cb728",
+            "locationId": "hotSpringVillage",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 10,
+              "y": 1
+            },
+            "direction": 4
+          },
+          "sourceCommand": 2
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 178,
+        "event": 12,
+        "page": 1,
+        "command": 13
+      },
+      "pageHash": "e86d389594744bb9768794591711fcb1a765fbe20efec9889c52096131632321"
+    },
+    {
+      "id": "demonfolkVillageTeahouse-private-route-ecb92f09ee0b",
+      "locationId": "demonfolkVillageTeahouse",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-0494aeb56d68",
+            "locationId": "demonfolkVillageSquare",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 3,
+              "y": 1
+            },
+            "direction": 2
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 182,
+        "event": 7,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "fa60eebbb5876c7976f7bc4460069deefa71b89b2b2b0d934de69fd10daf542a"
+    },
+    {
+      "id": "didiHouse-private-route-11be26ed8fc6",
+      "locationId": "didiHouse",
+      "operations": [
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "skipReturn",
+            "value": true
+          },
+          "sourceCommand": 2
+        },
+        {
+          "when": {
+            "kind": "all",
+            "conditions": []
+          },
+          "output": {
+            "kind": "destination",
+            "sceneId": "private-scene-22deacf110ba",
+            "locationId": "didiHouse",
+            "sceneKind": "privateSpot",
+            "position": {
+              "x": 4,
+              "y": 9
+            },
+            "direction": 8
+          },
+          "sourceCommand": 3
+        }
+      ],
+      "clearAtHomeAfterReturn": false,
+      "source": {
+        "map": 186,
+        "event": 11,
+        "page": 1,
+        "command": 14
+      },
+      "pageHash": "045615283734e43abcd2f4facb46467cc313b39deff2f1ee23e470282cdcaaab"
+    }
+  ]
+}

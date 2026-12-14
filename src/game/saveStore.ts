@@ -2,10 +2,11 @@ import type { GameState } from "./state";
 import { migrateGameState } from "./stateMigration";
 import { assertGameState } from "./stateValidation";
 import type { AppMode } from "./runtime";
+import { locations, TRAINING_ROOM_LOCATION_ID } from "./locations";
 
 export const SAVE_SLOT_COUNT = 10;
 export const SAVE_ARCHIVE_SCHEMA_VERSION = 2;
-const STORAGE_KEY = "onnanushiseme.saveArchive.v1";
+export const SAVE_ARCHIVE_STORAGE_KEY = "onnanushiseme.saveArchive.v1";
 
 export interface SaveEligibilityContext {
   mode: AppMode;
@@ -90,7 +91,8 @@ function migrateSummary(value: unknown): SaveSummary {
     day: value.day,
     time: value.time,
     locationId: value.locationId,
-    locationName: value.locationName,
+    locationName: value.locationId === TRAINING_ROOM_LOCATION_ID
+      ? locations[TRAINING_ROOM_LOCATION_ID].name : value.locationName,
   };
 }
 
@@ -152,7 +154,7 @@ export function isSaveArchive(value: unknown): value is SaveArchive {
 }
 
 export function readSaveArchive(): SaveArchive {
-  const stored = window.localStorage.getItem(STORAGE_KEY);
+  const stored = window.localStorage.getItem(SAVE_ARCHIVE_STORAGE_KEY);
   if (!stored) return createEmptySaveArchive();
   try {
     return migrateSaveArchive(JSON.parse(stored) as unknown);
@@ -167,7 +169,7 @@ export function readSaveArchive(): SaveArchive {
 
 function writeSaveArchive(archive: SaveArchive) {
   const validated = migrateSaveArchive(archive);
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(validated));
+  window.localStorage.setItem(SAVE_ARCHIVE_STORAGE_KEY, JSON.stringify(validated));
 }
 
 export function saveGameToSlot(

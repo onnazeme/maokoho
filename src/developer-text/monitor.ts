@@ -31,6 +31,7 @@ export interface DeveloperStateField {
 const protagonistFieldLabels: Record<string, string> = {
   currentMp: "現Mp",
   maxMp: "最大Mp",
+  totalMpSpent: "累計Mp消費",
   activityAxis: "動静値",
   coldAxis: "冷値",
   peakCount: "絶頂回数",
@@ -74,8 +75,6 @@ const characterBooleanLabels: Record<string, string> = {
   sleeping: "日程外の睡眠指定",
   awakeUntilScheduleRefresh: "シモベ喚醒（日程再判定まで）",
   inTrainingRoom: "訓練室滞在",
-  datingProtagonist: "主人公とデート中",
-  inPrivateInteraction: "個別行動中",
   trained: "訓練済み",
   talked: "会話済み",
   talkedInCurrentTimeBand: "現在時間帯会話済み",
@@ -109,6 +108,7 @@ export const DEVELOPER_CHANGE_LIMIT = 200;
 const protagonistNumberFields: readonly Omit<DeveloperStateField, "group" | "value">[] = [
   { path: "protagonist.currentMp", control: "number", minimum: 0 },
   { path: "protagonist.maxMp", control: "number", minimum: 0 },
+  { path: "protagonist.totalMpSpent", control: "number", minimum: 0 },
   { path: "protagonist.activityAxis", control: "number" },
   { path: "protagonist.coldAxis", control: "number" },
   { path: "protagonist.peakCount", control: "number", minimum: 0, integer: true },
@@ -161,8 +161,6 @@ const characterBooleanGroups = {
     "sleeping",
     "awakeUntilScheduleRefresh",
     "inTrainingRoom",
-    "datingProtagonist",
-    "inPrivateInteraction",
   ],
   daily: [
     "trained",
@@ -335,9 +333,11 @@ export function createDeveloperMonitorSnapshot(
   if (session.mode === "conversation") {
     values["runtime.conversation.pageIndex"] = session.conversation.pageIndex;
     values["runtime.conversation.commandReady"] = session.conversation.commandReady;
+    values["runtime.conversation.excitement"] = session.conversation.excitement;
   } else {
     values["runtime.conversation.pageIndex"] = null;
     values["runtime.conversation.commandReady"] = null;
+    values["runtime.conversation.excitement"] = null;
   }
   return values;
 }
@@ -415,8 +415,6 @@ const characterStatusLabels: Record<string, string> = {
   sleeping: "日程外の睡眠指定",
   awakeUntilScheduleRefresh: "シモベ喚醒（日程再判定まで）",
   inTrainingRoom: "訓練室内",
-  datingProtagonist: "主人公とデート中",
-  inPrivateInteraction: "個別行動中",
   trained: "訓練済み",
   talked: "会話済み",
   talkedInCurrentTimeBand: "現在時間帯の会話済み",
@@ -434,6 +432,7 @@ const characterStatusLabels: Record<string, string> = {
 
 function summaryLabel(path: string, characterNames: Readonly<Record<string, string>>) {
   if (path.startsWith("protagonist.")) return protagonistSummaryLabels[path.slice("protagonist.".length)] ?? null;
+  if (path === "runtime.conversation.excitement") return "盛り上がり度";
   const match = /^characters\.([^\.]+)\.(.+)$/u.exec(path);
   if (!match) return null;
   const [, characterId, suffix] = match;
@@ -473,6 +472,7 @@ export function formatDeveloperChangeSummary(
   change: DeveloperChangeEntry,
   characterNames: Readonly<Record<string, string>>,
 ) {
+  if (change.path === "runtime.conversation.excitement" && change.nextValue === null) return null;
   const label = summaryLabel(change.path, characterNames);
   if (!label) return null;
   return `${label}：${formatSummaryValue(change.previousValue, change.path)} → ${formatSummaryValue(change.nextValue, change.path)}`;

@@ -2,7 +2,7 @@ import {
   inspectCharacterEncounterCandidates,
   resolveCharacterEncounter,
 } from "../src/game/encounters";
-import { createExplorationSession } from "../src/game/runtime";
+import { createConversationSession, createExplorationSession, createInteraction } from "../src/game/runtime";
 import {
   formatProtagonistPersonalityType,
   resolveProtagonistPersonalityType,
@@ -17,21 +17,49 @@ import {
   getDeveloperStateFields,
   prependDeveloperChanges,
 } from "../src/developer-text/monitor";
-import { characterDialogueSourceEntries, conversationTextEntries, eventTextEntries, scheduleStatusTextEntries } from "../src/developer-text/entries";
+import { characterDialogueSourceEntries, choiceTextEntries, conversationTextEntries, eventTextEntries, scheduleStatusTextEntries, uiLabelEntry } from "../src/developer-text/entries";
 import { CharacterDialogueKeys, getAllCharacterDialogueModules, getCharacterDialogue } from "../src/content/characters/interactionRegistry";
 import { CharacterSchedules } from "../src/content/characters/characterScheduleManifest.generated";
-import { resolveDepartureDialoguePage } from "../src/game/departure";
+import { angryDeparturePage, resolveDepartureDialoguePage } from "../src/game/departure";
+import * as conversationMenus from "../src/game/conversationMenu";
+import { portraitTouchActionMetadata } from "../src/game/portraitTouch";
 import { resolveConversationCommand } from "../src/game/conversation";
 import { getDialogueLayoutCheckEvents } from "../src/game/encounters";
 import { getEventPages } from "../src/game/eventEngine";
 import { validateDeveloperTextEntries } from "../tools/developer-text-writer.mjs";
-import { liveConversationPage } from "../src/developer-text/live";
+import { liveChoiceLabel, liveConversationPage } from "../src/developer-text/live";
+import { locations } from "../src/game/locations";
+import { CommonConversationDialogue } from "../src/content/commonDialogue";
+import { initiativeChoiceDefinitions } from "../src/game/characterInitiative";
+import type { ChoiceDefinition } from "../src/game/choice";
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
 }
 
 const initial = createInitialGameState({ playthroughId: "developer-monitor-check" });
+const quingTownHubIds = [
+  "quingTown",
+  "quingTownTavernFront",
+  "quingTownResidentialDistrict",
+  "quingCastleFront",
+] as const;
+for (const locationId of quingTownHubIds) {
+  const destinations = new Set(
+    [...locations[locationId].travelDestinations, ...locations[locationId].venues]
+      .map((destination) => destination.locationId),
+  );
+  for (const targetId of quingTownHubIds) {
+    if (targetId !== locationId) {
+      assert(destinations.has(targetId), `${locationId} must connect to ${targetId}.`);
+    }
+  }
+}
+assert(
+  locations.quingTown.venues.some((destination) => destination.id === "carriage")
+    && !locations.quingTown.travelDestinations.some((destination) => destination.id === "carriage"),
+  "The inn-front carriage label must be in the right column.",
+);
 const personalityState = structuredClone(initial);
 personalityState.protagonist.activityAxis = 2;
   personalityState.protagonist.coldAxis = 2;
@@ -148,6 +176,34 @@ assert(
   "Summary mode must hide player-visible command counts.",
 );
 assert(
+  formatDeveloperChangeSummary(
+    {
+      id: 6,
+      path: "runtime.conversation.excitement",
+      previousValue: 45,
+      nextValue: 10,
+      source: "gameplay",
+      turn: 1,
+    },
+    { "03": "マイト" },
+  ) === "盛り上がり度：45 → 10",
+  "Summary mode must expose hidden conversation excitement changes.",
+);
+assert(
+  formatDeveloperChangeSummary(
+    {
+      id: 7,
+      path: "runtime.conversation.excitement",
+      previousValue: 10,
+      nextValue: null,
+      source: "gameplay",
+      turn: 2,
+    },
+    { "03": "マイト" },
+  ) === null,
+  "Summary mode must hide the conversation excitement reset when leaving conversation.",
+);
+assert(
   initial.characters["03"].parameters.affection === 0,
   "Developer edits must not mutate the previous GameState.",
 );
@@ -167,6 +223,19 @@ assert(
 const session = createExplorationSession();
 const beforeSnapshot = createDeveloperMonitorSnapshot(initial, session, []);
 const afterSnapshot = createDeveloperMonitorSnapshot(edited.gameState, session, []);
+const conversationSession = createConversationSession(
+  createInteraction("03", "maitHome"),
+  ["ちょっとおしゃべりでもする？"],
+  { id: "03", name: "マイト", portraitLabel: "M" },
+);
+const excitedConversationSession = {
+  ...conversationSession,
+  conversation: { ...conversationSession.conversation, excitement: 45 },
+};
+const conversationSnapshot = createDeveloperMonitorSnapshot(initial, conversationSession, []);
+const excitedConversationSnapshot = createDeveloperMonitorSnapshot(initial, excitedConversationSession, []);
+assert(conversationSnapshot["runtime.conversation.excitement"] === 0, "Conversation monitor snapshots must expose the initial excitement value.");
+assert(excitedConversationSnapshot["runtime.conversation.excitement"] === 45, "Conversation monitor snapshots must expose the current excitement value.");
 let nextId = 0;
 const changes = diffDeveloperMonitorSnapshots(
   beforeSnapshot,
@@ -182,6 +251,17 @@ assert(
     change.nextValue === 25 &&
     change.source === "developer"),
   "Nested GameState changes must retain their full path and source.",
+);
+const excitementChanges = diffDeveloperMonitorSnapshots(
+  conversationSnapshot,
+  excitedConversationSnapshot,
+  "gameplay",
+  initial.world.totalTurns,
+  () => ++nextId,
+);
+assert(
+  excitementChanges.some((change) => change.path === "runtime.conversation.excitement" && change.previousValue === 0 && change.nextValue === 45),
+  "Conversation excitement changes must enter the monitor history.",
 );
 assert(
   diffDeveloperMonitorSnapshots(
@@ -209,25 +289,25 @@ const priorityState = structuredClone(initial);
 priorityState.characters["03"].relationship.rivalBarrier = true;
 priorityState.characters["03"].relationship.avoidsProtagonist = true;
 priorityState.characters["03"].activity.sleeping = true;
-priorityState.characters["03"].activity.inPrivateInteraction = true;
-priorityState.characters["04"].activity.datingProtagonist = true;
-let diagnostics = inspectCharacterEncounterCandidates("03", priorityState, "castleFront");
+const busyMait = { dateCompanionCharacterId: "03" };
+const dateWithKeith = { dateCompanionCharacterId: "04", privateInteractionCharacterId: "03" };
+let diagnostics = inspectCharacterEncounterCandidates("03", priorityState, "castleFront", dateWithKeith);
 assert(diagnostics.find((candidate) => candidate.selected)?.kind === "barrier", "Barrier must win all simultaneous candidates.");
-assert(resolveCharacterEncounter("03", priorityState, "castleFront")?.id === diagnostics.find((candidate) => candidate.selected)?.id, "Diagnostics and runtime resolution must select the same event.");
+assert(resolveCharacterEncounter("03", priorityState, "castleFront", dateWithKeith)?.id === diagnostics.find((candidate) => candidate.selected)?.id, "Diagnostics and runtime resolution must select the same event.");
 
 priorityState.characters["03"].relationship.rivalBarrier = false;
-diagnostics = inspectCharacterEncounterCandidates("03", priorityState, "castleFront");
+diagnostics = inspectCharacterEncounterCandidates("03", priorityState, "castleFront", dateWithKeith);
 assert(diagnostics.find((candidate) => candidate.selected)?.kind === "otherDate", "Other-date must win after barrier.");
-priorityState.characters["04"].activity.datingProtagonist = false;
 diagnostics = inspectCharacterEncounterCandidates("03", priorityState, "castleFront");
 assert(diagnostics.find((candidate) => candidate.selected)?.kind === "sleeping", "Sleeping must win after higher-priority candidates.");
 priorityState.characters["03"].activity.sleeping = false;
 diagnostics = inspectCharacterEncounterCandidates("03", priorityState, "castleFront");
 assert(diagnostics.find((candidate) => candidate.selected)?.kind === "avoiding", "Avoiding must win before busy.");
 priorityState.characters["03"].relationship.avoidsProtagonist = false;
-diagnostics = inspectCharacterEncounterCandidates("03", priorityState, "castleFront");
+diagnostics = inspectCharacterEncounterCandidates("03", priorityState, "castleFront", busyMait);
 assert(diagnostics.find((candidate) => candidate.selected)?.kind === "busy", "Busy must win before first contact.");
-priorityState.characters["03"].activity.inPrivateInteraction = false;
+diagnostics = inspectCharacterEncounterCandidates("03", priorityState, "castleFront", { privateInteractionCharacterId: "03" });
+assert(diagnostics.find((candidate) => candidate.selected)?.kind === "firstContact", "The selected private partner must remain available.");
 diagnostics = inspectCharacterEncounterCandidates("03", priorityState, "castleFront");
 assert(diagnostics.find((candidate) => candidate.selected)?.kind === "firstContact", "First contact must be selected for an unacquainted character.");
 priorityState.characters["03"].relationship.acquainted = true;
@@ -240,22 +320,27 @@ maitFixedEventState.characters["03"].relationship.acquainted = true;
 maitFixedEventState.characters["03"].parameters.affection = 40;
 maitFixedEventState.characters["03"].eventProgress.maitFixedEvent1Completed = true;
 diagnostics = inspectCharacterEncounterCandidates("03", maitFixedEventState, "quingTown");
-assert(diagnostics.find((candidate) => candidate.selected)?.id === "mait-fixed-event-2", "Mait event 2 must require Map004's web location, completed event 1, and affection > 39.");
+assert(!diagnostics.some((candidate) => candidate.id === "mait-fixed-event-2"), "Deferred Mait event 2 must not be registered as an encounter candidate.");
+assert(diagnostics.find((candidate) => candidate.selected)?.kind === "conversationFallback", "Mait must use ordinary conversation while fixed events are deferred.");
 diagnostics = inspectCharacterEncounterCandidates("03", maitFixedEventState, "castleFront");
-assert(diagnostics.find((candidate) => candidate.selected)?.kind === "conversationFallback", "Mait event 2 must not run outside Map004's web location.");
+assert(diagnostics.find((candidate) => candidate.selected)?.kind === "conversationFallback", "Mait must use ordinary conversation outside Map004 as usual.");
 maitFixedEventState.characters["03"].eventProgress.maitFixedEvent1Completed = false;
 maitFixedEventState.characters["03"].parameters.affection = 15;
 diagnostics = inspectCharacterEncounterCandidates("03", maitFixedEventState, "quingTown");
-assert(diagnostics.find((candidate) => candidate.selected)?.id === "mait-fixed-event-1", "Mait event 1 must use its original Map004 and affection > 14 gate.");
+assert(!diagnostics.some((candidate) => candidate.id === "mait-fixed-event-1"), "Deferred Mait event 1 must not be registered as an encounter candidate.");
+assert(diagnostics.find((candidate) => candidate.selected)?.kind === "conversationFallback", "Mait event thresholds must not interrupt ordinary conversation before the fixed-event phase.");
 
 console.log("Developer monitor validation passed.");
 
 const developerVisibleEventEntries = getDialogueLayoutCheckEvents().flatMap((event) =>
-  Object.values(event.nodes).flatMap((node) =>
-    getEventPages(node).flatMap((page, pageIndex, pages) =>
+  Object.values(event.nodes).flatMap((node) => {
+    const pages = getEventPages(node);
+    return pages.length === 0
+      ? eventTextEntries(event, node, 0, null, node.choices ?? [], "主人公")
+      : pages.flatMap((page, pageIndex) =>
       eventTextEntries(event, node, pageIndex, page, pageIndex === pages.length - 1 ? node.choices ?? [] : [], "主人公"),
-    ),
-  ),
+      );
+  }),
 );
 for (const dialogueModule of getAllCharacterDialogueModules()) {
   assert(
@@ -269,9 +354,9 @@ const developerVisibleConversationEntries = [
     characterDialogueSourceEntries(dialogueModule.GreetingDialogue, `${dialogueModule.CharacterId} 挨拶`),
     characterDialogueSourceEntries(dialogueModule.DepartureDialogue, `${dialogueModule.CharacterId} 別れ`),
   ]),
-  ...(["otherDestination", "returnHome", "goOut", "sleep", "farewell", "retainAccepted", "retainRefused"] as const)
+  ...(["otherDestination", "returnHome", "goOut", "sleep", "farewell", "retainAccepted", "retainRefused", "extensionEnded"] as const)
     .flatMap((key) => conversationTextEntries([resolveDepartureDialoguePage(getCharacterDialogue("03", "DepartureDialogue")!, key)], "主人公")),
-  ...(["otherDestination", "returnHome", "goOut", "work", "sleep", "farewell", "retainAccepted", "retainRefused"] as const)
+  ...(["otherDestination", "returnHome", "goOut", "work", "sleep", "farewell", "retainAccepted", "retainRefused", "extensionEnded"] as const)
     .flatMap((key) => conversationTextEntries([resolveDepartureDialoguePage(getCharacterDialogue("04", "DepartureDialogue")!, key)], "主人公")),
 ].flat();
 const expectedDepartureText = {
@@ -281,18 +366,20 @@ const expectedDepartureText = {
     goOut: "あっ、僕、そろそろ出かけないと。",
     sleep: "ふわ～ぁ……眠い。\n僕、もう寝たい。",
     farewell: "じゃ、また。",
-    retainAccepted: "そうか？　ま、そこまで言うなら……。",
+    retainAccepted: "そう？　ま、そこまで言うなら……。",
     retainRefused: "えー、やだ。また今度にしようよ。",
+    extensionEnded: "あ、もうこんな時間。\nまた今度話そう。",
   },
   "04": {
     otherDestination: "すみません。行くところがありますので、\nこれで失礼します。",
     returnHome: "もうこんな時間……！\nそろそろ帰らなければいけませんので、\nこれで失礼します。",
     goOut: "すみません。そろそろ出かけますので\nこれで失礼します。",
-    work: "これからお仕事ですから、\n失礼します。",
+    work: "これから仕事ですので\n失礼します。",
     sleep: "もうこんな時間……！\nあの、僕はもう寝ますので、そろそろ……。",
     farewell: "それじゃあ、また。",
     retainAccepted: "うーん、それならいいですが……。",
     retainRefused: "いいえ、それはダメです。",
+    extensionEnded: "そろそろ時間ですよ？\n今度こそ失礼します。",
   },
 } as const;
 for (const [characterId, expectedByKey] of Object.entries(expectedDepartureText)) {
@@ -344,6 +431,77 @@ assert(
     === "保存後の一行目。\n保存後の二行目。",
   "A successful developer-text save must update the current conversation page without rebuilding its runtime.",
 );
+const initiativePageSource = {
+  kind: "commonDialogue" as const,
+  exportName: "CommonConversationDialogue",
+  path: ["initiative", "prompts", "topic"],
+  lines: ["主動話題の原文。"],
+};
+const initiativePage = {
+  lines: [[{ text: "主動話題の原文。" }]],
+  developerTextSources: [initiativePageSource],
+};
+const initiativePageEntry = {
+  id: "conversation:common:CommonConversationDialogue:initiative.prompts.topic",
+  kind: "conversationText" as const,
+  label: "主動話題",
+  value: "主動話題の原文。",
+  descriptor: {
+    kind: "conversation" as const,
+    source: "common" as const,
+    field: "pageText" as const,
+    exportName: "CommonConversationDialogue",
+    path: ["initiative", "prompts", "topic"],
+  },
+};
+const initiativeChoiceEntries = choiceTextEntries(
+  [
+    { id: "initiative-reply-0", label: "選項一" },
+    { id: "initiative-reply-1", label: "選項二\n選項二の二行目" },
+  ],
+  "conversation:initiative:topic",
+  (_choice, index) => ({
+    kind: "conversation",
+    source: "common",
+    field: "choice",
+    exportName: "CommonConversationDialogue",
+    path: ["initiative", "choices", "topic", index],
+  }),
+);
+const initiativePageEntries = [initiativePageEntry, ...initiativeChoiceEntries];
+assert(
+  initiativeChoiceEntries.length === 2
+    && initiativeChoiceEntries[0].value === "選項一"
+    && initiativeChoiceEntries[1].value === "選項二\n選項二の二行目",
+  "Every game choice must use one shared editor entry; an authored line break must remain inside its choice.",
+);
+assert(
+  initiativeChoiceEntries.every((entry, index) => entry.kind === "choice"
+    && entry.descriptor.kind === "conversation"
+    && entry.descriptor.field === "choice"
+    && entry.descriptor.path.at(-1) === index),
+  "Initiative choices must use the shared choice skeleton and target one formal source each.",
+);
+assert(
+  liveChoiceLabel(
+    { [initiativeChoiceEntries[1].id]: "選項二の一行目\n選項二の二行目" },
+    initiativeChoiceEntries[1].id,
+    "選項二",
+    "主人公",
+  ) === "選項二の一行目\n選項二の二行目",
+  "An authored line break must render inside one choice without changing the number of choices.",
+);
+const liveInitiativePage = liveConversationPage(
+  initiativePage,
+  initiativePageEntries,
+  { [initiativePageEntry.id]: "覆寫後的主動話題。" },
+  "主人公",
+  { timeGreeting: "こんにちは", locationName: "宿屋前" },
+);
+assert(
+  liveInitiativePage.lines.map((line) => line.map((run) => run.text).join("")).join("\n") === "覆寫後的主動話題。",
+  "Initiative choice labels must never be rebuilt into the dialogue page during a live text override.",
+);
 const keithConversationResult = resolveConversationCommand(
   createInitialGameState({ playthroughId: "developer-conversation-source-check" }),
   "04",
@@ -375,10 +533,39 @@ assert(
   new Set(scheduleSourceIds).size === scheduleSourceIds.length,
   "Schedule presence description source IDs must be unique.",
 );
+const initiativeChoiceGroups = Object.keys(CommonConversationDialogue.initiative.choices) as Array<keyof typeof CommonConversationDialogue.initiative.choices>;
+const developerVisibleInitiativeChoiceEntries = initiativeChoiceGroups.flatMap((group) => choiceTextEntries(
+  initiativeChoiceDefinitions(group),
+  `conversation:initiative:${group}`,
+  (_choice, index) => ({
+    kind: "conversation",
+    source: "common",
+    field: "choice",
+    exportName: "CommonConversationDialogue",
+    path: ["initiative", "choices", group, index],
+  }),
+));
+const loveTypeChoiceEntries = developerVisibleInitiativeChoiceEntries.filter((entry) => entry.id.startsWith("choice:conversation:initiative:loveType:"));
+assert(
+  loveTypeChoiceEntries.length === 6
+    && loveTypeChoiceEntries.map((entry) => entry.value.split("\n").length).join(",") === "2,2,2,1,1,2",
+  "The six love-type choices must remain six shared choice fields while preserving their internal line breaks.",
+);
 const developerVisibleEntries = [
   ...developerVisibleEventEntries,
   ...developerVisibleConversationEntries,
   ...developerVisibleScheduleEntries,
+  ...developerVisibleInitiativeChoiceEntries,
+  ...conversationTextEntries([angryDeparturePage("03", 2)], "主人公"),
+  ...Object.entries(conversationMenus).flatMap(([group, value]) => Array.isArray(value)
+    ? choiceTextEntries(
+        value as ChoiceDefinition[],
+        `conversation:${group}`,
+        (choice) => ({ kind: "ui", source: "conversation", key: `conversation.${choice.id}` }),
+      )
+    : []),
+  ...Object.entries(portraitTouchActionMetadata).map(([id, command]) =>
+    uiLabelEntry("conversation", `conversation.${id}`, command.label, id)),
 ];
 await validateDeveloperTextEntries(developerVisibleEntries);
 console.log(`Developer text source validation passed for ${developerVisibleEntries.length} entry(s).`);

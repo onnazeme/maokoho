@@ -11,11 +11,11 @@
     "dev": "vite",
     "check:character-modules": "tsx scripts/check-character-modules.ts",
     "check:developer-monitor": "tsx scripts/check-developer-monitor.ts",
-    "check:bystanders": "tsx scripts/generate-bystanders.ts --check-conditions",
     "check:dialogue": "tsx scripts/check-dialogue-layout.ts",
-    "check:conversation": "tsx scripts/check-conversation-core.ts",
+    "check:portrait-touch": "tsx scripts/check-portrait-touch.ts",
     "check:sleep-contact": "tsx scripts/check-sleep-contact.ts",
-    "build": "npm run check:character-manifest && npm run check:character-modules && npm run check:developer-monitor && npm run check:bystanders && npm run check:dialogue && npm run check:conversation && npm run check:sleep-contact && tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json && vite build",
+    "check:phase7-context": "tsx scripts/check-phase7-context.ts",
+    "build": "npm run check:character-manifest && npm run check:character-modules && npm run check:developer-monitor && npm run check:dialogue && npm run check:portrait-touch && npm run check:sleep-contact && npm run check:phase7-context && tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json && vite build",
     "preview": "vite preview"
   },
   "dependencies": {

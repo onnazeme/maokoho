@@ -18,7 +18,7 @@ export const CharacterSchedule = defineSchedule({
     "15-18": locationSlot("office", 167, 3, { status: atOffice, allowedAllegiances: anywhere }),
     "18-21": locationSlot("convenienceStore", 139, 8, { status: atConvenienceStore, hiddenWhenAvoiding: true }),
     "21-24": locationSlot("pienApartment", 157, 7, { status: watchingTelevision }),
-    "00-06": locationSlot("pienApartment", 157, 8, { status: sleeping }),
+    "00-06": locationSlot("pienRoom", 157, 8, { status: sleeping }),
   },
   overrides: [{
     id: "weekend",
@@ -32,7 +32,7 @@ export const CharacterSchedule = defineSchedule({
       "15-18": locationSlot("pienApartment", 157, 7, { status: watchingTelevision }),
       "18-21": locationSlot("pienApartment", 157, 6, { status: inKitchen }),
       "21-24": locationSlot("pienApartment", 157, 7, { status: watchingTelevision }),
-      "00-06": locationSlot("pienApartment", 157, 8, { status: sleeping }),
+      "00-06": locationSlot("pienRoom", 157, 8, { status: sleeping }),
     },
   }],
 });

@@ -1,8 +1,30 @@
 import rawBystanderCatalog from "../content/bystanders/catalog.json";
+import { residenceHomeId } from "./residenceRooms";
 import type { BystanderCondition, BystanderConversation, LocationDefinition } from "./locations";
 import type { GameState } from "./state";
 import { getWorldClock } from "./time";
 import { WorldPresence } from "./worldPresence";
+import type { GameSession } from "./runtime";
+
+export interface BystanderFlowContext {
+  companionId?: string;
+  latchedSourceId?: string;
+}
+
+export function bystanderFlowContext(state: GameState, session: GameSession): BystanderFlowContext {
+  const latch = session.date?.companionBystanderLatch;
+  return { companionId: session.date?.companion.primaryCharacterId,
+    latchedSourceId: latch?.locationId === state.world.locationId && latch.turn === state.world.totalTurns ? latch.sourceId : undefined };
+}
+
+export function applyBystanderFlowEffects(state: GameState, session: GameSession, conversation: BystanderConversation): GameSession {
+  if (!session.date) return session;
+  const effect = conversation.effects?.find((entry) => entry.kind === "setBystanderLatch");
+  if (!effect || effect.kind !== "setBystanderLatch") return session;
+  return { ...session, date: { ...session.date, companionBystanderLatch: {
+    locationId: state.world.locationId, sourceId: effect.sourceId, turn: state.world.totalTurns,
+  } } };
+}
 
 export type { BystanderCondition, BystanderConversation } from "./locations";
 
@@ -71,17 +93,20 @@ export function meetsBystanderCondition(
   clock: ReturnType<typeof getWorldClock>,
   presence: WorldPresence,
   visitRandomValues?: Readonly<Record<string, number>>,
+  flow: BystanderFlowContext = {},
 ): boolean {
+  if (condition.kind === "companion") return !!flow.companionId && condition.characterIds.includes(flow.companionId);
+  if (condition.kind === "bystanderLatch") return (flow.latchedSourceId === condition.sourceId) === condition.active;
   if (condition.kind === "always") return true;
   if (condition.kind === "never") return false;
   if (condition.kind === "all") {
-    return condition.conditions.every((child) => meetsBystanderCondition(child, gameState, clock, presence, visitRandomValues));
+    return condition.conditions.every((child) => meetsBystanderCondition(child, gameState, clock, presence, visitRandomValues, flow));
   }
   if (condition.kind === "any") {
-    return condition.conditions.some((child) => meetsBystanderCondition(child, gameState, clock, presence, visitRandomValues));
+    return condition.conditions.some((child) => meetsBystanderCondition(child, gameState, clock, presence, visitRandomValues, flow));
   }
   if (condition.kind === "not") {
-    return !meetsBystanderCondition(condition.condition, gameState, clock, presence, visitRandomValues);
+    return !meetsBystanderCondition(condition.condition, gameState, clock, presence, visitRandomValues, flow);
   }
   if (condition.kind === "timeBand") {
     const matches = condition.timeBands.includes(clock.timeBand);
@@ -107,7 +132,8 @@ export function meetsBystanderCondition(
   }
   if (condition.kind === "characterLocation") {
     const placement = presence.getCharacterPlacement(condition.characterId);
-    const atLocation = placement?.kind === "location" && placement.locationId === condition.locationId;
+    const atLocation = placement?.kind === "location"
+      && (placement.locationId === condition.locationId || residenceHomeId(placement.locationId) === condition.locationId);
     return condition.operator === "equals" ? atLocation : !atLocation;
   }
   if (condition.kind === "characterLocationSlot") {
@@ -138,16 +164,30 @@ export function getBystanderConversationsForLocation(locationId: string) {
   return bystanderCatalog.locations[locationId] ?? [];
 }
 
+/** CE22 S116 equivalent: at least one currently eligible general bystander is present. */
+export function hasBystanderPresenceAtLocation(
+  locationId: string,
+  gameState: GameState,
+  presence: WorldPresence = WorldPresence.refreshAll(gameState),
+  visitRandomValues?: Readonly<Record<string, number>>,
+) {
+  const clock = getWorldClock(gameState.world.totalTurns);
+  return getBystanderConversationsForLocation(locationId).some((conversation) =>
+    meetsBystanderCondition(conversation.when, gameState, clock, presence, visitRandomValues),
+  );
+}
+
 export function getBystanderConversationCandidates(
   location: LocationDefinition,
   gameState: GameState,
   visitRandomValues?: Readonly<Record<string, number>>,
+  flow: BystanderFlowContext = {},
 ) {
   const clock = getWorldClock(gameState.world.totalTurns);
   const presence = WorldPresence.refreshAll(gameState);
   return getBystanderConversationsForLocation(location.id).map((conversation) => ({
     conversation,
-    eligible: meetsBystanderCondition(conversation.when, gameState, clock, presence, visitRandomValues),
+    eligible: meetsBystanderCondition(conversation.when, gameState, clock, presence, visitRandomValues, flow),
   }));
 }
 
@@ -171,8 +211,9 @@ export function resolveBystanderConversations(
   location: LocationDefinition,
   gameState: GameState,
   visitRandomValues?: Readonly<Record<string, number>>,
+  flow: BystanderFlowContext = {},
 ) {
-  return getBystanderConversationCandidates(location, gameState, visitRandomValues)
+  return getBystanderConversationCandidates(location, gameState, visitRandomValues, flow)
     .filter((candidate) => candidate.eligible)
     .map((candidate) => candidate.conversation);
 }
@@ -182,6 +223,7 @@ export function drawBystanderConversation(
   gameState: GameState,
   rotation: BystanderRotationState,
   random: () => number = Math.random,
+  flow: BystanderFlowContext = {},
 ): BystanderConversation | null {
   const conversations = getBystanderConversationsForLocation(location.id);
   for (const conversation of conversations) {
@@ -192,7 +234,7 @@ export function drawBystanderConversation(
       }
     });
   }
-  const available = resolveBystanderConversations(location, gameState, rotation.visitRandomValues);
+  const available = resolveBystanderConversations(location, gameState, rotation.visitRandomValues, flow);
   if (available.length === 0) return null;
   const key = location.id + "|" + available.map((entry) => entry.id).join(",");
   const entryById = new Map(available.map((entry) => [entry.id, entry]));

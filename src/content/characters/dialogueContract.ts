@@ -30,6 +30,8 @@ export interface CharacterContactDialogueContent {
   repeatedRejectedHomeOrSleep: EventPage;
   secondRejected: EventPage;
   busy?: { accepted: EventPage; refused: EventPage; repeatedRefused: EventPage };
+  trainingOpening?: Readonly<Record<string, readonly string[]>>;
+  trainingOpeningExpressions?: Readonly<Partial<Record<string, import("../../game/state").ExpressionId>>>;
   /** CE116 character-only lines; CE115 conditions, choices, and effects stay common. */
   avoiding?: Readonly<
     Record<

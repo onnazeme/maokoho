@@ -4,6 +4,7 @@ import type {
   ProgressValue,
 } from "./state";
 import type { TimeBandId, WorldClock } from "./time";
+import { residenceHomeId } from "./residenceRooms";
 
 export const scheduleTimeBands: readonly TimeBandId[] = [
   "06-09",
@@ -86,7 +87,8 @@ export function isScheduleHomeLocation(
     ...Object.values(definition.base),
     ...(definition.overrides ?? []).flatMap((override) => Object.values(override.slots)),
   ];
-  return slots.some((slot) => slot?.locationId === locationId && slot.isHome === true);
+  const homeId = residenceHomeId(locationId);
+  return slots.some((slot) => slot?.isHome === true && residenceHomeId(slot.locationId) === homeId);
 }
 
 export function isScheduleFamiliarMap(
@@ -109,13 +111,83 @@ export type CharacterPlacement =
     }
   | { kind: "playerHarem"; characterId: string }
   | { kind: "rivalHarem"; characterId: string }
-  | { kind: "trainingRoom"; characterId: string };
+  | { kind: "trainingRoom"; characterId: string }
+  | { kind: "dating"; characterId: string }
+  | { kind: "privateInteraction"; characterId: string };
+
+export interface CharacterPresenceContext {
+  dateCompanionCharacterId?: string | null;
+  /** CE57 via S68: the active date companion is the current contact target. */
+  dateConversationCharacterId?: string | null;
+  privateInteractionCharacterId?: string | null;
+}
 
 const allAllegiances: readonly CharacterAllegiance[] = [
   "independent",
   "player",
   "rival",
 ];
+
+const everyWeekday: readonly WorldClock["weekdayId"][] = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+const workWeek: readonly WorldClock["weekdayId"][] = ["mon", "tue", "wed", "thu", "fri"];
+const mondayToSaturday: readonly WorldClock["weekdayId"][] = ["mon", "tue", "wed", "thu", "fri", "sat"];
+
+function haremRuleMatches(clock: WorldClock, weekdays: readonly WorldClock["weekdayId"][], bands: readonly TimeBandId[]) {
+  return weekdays.includes(clock.weekdayId) && bands.includes(clock.timeBand);
+}
+
+/** CE141 audited differences from inferring harem-room presence from schedule slots. */
+export function resolveHaremRoomOverride(characterId: string, clock: WorldClock): boolean | null {
+  const on = (days: readonly WorldClock["weekdayId"][], bands: readonly TimeBandId[]) => haremRuleMatches(clock, days, bands);
+  switch (characterId) {
+    case "05": return on(everyWeekday, ["12-15", "15-18", "18-21"]) ? true : null;
+    case "08": return on(["mon"], ["18-21"]) ? true : null;
+    case "12": return on(["tue", "wed", "thu", "fri", "sat", "sun"], ["15-18"]) ? false : null;
+    case "16": return on(everyWeekday, ["12-15", "15-18"]) ? false : null;
+    case "17":
+      if (on(["sun"], ["21-24"])) return true;
+      return on(mondayToSaturday, ["18-21"]) || on(["sun"], ["12-15", "15-18", "18-21"]) ? false : null;
+    case "18": return on(everyWeekday, ["18-21"]) ? false : null;
+    case "19": return on(["sat", "sun"], ["18-21"]) ? false : null;
+    case "20": return on(workWeek, ["06-09", "15-18"]) || on(["sat", "sun"], ["06-09", "09-12", "12-15", "15-18"]) ? false : null;
+    case "22": return on(["mon", "tue", "thu", "fri", "sat"], ["18-21"]) ? false : null;
+    case "23": return on(["mon"], ["06-09", "00-06"]) || on(["sun"], ["18-21", "21-24"]) ? false : null;
+    case "25": return on(["tue", "thu", "sat", "sun"], ["18-21", "21-24"]) ? false : null;
+    case "30": return on(["mon", "tue", "thu", "fri", "sat", "sun"], ["06-09"]) || on(["wed"], ["06-09", "18-21"]) ? true : null;
+    case "31": return on(everyWeekday, ["09-12", "12-15", "15-18"]) ? false : null;
+    case "32": return on(["thu"], ["15-18"]) ? false : null;
+    case "33": return on(everyWeekday, ["09-12", "12-15", "15-18", "18-21"]) ? false : null;
+    case "34":
+      if (on(["sun"], ["06-09"])) return true;
+      return on(mondayToSaturday, ["06-09", "15-18", "21-24"]) || on(["sun"], ["09-12", "21-24"]) ? false : null;
+    case "35": return on(everyWeekday, ["09-12", "12-15", "15-18"]) ? false : null;
+    case "36": return on(workWeek, ["12-15", "15-18"]) || on(["sat", "sun"], ["06-09", "09-12", "12-15", "15-18"]) ? false : null;
+    case "37": return on(workWeek, ["09-12", "12-15", "15-18", "18-21"]) || on(["sat", "sun"], ["12-15", "15-18", "18-21"]) ? false : null;
+    case "38": return on(everyWeekday, ["06-09", "18-21"]) ? false : null;
+    case "39": return on(everyWeekday, ["15-18", "18-21", "21-24", "00-06"]) ? false : null;
+    case "40": return on(everyWeekday, ["12-15", "15-18", "18-21", "21-24", "00-06"]) ? false : null;
+    case "41": return on(everyWeekday, ["12-15", "15-18", "18-21"]) ? false : null;
+    case "42": return on(everyWeekday, ["06-09", "09-12", "12-15", "15-18", "18-21"]) ? false : null;
+    case "43": return on(everyWeekday, ["09-12", "12-15", "15-18", "18-21"]) ? false : null;
+    case "44": return on(everyWeekday, ["12-15", "15-18", "18-21", "21-24", "00-06"]) ? false : null;
+    case "45": return on(["mon", "wed", "fri", "sun"], ["06-09", "09-12", "12-15", "15-18"]) || on(["tue", "thu", "sat"], ["09-12", "12-15", "15-18", "18-21", "21-24"]) ? false : null;
+    case "46": return on(["sun"], ["15-18", "18-21"]) ? false : null;
+    default: return null;
+  }
+}
+
+export function isCharacterInHaremRoom(
+  gameState: GameState,
+  characterId: string,
+  clock: WorldClock,
+  slot: ScheduleLocationSlot | null,
+) {
+  const allegiance = resolveEffectiveAllegiance(gameState, characterId);
+  if (allegiance === "independent") return false;
+  const override = resolveHaremRoomOverride(characterId, clock);
+  if (override !== null) return override;
+  return !slot || !(slot.allowedAllegiances ?? ["independent"]).includes(allegiance);
+}
 
 export function locationSlot(
   locationId: string,
@@ -227,12 +299,12 @@ export function resolveCharacterPlacement(
   definition: CharacterScheduleDefinition | undefined,
   gameState: GameState,
   clock: WorldClock,
+  context: CharacterPresenceContext = {},
 ): CharacterPlacement | null {
   const character = gameState.characters[characterId];
   if (!character || character.existence === "eliminated") return null;
-  if (character.activity.datingProtagonist || character.activity.inPrivateInteraction) {
-    return null;
-  }
+  if (context.dateCompanionCharacterId === characterId) return { kind: "dating", characterId };
+  if (context.privateInteractionCharacterId === characterId) return { kind: "privateInteraction", characterId };
   if (character.activity.inTrainingRoom) {
     return { kind: "trainingRoom", characterId };
   }
@@ -241,11 +313,14 @@ export function resolveCharacterPlacement(
   if (!definition) return haremPlacement(characterId, allegiance);
 
   const slot = resolveScheduleSlot(definition, gameState, clock);
-  if (!slot) return haremPlacement(characterId, allegiance);
+  if (isCharacterInHaremRoom(gameState, characterId, clock, slot)) {
+    return haremPlacement(characterId, allegiance);
+  }
+  if (!slot) return null;
   if (slot.hiddenWhenAvoiding && character.relationship.avoidsProtagonist) return null;
 
   const allowedAllegiances = slot.allowedAllegiances ?? ["independent"];
-  if (!allowedAllegiances.includes(allegiance)) {
+  if (allegiance === "independent" && !allowedAllegiances.includes(allegiance)) {
     return haremPlacement(characterId, allegiance);
   }
   return {

@@ -26,12 +26,12 @@ export const CharacterSchedule = defineSchedule({
       hiddenWhenAvoiding: true,
       status: status("character.03.presence.watchingCastle", "城を眺めている", "作者確認済み表示"),
     }),
-    "18-21": locationSlot("maitHome", 102, 2, {
+    "18-21": locationSlot("maitRoom", 102, 2, {
       arrivalReason: "returnHome",
       isHome: true,
-      status: status("character.03.presence.atDesk", "自室にいる", "Map102 E2 マップ設定：机"),
+      status: status("character.03.presence.atDesk", "くつろいでいる", "Map102 E2 マップ設定：机"),
     }),
-    "21-24": locationSlot("maitHome", 102, 2, { status: sleeping, sleeping: true, arrivalReason: "sleep", isHome: true }),
-    "00-06": locationSlot("maitHome", 102, 2, { status: sleeping, sleeping: true, isHome: true }),
+    "21-24": locationSlot("maitRoom", 102, 2, { status: sleeping, sleeping: true, arrivalReason: "sleep", isHome: true }),
+    "00-06": locationSlot("maitRoom", 102, 2, { status: sleeping, sleeping: true, isHome: true }),
   },
 });

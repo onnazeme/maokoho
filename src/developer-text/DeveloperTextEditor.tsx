@@ -22,10 +22,13 @@ import {
   type DeveloperChangeSource,
   type DeveloperStateField,
 } from "./monitor";
-import { useDeveloperTextRegistry } from "./registry";
+import { isDeveloperPortraitEditorAvailable, useDeveloperTextRegistry } from "./registry";
 import type { EditableTextEntry, EditableTextSaveChange } from "./types";
 import { locations } from "../game/locations";
 import BystanderCatalogEditor from "./BystanderCatalogEditor";
+import { bystanderFlowContext } from "../game/bystanders";
+import DestinationLayoutEditor from "./DestinationLayoutEditor";
+import PortraitExpressionEditor from "./PortraitExpressionEditor";
 
 interface DeveloperTextEditorProps {
   open: boolean;
@@ -161,12 +164,13 @@ export default function DeveloperTextEditor({
   onClose,
 }: DeveloperTextEditorProps) {
   const registry = useDeveloperTextRegistry();
+  const showPortraitControls = isDeveloperPortraitEditorAvailable();
   const entries = registry?.entries ?? [];
   const entryById = useMemo(() => new Map(entries.map((entry) => [entry.id, entry])), [entries]);
   const interactionCharacterId = "interaction" in session
     ? session.interaction.primaryCharacterId
     : null;
-  const [tab, setTab] = useState<"monitor" | "text" | "bystander">("monitor");
+  const [tab, setTab] = useState<"monitor" | "text" | "destination" | "bystander">("monitor");
   const [historyMode, setHistoryMode] = useState<DeveloperHistoryMode>("summary");
   const [selectedCharacterId, setSelectedCharacterId] = useState(interactionCharacterId ?? "03");
   const [drafts, setDrafts] = useState<Record<string, string>>({});
@@ -327,6 +331,7 @@ export default function DeveloperTextEditor({
       <nav className="developer-editor-tabs" aria-label="開発パネル切替">
         <button type="button" className={tab === "monitor" ? "selected" : ""} onClick={() => setTab("monitor")}>監視</button>
         <button type="button" className={tab === "text" ? "selected" : ""} onClick={() => setTab("text")}>テキスト</button>
+        <button type="button" className={tab === "destination" ? "selected" : ""} onClick={() => setTab("destination")}>移動ラベル</button>
         <button type="button" className={tab === "bystander" ? "selected" : ""} onClick={() => setTab("bystander")}>路人会話</button>
       </nav>
 
@@ -422,26 +427,39 @@ export default function DeveloperTextEditor({
               : entry.value;
             const pages = isPagedDialogue(entry) ? sourceValue.split("\f") : [sourceValue];
             return pages.map((page, pageIndex) => (
-              <label className="developer-text-entry" key={`${entry.id}:page:${pageIndex}`}>
-                <span>{isPagedDialogue(entry) ? `${entry.label}（第 ${pageIndex + 1} 頁）` : entry.label}</span>
-                <textarea
-                  rows={page.includes("\n") ? 6 : 2}
-                  value={encodeEditorText(page)}
-                  onChange={(event) => {
-                    setStatus("idle");
-                    setDrafts((current) => {
-                      const nextPages = pages.slice();
-                      nextPages[pageIndex] = decodeEditorText(event.target.value);
-                      return { ...current, [entry.id]: encodeEditorText(nextPages.join("\f")) };
-                    });
-                  }}
-                />
-              </label>
+              <div className="developer-text-entry" key={`${entry.id}:page:${pageIndex}`}>
+                <label>
+                  <span>{isPagedDialogue(entry) ? `${entry.label}（第 ${pageIndex + 1} 頁）` : entry.label}</span>
+                  <textarea
+                    rows={page.includes("\n") ? 6 : 2}
+                    value={encodeEditorText(page)}
+                    onChange={(event) => {
+                      setStatus("idle");
+                      setDrafts((current) => {
+                        const nextPages = pages.slice();
+                        nextPages[pageIndex] = decodeEditorText(event.target.value);
+                        return { ...current, [entry.id]: encodeEditorText(nextPages.join("\f")) };
+                      });
+                    }}
+                  />
+                </label>
+                {showPortraitControls && entry.portrait && registry ? (
+                  <PortraitExpressionEditor portrait={entry.portrait} onSaved={registry.applySavedValues} />
+                ) : showPortraitControls && (entry.kind === "conversationText" || entry.kind === "eventText") ? (
+                  <small>{entry.descriptor.kind === "conversation" && entry.descriptor.source === "common"
+                    ? "共通・システム文の表情は保存できません。"
+                    : "この台詞の角色別表情の保存先がありません。"}</small>
+                ) : null}
+              </div>
             ));
           })}
         </div>
+      ) : tab === "destination" && currentLocation ? (
+        <DestinationLayoutEditor location={currentLocation} />
+      ) : tab === "destination" ? (
+        <p className="developer-text-empty">現在の場所を確認できません。</p>
       ) : currentLocation ? (
-        <BystanderCatalogEditor location={currentLocation} gameState={gameState} />
+        <BystanderCatalogEditor location={currentLocation} gameState={gameState} flow={bystanderFlowContext(gameState, session)} />
       ) : (
         <p className="developer-text-empty">現在の場所を確認できません。</p>
       )}

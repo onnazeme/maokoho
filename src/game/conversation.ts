@@ -1,18 +1,26 @@
 import { characterCatalog } from "./characterCatalog";
 import { characterScheduleDefinitions } from "../content/characters/scheduleRegistry";
 import { isScheduleFamiliarMap, isScheduleHomeLocation } from "./schedule";
+import { residenceHomeId } from "./residenceRooms";
+import { withCharacterPortrait, type PortraitByPage } from "./dialoguePortrait";
 import {
+  characterDialogueSource,
+  commonDialogueSource,
+  resolveGreetingRelationshipType,
   withDeveloperTextSources,
   type CharacterDialogueSourceOwner,
   type DialoguePageContent,
   type DialogueSourcePathPart,
   type DialogueTextSource,
 } from "./dialogue";
+import { CommonConversationDialogue } from "../content/commonDialogue";
 import { locations, type Atmosphere } from "./locations";
 import { resolveProtagonistPersonalityType } from "./protagonistPersonality";
+import type { DateInvitationDialogue } from "./dateInvitations";
 import {
   advanceWorldTurns,
   applyRelationshipDelta,
+  normalizeDevelopmentParameters,
   type CharacterMood,
   type CharacterRuntimeState,
   type GameState,
@@ -22,8 +30,8 @@ import {
 /** CE2 calls CE59 once after an executed common-conversation leaf command. */
 export const COMMON_CONVERSATION_COMMAND_TURNS = 1;
 
-export function advanceAfterConversationCommand(gameState: GameState) {
-  return advanceWorldTurns(gameState, COMMON_CONVERSATION_COMMAND_TURNS);
+export function advanceAfterConversationCommand(gameState: GameState, characterId?: string, random?: RandomSource) {
+  return advanceWorldTurns(gameState, COMMON_CONVERSATION_COMMAND_TURNS, random, characterId);
 }
 
 export type ComplimentId = "cute" | "kind" | "cool" | "beautiful" | "effort";
@@ -32,9 +40,11 @@ export type TouchId = "subtle" | "gentle" | "hug" | "kiss";
 export type LoveId = "hint" | "joking" | "pressure" | "straight" | "passionate";
 export type TeaseId = "light" | "scold" | "hurt" | "eroticCommand" | "humiliatingCommand";
 export type ConversationCommandId = `talk:${TalkTopicId}` | `compliment:${ComplimentId}` | `touch:${TouchId}` | `love:${LoveId}` | `tease:${TeaseId}`;
+/** History includes non-leaf commands; they must not become executable talk leaves. */
+export type ConversationHistoryCommandId = ConversationCommandId | "invite:date" | "invite:private";
 export type ComplimentOutcome = "failure" | "invalid" | "normal" | "success" | "repeat";
 export type TalkOutcome = "failure" | "weak" | "moderate" | "good" | "great" | "repeat";
-export type TouchOutcome = "rejected" | "noticed" | "accepted" | "aware" | "insufficient" | "headpat" | "handholding" | "resisted" | "uneasy" | "fluttered" | "ecstatic" | "publicRejected" | "stronglyRejected";
+export type TouchOutcome = "rejected" | "noticed" | "repeatedNotice" | "accepted" | "aware" | "insufficient" | "headpat" | "handholding" | "resisted" | "uneasy" | "fluttered" | "ecstatic" | "publicRejected" | "stronglyRejected";
 export type LoveOutcome = "rejected" | "ignored" | "received" | "fluttered";
 export type TeaseOutcome = "angry" | "notInMood" | "accepted";
 export type HarshTeaseOutcome = "leaveAngry" | "angry" | "disappointed" | "deflect" | "obey" | "aroused";
@@ -56,6 +66,19 @@ type TalkTopicDialogue = {
   readonly response?: Readonly<Record<TalkOutcome, readonly string[]>>;
 };
 
+export interface InitiativeDialogueEntry {
+  readonly lines: readonly string[];
+  readonly expression: number;
+}
+
+export type DateEndingDialogueKey = "homeLowHeat" | "timeUp" | "homeEscort" | "lowHeat" | "heat5To9" | "heat10To14" | "heat15Plus";
+export type DateEndingDialogue = Readonly<Record<DateEndingDialogueKey, readonly InitiativeDialogueEntry[]>>;
+
+export interface CharacterInitiativeDialogue {
+  readonly prompts: Readonly<Record<string, InitiativeDialogueEntry>>;
+  readonly reactions: Readonly<Record<number, InitiativeDialogueEntry>>;
+}
+
 type PlaceTalkDialogue = {
   readonly home: readonly string[];
   readonly special?: Readonly<Record<string, readonly string[]>>;
@@ -66,7 +89,7 @@ type PlaceTalkDialogue = {
   readonly repeat: readonly string[];
 };
 
-type SubtleTouchDialogue = Readonly<Record<Extract<TouchOutcome, "rejected" | "noticed" | "accepted" | "aware">, readonly string[]>>;
+type SubtleTouchDialogue = Readonly<Record<Extract<TouchOutcome, "rejected" | "noticed" | "repeatedNotice" | "accepted" | "aware">, readonly string[]>>;
 type GentleTouchDialogue = Readonly<Record<Extract<TouchOutcome, "rejected" | "insufficient" | "headpat" | "handholding">, readonly string[]>>;
 type HugDialogue = Readonly<Record<Extract<TouchOutcome, "rejected" | "resisted" | "uneasy" | "fluttered" | "ecstatic">, readonly string[]>>;
 type KissDialogue = {
@@ -103,7 +126,7 @@ export const commonConversationPortraitExpressions: ConversationPortraitExpressi
   "compliment:cool": { invalid: 0, normal: 0, repeat: 0, failure: 2, success: 1 },
   "compliment:beautiful": { invalid: 0, normal: 0, repeat: 0, failure: 2, success: 5 },
   "compliment:effort": { invalid: 0, normal: 0, repeat: 0, failure: 2, success: 1 },
-  "touch:subtle": { rejected: 0, noticed: 0, accepted: 0, aware: 5 },
+  "touch:subtle": { rejected: 2, noticed: 0, repeatedNotice: 0, accepted: 0, aware: 5 },
   "touch:gentle": { rejected: 2, insufficient: 5, headpat: 5, handholding: 5 },
   "touch:hug": { rejected: 2, resisted: 2, uneasy: 0, fluttered: 5, ecstatic: 5 },
   "touch:kiss": { firstEcstatic: 5, firstSecluded: 0, firstPublic: 2, ecstatic: 6, fluttered: 5, accepted: 0, publicRejected: 2, rejected: 2, stronglyRejected: 3 },
@@ -121,6 +144,16 @@ export const commonConversationPortraitExpressions: ConversationPortraitExpressi
 
 export interface CharacterConversationDialogue {
   readonly developerTextOwner: CharacterDialogueSourceOwner;
+  /** Original CE77/8000-8004 text only; invitation conditions remain common. */
+  readonly dateInvitation?: DateInvitationDialogue;
+  /** Original CE90/98 8101-8107 ending lines; selection and effects remain common. */
+    readonly dateEnding?: DateEndingDialogue;
+    /** CE126 / CE119 / private date refusals: original lines only. */
+    readonly dateFlow?: Readonly<Record<string, readonly InitiativeDialogueEntry[]>>;
+  /** CE19/20 witness prompts, with author-approved semantic pages. */
+  readonly witness?: Readonly<Record<"conversation" | "date" | "intimacy" | "servantIntimacy", readonly InitiativeDialogueEntry[]>>;
+  /** Map004 E13 P1 cmd87: Mait-only original reply to the statue comparison. */
+  readonly dateSpotHeroCompliment?: readonly InitiativeDialogueEntry[];
   readonly talk: Readonly<Record<Exclude<TalkTopicId, "place">, TalkTopicDialogue>> & { readonly place: PlaceTalkDialogue };
   readonly compliment: ComplimentDialogue;
   readonly touch: { readonly subtle: SubtleTouchDialogue; readonly gentle: GentleTouchDialogue; readonly hug: HugDialogue; readonly kiss: KissDialogue };
@@ -134,6 +167,9 @@ export interface CharacterConversationDialogue {
   };
   /** Character-specific V10 overrides from the original common-event group. */
   readonly portraitExpressions?: ConversationPortraitExpressions;
+  readonly portraitByPage?: PortraitByPage;
+  /** CE6 prompts and CE127 replies. Selection and effects remain in the common resolver. */
+  readonly initiative?: CharacterInitiativeDialogue;
 }
 
 function sourceScopeForCommand(commandId: ConversationCommandId): DialogueSourcePathPart[] {
@@ -193,6 +229,8 @@ function collectVisibleConversationSources(
 
 export interface ConversationResolution {
   gameState: GameState;
+  /** CE19 samples this state before CE59 advances the clock. */
+  gameStateBeforeAdvance?: GameState;
   pages: DialoguePageContent[];
   commandId: ConversationCommandId;
   outcome: ComplimentOutcome | TalkOutcome | TouchOutcome | LoveOutcome | TeaseOutcome | HarshTeaseOutcome;
@@ -200,12 +238,15 @@ export interface ConversationResolution {
   mood: CharacterMood;
   /** CE37's change to legacy V41, owned by the current conversation runtime. */
   targetArousalDelta?: number;
+  /** CE37 S33 -> CE2 -> CE45; handled before schedule departure. */
+  angryDeparture?: boolean;
   /** CE132's S125: the current contact has already used location-specific text. */
   usedPlaceSpecific?: boolean;
 }
 
-/** CE24: each currently migrated talk / compliment entry is selectable fewer than three times per day. */
+/** CE24 limits remain shared here; subtle touch is an author-approved unlimited UI exception. */
 export function isConversationCommandAvailable(character: CharacterRuntimeState, commandId: ConversationCommandId) {
+  if (commandId === "touch:subtle") return true;
   if (commandId.startsWith("love:")) {
     const total = (["hint", "joking", "pressure", "straight", "passionate"] as const)
       .reduce((sum, id) => sum + (character.daily.commandCounts[`love:${id}`] ?? 0), 0);
@@ -217,9 +258,13 @@ export function isConversationCommandAvailable(character: CharacterRuntimeState,
   return (character.daily.commandCounts[commandId] ?? 0) < 3;
 }
 
-const pages = (lines: readonly string[], portraitExpression: number): DialoguePageContent[] => [{
+type PendingCommandPage = DialoguePageContent & { portraitLines?: readonly string[] };
+type PendingConversationResolution = Omit<ConversationResolution, "pages"> & { pages: PendingCommandPage[] };
+
+const pages = (lines: readonly string[], portraitExpression: number): PendingCommandPage[] => [{
   lines: lines.map((text) => [{ text }]),
   portraitExpression,
+  portraitLines: lines,
 }];
 
 function portraitExpressionFor(
@@ -245,7 +290,7 @@ function inlinePage(portraitExpression: number, ...lineGroups: readonly (readonl
   return pages(lines, portraitExpression);
 }
 
-function inlineTalkPage(contentLines: readonly string[], responseLines: readonly string[], outcome: TalkOutcome, portraitExpression: number): DialoguePageContent[] {
+function inlineTalkPage(contentLines: readonly string[], responseLines: readonly string[], outcome: TalkOutcome, portraitExpression: number): PendingCommandPage[] {
   const narration = talkResultPage(outcome);
   const lines = [
     ...contentLines.map((text) => [{ text }]),
@@ -253,7 +298,10 @@ function inlineTalkPage(contentLines: readonly string[], responseLines: readonly
     ...(narration?.lines ?? []),
   ];
   if (lines.length > 4) throw new Error(`Legacy talk message exceeds V4–V7: ${lines.length} lines`);
-  return [{ lines, portraitExpression }];
+  return [{
+    lines, portraitExpression,
+    portraitLines: contentLines.length === 0 ? responseLines : responseLines.length === 0 ? contentLines : undefined,
+  }];
 }
 
 function copyParameters(parameters: CharacterRuntimeState["parameters"]): CharacterRuntimeState["parameters"] {
@@ -270,10 +318,17 @@ const talkResultPage = (outcome: TalkOutcome): DialoguePageContent | null => {
   };
   return text[outcome] ? { speaker: "", lines: [[{ text: text[outcome]!, emphasis: "narration" }]] } : null;
 };
-const subtleTouchNarration: DialoguePageContent = {
-  speaker: "",
-  lines: [[{ text: "──会話中にさりげなく触れた。", emphasis: "narration" }]],
-};
+const subtleTouchNarrationLine = [{
+  text: CommonConversationDialogue.subtleTouchNarration[0],
+  emphasis: "narration" as const,
+}];
+const subtleTouchNarrationSource = commonDialogueSource(
+  CommonConversationDialogue.developerTextOwner,
+  CommonConversationDialogue,
+  CommonConversationDialogue.subtleTouchNarration,
+  "会話中のさりげない接触",
+  ["narration"],
+);
 const fallbackRandom: RandomSource = { nextIntInclusive: (minimum, maximum) => minimum + Math.floor(Math.random() * (maximum - minimum + 1)) };
 
 export type LegacyMoodChangeCode = 0 | 1 | 2 | 18 | 21 | 22 | 23;
@@ -300,7 +355,7 @@ export function resolveLegacyMoodChange(
   }
   if (code === 2) {
     if (!isNegativeCharacterMood(mood)) return mood;
-    return random.nextIntInclusive(40, 80) <= excitement ? "normal" : mood;
+    return random.nextIntInclusive(40, 80) < excitement ? "normal" : mood;
   }
   if (code === 18) {
     if (mood === "happy" || mood === "fluttered") return mood;
@@ -334,56 +389,68 @@ function resolveComplimentScore(character: CharacterRuntimeState, complimentId: 
   const { affection, submission, initiative, development } = character.parameters;
   const modifier = complimentAtmosphereModifier(complimentId, atmosphere);
   switch (complimentId) {
-    case "cute": return Math.trunc((development.m + submission + affection) / 3) + modifier - (character.kinkType === "S" ? 15 : 0);
-    case "kind": return affection + modifier;
-    case "cool": return Math.trunc((initiative + affection) / 4) + modifier + (character.kinkType === "S" ? 13 : 0) - (character.kinkType === "M" ? 13 : 0);
+    // CE32 cancels raw +1/+101 offsets before division; MV floors every variable write.
+    case "cute": return Math.floor((development.m + submission + affection) / 3) + modifier - (character.kinkType === "S" ? 15 : 0);
+    case "kind": return modifier; // Affection belongs to V1's random threshold, not V22.
+    case "cool": {
+      let score = Math.floor((initiative + affection) / 4);
+      if (character.kinkType === "S") score += 13;
+      if (character.kinkType === "M") score = Math.max(0, score - 13);
+      return score + modifier;
+    }
     case "beautiful": {
       const age = characterCatalog[character.characterId]?.ageCategory;
-      return Math.trunc((initiative + affection) / 5) + modifier + (age === "adult" || age === "mature" ? 10 : 0) - (age === "shota" ? 10 : 0);
+      return Math.floor((initiative + affection) / 5) + modifier + (age === "adult" || age === "mature" ? 10 : 0) - (age === "shota" ? 10 : 0);
     }
-    case "effort": return Math.trunc((submission + affection + affection) / 3) + modifier;
+    case "effort": return Math.floor((submission + affection + affection) / 3) + modifier;
   }
 }
 
-function isInvalidCompliment(character: CharacterRuntimeState, complimentId: ComplimentId, previousCommandId: ConversationCommandId | null) {
+function isInvalidCompliment(character: CharacterRuntimeState, complimentId: ComplimentId, previousCommandId: ConversationHistoryCommandId | null) {
   const { affection } = character.parameters;
   const age = characterCatalog[character.characterId]?.ageCategory;
   if (complimentId === "kind" && previousCommandId === null) return true; // CE32 cmd125–131
   if (affection < 10 && (complimentId === "kind" || complimentId === "effort")) return true;
   if (complimentId === "beautiful" && affection < 10 && (age === "shota" || age === "young")) return true;
-  return complimentId === "beautiful" && (character.characterId === "05" || character.characterId === "20"); // CE32 cmd304–308
+  return false;
 }
 
-function resolveOutcome(character: CharacterRuntimeState, complimentId: ComplimentId, previousCommandId: ConversationCommandId | null, atmosphere: Atmosphere, random: RandomSource): { outcome: ComplimentOutcome; excitement: number } {
+function resolveOutcome(character: CharacterRuntimeState, complimentId: ComplimentId, previousCommandId: ConversationHistoryCommandId | null, atmosphere: Atmosphere, random: RandomSource, actorInitiated: boolean): { outcome: ComplimentOutcome; excitement: number } {
   const commandId: ConversationCommandId = `compliment:${complimentId}`;
-  const repeated = previousCommandId === commandId && !character.relationship.charmed && (complimentId !== "cute" || character.parameters.affection <= 59);
+  const repeated = previousCommandId === commandId && !actorInitiated && (complimentId !== "cute" || character.parameters.affection <= 59);
   if (repeated) return { outcome: "repeat", excitement: 40 };
-  if (isInvalidCompliment(character, complimentId, previousCommandId)) return { outcome: "invalid", excitement: random.nextIntInclusive(40, 80) };
   const excitement = resolveComplimentScore(character, complimentId, atmosphere);
-  if (excitement < 0) {
-    if (character.relationship.charmed || character.relationship.allegiance === "player") {
-      return { outcome: "invalid", excitement: random.nextIntInclusive(40, 80) };
+  let outcome: ComplimentOutcome = "failure";
+  if (excitement >= 0) {
+    const threshold = excitement + (complimentId === "kind" ? character.parameters.affection : 0);
+    const twoRolls = complimentId === "cool" || complimentId === "beautiful";
+    const first = random.nextIntInclusive(1, complimentId === "kind" ? 40 : twoRolls ? 20 : 50);
+    // CE32 cmd212–223 / 278–289: both rolls happen first; ELSE belongs to the FIRST check.
+    const second = twoRolls ? random.nextIntInclusive(1, 40) : 0;
+    outcome = first > threshold ? (twoRolls ? "invalid" : "normal") : second > threshold ? "normal" : "success";
+    const afterTease = actorInitiated && previousCommandId?.startsWith("tease:") && complimentId !== "cool";
+    if ((outcome === "normal" || outcome === "success") && (isInvalidCompliment(character, complimentId, previousCommandId) || afterTease)) {
+      outcome = "invalid";
     }
-    return { outcome: "failure", excitement: 40 };
   }
-  const firstMaximum = complimentId === "kind" ? 40 : complimentId === "cool" || complimentId === "beautiful" ? 20 : 50;
-  if (random.nextIntInclusive(1, firstMaximum) > excitement) return { outcome: "normal", excitement };
-  if (complimentId === "cool" || complimentId === "beautiful") {
-    if (random.nextIntInclusive(1, 40) > excitement) return { outcome: "invalid", excitement: random.nextIntInclusive(40, 80) };
-  }
-  return { outcome: "success", excitement };
+  if (complimentId === "beautiful" && (character.characterId === "05" || character.characterId === "20")) outcome = "failure";
+  if (outcome === "failure" && (character.relationship.charmed || character.relationship.allegiance === "player")) outcome = "invalid";
+  if (outcome === "invalid") return { outcome, excitement: random.nextIntInclusive(40, 80) };
+  if (outcome === "failure") return { outcome, excitement: 40 };
+  return { outcome, excitement };
 }
 
 function withDelta(value: number, delta: number) { return applyRelationshipDelta(value, delta); }
 
 function applyComplimentEffects(character: CharacterRuntimeState, complimentId: ComplimentId, outcome: ComplimentOutcome) {
   const parameters = copyParameters(character.parameters);
+  if (outcome === "repeat" && !character.relationship.charmed) parameters.affection = withDelta(parameters.affection, -1); // CE38 cmd6–7.
   if (outcome === "failure") {
     parameters.submission = withDelta(parameters.submission, -1);
     if (!character.relationship.charmed) parameters.affection = withDelta(parameters.affection, -1);
   } else if (outcome === "normal") {
     if (complimentId === "cute") {
-      parameters.desire = withDelta(parameters.desire, 1);
+      parameters.submission = withDelta(parameters.submission, 1);
       if (character.kinkType !== "S" && !character.relationship.charmed) parameters.affection = withDelta(parameters.affection, 1);
     } else if (complimentId === "kind") {
       if (!character.relationship.charmed) parameters.affection = withDelta(parameters.affection, 1);
@@ -411,7 +478,7 @@ function applyComplimentEffects(character: CharacterRuntimeState, complimentId: 
       if (!character.relationship.charmed) parameters.affection = withDelta(parameters.affection, 2);
     } else if (complimentId === "cool") {
       parameters.initiative = withDelta(parameters.initiative, character.kinkType === "S" ? 3 : 2); parameters.submission = withDelta(parameters.submission, -1);
-      if (!character.relationship.charmed) parameters.affection = withDelta(parameters.affection, 2);
+      if (!character.relationship.charmed) parameters.affection = withDelta(parameters.affection, character.kinkType === "S" ? 3 : 1);
     } else if (complimentId === "beautiful") {
       parameters.initiative = withDelta(parameters.initiative, 1); parameters.desire = withDelta(parameters.desire, 2);
       if (!character.relationship.charmed) parameters.affection = withDelta(parameters.affection, 2);
@@ -448,7 +515,7 @@ function resolveComplimentMood(
   return { mood: resolveLegacyMoodChange(character.mood, code, 100, random), excitement: 100 };
 }
 
-function selectTopicLines(character: CharacterRuntimeState, topic: TalkTopicDialogue, random: RandomSource) {
+export function selectTopicLines(character: CharacterRuntimeState, topic: TalkTopicDialogue, random: RandomSource) {
   for (const variant of topic.variants) {
     if (variant.requiresAcquainted && !character.relationship.acquainted) continue;
     if (variant.oneIn && random.nextIntInclusive(1, variant.oneIn) !== 1) continue;
@@ -475,20 +542,19 @@ function applyGeneralTalkModifiers(character: CharacterRuntimeState, topicId: Ta
   if (character.mood === "fluttered") excitement += topicId === "love" ? 10 : 5;
   if (character.mood === "erotic" && topicId === "erotic") excitement += 10;
   const affection = character.parameters.affection;
-  if (affection > 0) excitement += random.nextIntInclusive(0, Math.min(20, affection));
-  if (affection < 0) excitement -= random.nextIntInclusive(0, Math.min(20, -affection));
+  if (affection > 4) excitement += random.nextIntInclusive(0, Math.min(20, affection));
+  if (affection < -4) excitement -= random.nextIntInclusive(0, Math.min(20, -affection));
   excitement += random.nextIntInclusive(-10, 10);
   if (character.relationship.charmed) excitement = Math.max(excitement, 45);
   if (character.mood === "erotic") excitement = Math.max(excitement, 20);
   return excitement;
 }
 
-function resolveTalkExcitement(gameState: GameState, character: CharacterRuntimeState, topicId: TalkTopicId, atmosphere: Atmosphere, random: RandomSource, previousExcitement: number | undefined, usedPlaceSpecific: boolean | undefined) {
+function resolveTalkExcitement(gameState: GameState, character: CharacterRuntimeState, topicId: TalkTopicId, atmosphere: Atmosphere, random: RandomSource, usedPlaceSpecific: boolean | undefined) {
   if (topicId === "place") {
     if (usedPlaceSpecific) {
-      // CE25 S125 calls CE31 before assigning a new base. CE30 therefore
-      // continues from the prior V22 and applies the ordinary modifiers.
-      return applyGeneralTalkModifiers(character, topicId, atmosphere, random, previousExcitement ?? 0);
+      // CE25 -> CE31 -> CE30 cmd1–3 resets V22 and assigns the place base.
+      return applyGeneralTalkModifiers(character, topicId, atmosphere, random, 45);
     }
     // CE25 cmd18–47: its own base and scene-atmosphere modifiers.
     let excitement = 45;
@@ -505,16 +571,20 @@ function resolveTalkExcitement(gameState: GameState, character: CharacterRuntime
   }
   const activePreference = character.preferredProtagonistType === "dom" || character.preferredProtagonistType === "bright";
   let excitement = topicId === "trend" ? (activePreference ? 50 : 40) : (activePreference ? 40 : 50);
-  excitement += topicId === "trend" ? gameState.protagonist.activityAxis / 5 : -gameState.protagonist.activityAxis / 5;
+  const activity = Math.floor(gameState.protagonist.activityAxis / 5);
+  excitement += topicId === "trend" ? activity : -activity;
+  if (character.mood === "erotic") excitement -= 10; // CE30 cmd33–35 / 67–69.
   return applyGeneralTalkModifiers(character, topicId, atmosphere, random, excitement);
 }
 
-function resolveTalkOutcome(gameState: GameState, character: CharacterRuntimeState, topicId: TalkTopicId, previous: ConversationCommandId | null, atmosphere: Atmosphere, random: RandomSource, previousExcitement: number | undefined, usedPlaceSpecific: boolean | undefined) {
+function resolveTalkOutcome(gameState: GameState, character: CharacterRuntimeState, topicId: TalkTopicId, previous: ConversationHistoryCommandId | null, atmosphere: Atmosphere, random: RandomSource, usedPlaceSpecific: boolean | undefined, actorInitiated: boolean) {
   // CE25 cmd6–18 sends a repeated place topic through CE31 with V22 = 30,
   // rather than CE30's generic repeat penalty.
-  if (topicId === "place" && previous === "talk:place") return { outcome: "repeat" as const, excitement: 45 };
-  const excitement = resolveTalkExcitement(gameState, character, topicId, atmosphere, random, previousExcitement, usedPlaceSpecific);
-  if (previous === `talk:${topicId}` && !character.relationship.charmed && (!(topicId === "love" || topicId === "erotic") || excitement < 80)) {
+  if (previous === `talk:${topicId}` && !actorInitiated && topicId !== "love" && topicId !== "erotic") {
+    return { outcome: "repeat" as const, excitement: topicId === "place" ? 45 : 30 };
+  }
+  const excitement = resolveTalkExcitement(gameState, character, topicId, atmosphere, random, usedPlaceSpecific);
+  if (previous === `talk:${topicId}` && !actorInitiated && excitement < 80) {
     return { outcome: "repeat" as const, excitement: topicId === "erotic" ? 40 : 30 };
   }
   if (excitement <= 15) return { outcome: "failure" as const, excitement };
@@ -525,21 +595,23 @@ function resolveTalkOutcome(gameState: GameState, character: CharacterRuntimeSta
 }
 
 /** CE33 cmd1～95: non-explicit 「さりげなく触れる」 only. */
-function resolveSubtleTouch(character: CharacterRuntimeState, previousCommandId: ConversationCommandId | null, atmosphere: Atmosphere, locationId: string | undefined, random: RandomSource): { outcome: Extract<TouchOutcome, "rejected" | "noticed" | "accepted" | "aware">; excitement: number; mood: CharacterMood; parameters: CharacterRuntimeState["parameters"] } {
+function resolveSubtleTouch(character: CharacterRuntimeState, previousCommandId: ConversationHistoryCommandId | null, atmosphere: Atmosphere, locationId: string | undefined, targetInitiated: boolean, random: RandomSource): { outcome: Extract<TouchOutcome, "rejected" | "noticed" | "repeatedNotice" | "accepted" | "aware">; excitement: number; mood: CharacterMood; parameters: CharacterRuntimeState["parameters"] } {
   const { affection, desire, submission } = character.parameters;
-  let excitement = applyTouchAtmosphere(Math.trunc((affection + desire + submission) / 3), atmosphere);
+  // CE33 cmd1～6 adds the three offset-normalized parameters. There is no
+  // division before the cmd49 / cmd63 thresholds are evaluated.
+  let excitement = applyTouchAtmosphere(affection + desire + submission, atmosphere);
   if ((character.relationship.charmed || isLegacyCabaretRoom(locationId)) && excitement <= -10) excitement = -9;
   const parameters = copyParameters(character.parameters);
   const negativeMood = isNegativeCharacterMood(character.mood);
   if (excitement <= -10 || character.characterId !== "13" && !character.relationship.charmed && negativeMood) {
-    parameters.affection = withDelta(parameters.affection, -2);
+    if (!character.relationship.charmed) parameters.affection = withDelta(parameters.affection, -2);
     parameters.submission = withDelta(parameters.submission, -2);
     const finalExcitement = excitement + 50;
     return { outcome: "rejected", excitement: finalExcitement, mood: resolveLegacyMoodChange(character.mood, 21, finalExcitement, random), parameters };
   }
   if (excitement >= 60 && (character.mood === "erotic" || desire >= 60 || affection >= 80)) {
     parameters.desire = withDelta(parameters.desire, 1);
-    const finalExcitement = Math.max(excitement, 80) - 25;
+    const finalExcitement = Math.min(excitement, 80) - 25;
     return { outcome: "aware", excitement: finalExcitement, mood: resolveLegacyMoodChange(character.mood, 22, finalExcitement, random), parameters };
   }
   const previousWasConversation = previousCommandId?.startsWith("talk:")
@@ -548,10 +620,62 @@ function resolveSubtleTouch(character: CharacterRuntimeState, previousCommandId:
     || previousCommandId === "tease:light";
   if (!previousWasConversation) {
     const finalExcitement = excitement + 50;
-    return { outcome: "noticed", excitement: finalExcitement, mood: resolveLegacyMoodChange(character.mood, 1, finalExcitement, random), parameters };
+    const outcome = previousCommandId === "touch:subtle" && !targetInitiated ? "repeatedNotice" : "noticed";
+    if (outcome === "repeatedNotice") {
+      // CE46 cmd24–25 is unguarded: even charm does not suppress these deltas.
+      parameters.affection = withDelta(parameters.affection, -1);
+      parameters.submission = withDelta(parameters.submission, -1);
+    }
+    return { outcome, excitement: finalExcitement, mood: resolveLegacyMoodChange(character.mood, 1, finalExcitement, random), parameters };
   }
   parameters.desire = withDelta(parameters.desire, 1);
   return { outcome: "accepted", excitement, mood: character.mood, parameters };
+}
+
+function subtleTouchAcceptedPages(
+  dialogue: CharacterConversationDialogue,
+  previousPage: DialoguePageContent | undefined,
+  fullMessageReply: readonly string[],
+  fullMessageExpression: number,
+): PendingCommandPage[] {
+  if (previousPage && previousPage.lines.length < 4) {
+    return [{
+      ...previousPage,
+      lines: [...previousPage.lines, subtleTouchNarrationLine],
+      developerTextSources: [
+        ...(previousPage.developerTextSources ?? []),
+        ...(subtleTouchNarrationSource ? [subtleTouchNarrationSource] : []),
+      ],
+    }];
+  }
+  const fullMessageReplySource = characterDialogueSource(
+    dialogue.developerTextOwner,
+    dialogue,
+    fullMessageReply,
+    "会話中のさりげない接触（四行時）",
+  );
+  return [{
+    lines: [
+      ...fullMessageReply.map((text) => [{ text }]),
+      subtleTouchNarrationLine,
+    ],
+    portraitExpression: fullMessageExpression,
+    portraitLines: fullMessageReply,
+    developerTextSources: [
+      ...(fullMessageReplySource ? [fullMessageReplySource] : []),
+      ...(subtleTouchNarrationSource ? [subtleTouchNarrationSource] : []),
+    ],
+  }];
+}
+
+function mergeConversationSources(...groups: readonly (readonly DialogueTextSource[])[]) {
+  const seen = new Set<string>();
+  return groups.flatMap((group) => group.filter((source) => {
+    const key = `${source.kind}:${source.kind === "characterDialogue" ? source.characterId : "common"}:${source.exportName}:${source.path.join(".")}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }));
 }
 
 function applyTouchAtmosphere(excitement: number, atmosphere: Atmosphere) {
@@ -565,16 +689,12 @@ function applyTouchAtmosphere(excitement: number, atmosphere: Atmosphere) {
 
 function resolveTouchExcitement(character: CharacterRuntimeState, atmosphere: Atmosphere) {
   const { affection, desire, submission } = character.parameters;
-  return applyTouchAtmosphere(Math.trunc((affection + desire + submission) / 3), atmosphere);
+  return applyTouchAtmosphere(affection + desire + submission, atmosphere);
 }
 
 /** CE3: V73 = 2 only when the desire score is the greatest of love/desire/submission. */
 function isDesireType(character: CharacterRuntimeState) {
-  const { affection, desire, submission, development } = character.parameters;
-  const loveScore = affection + (development.p + development.b) / 2;
-  const desireScore = desire + (development.p + development.b + development.a) / 3;
-  const submissionScore = submission + development.m;
-  return desireScore >= loveScore && desireScore >= submissionScore;
+  return resolveGreetingRelationshipType(character) === "desire";
 }
 
 function isLegacyCabaretRoom(locationId: string | undefined) {
@@ -603,7 +723,7 @@ function resolveGentleTouch(character: CharacterRuntimeState, atmosphere: Atmosp
   parameters.submission = withDelta(parameters.submission, 1);
   if (!character.relationship.charmed) parameters.affection = withDelta(parameters.affection, 1);
   const outcome = random.nextIntInclusive(0, 1) === 0 || parameters.affection < 40 ? "headpat" : "handholding";
-  const finalExcitement = Math.max(excitement, 60);
+  const finalExcitement = Math.min(excitement, 60);
   return { outcome, excitement: finalExcitement, mood: resolveLegacyMoodChange(character.mood, 22, finalExcitement, random), parameters };
 }
 
@@ -647,7 +767,7 @@ function resolveHug(character: CharacterRuntimeState, atmosphere: Atmosphere, lo
 /** CE33 cmd285–441. Privacy is the web equivalent of legacy Switch 24 (人目). */
 function resolveKiss(
   character: CharacterRuntimeState,
-  previousCommandId: ConversationCommandId | null,
+  previousCommandId: ConversationHistoryCommandId | null,
   excitement: number,
   locationPrivacy: GameState["world"]["locationPrivacy"],
   locationId: string | undefined,
@@ -664,7 +784,7 @@ function resolveKiss(
     parameters.submission = withDelta(parameters.submission, repeated ? 1 : 2);
     if (!character.relationship.charmed) parameters.affection = withDelta(parameters.affection, repeated ? 1 : 3);
     const finalExcitement = excitement - 70;
-    const code: LegacyMoodChangeCode = parameters.desire > parameters.submission ? 23 : 22;
+    const code: LegacyMoodChangeCode = character.parameters.desire > character.parameters.submission ? 23 : 22;
     return { outcome: "ecstatic", excitement: finalExcitement, mood: resolveLegacyMoodChange(character.mood, code, finalExcitement, random), parameters, kissed: true, first, public: !secluded };
   }
   if (excitement >= 80 && parameters.affection >= 70 && parameters.desire >= 15) {
@@ -692,7 +812,7 @@ function resolveKiss(
     const finalExcitement = excitement - 10;
     return { outcome: "accepted", excitement: finalExcitement, mood: resolveLegacyMoodChange(character.mood, 2, finalExcitement, random), parameters, kissed: true, first, public: !secluded };
   }
-  if (acceptsBaseline && !secluded && excitement < 100) {
+  if (acceptsBaseline && !secluded) {
     parameters.affection = withDelta(parameters.affection, -1);
     parameters.desire = withDelta(parameters.desire, 1);
     parameters.submission = withDelta(parameters.submission, -1);
@@ -742,7 +862,7 @@ function resolveHintLove(character: CharacterRuntimeState, atmosphere: Atmospher
   }
   if (moodScore <= 6) return { outcome: "ignored", excitement: moodScore, parameters };
   if (moodScore <= 8) {
-    parameters.affection = withDelta(parameters.affection, 1);
+    if (!character.relationship.charmed) parameters.affection = withDelta(parameters.affection, 1);
     return { outcome: "received", excitement: moodScore, parameters };
   }
   if (!character.relationship.charmed) parameters.affection = withDelta(parameters.affection, 2);
@@ -793,7 +913,7 @@ function resolvePressureLove(character: CharacterRuntimeState, atmosphere: Atmos
     parameters.desire = withDelta(parameters.desire, -2);
     parameters.submission = withDelta(parameters.submission, -2);
     parameters.affection = withDelta(parameters.affection, -3);
-    const moodExcitement = character.parameters.affection - 50;
+    const moodExcitement = scoreBase - 50;
     return { outcome: "rejected", excitement: moodExcitement, mood: resolveLegacyMoodChange(character.mood, 21, moodExcitement, random), parameters };
   }
   if (excitement <= 5 && !character.relationship.charmed) {
@@ -802,7 +922,7 @@ function resolvePressureLove(character: CharacterRuntimeState, atmosphere: Atmos
     parameters.affection = withDelta(parameters.affection, -1);
     return { outcome: "ignored", excitement, mood: character.mood, parameters };
   }
-  if (excitement <= 8 || character.parameters.development.m <= 60) {
+  if (excitement < 8 || character.parameters.development.m < 60) {
     parameters.submission = withDelta(parameters.submission, 2);
     if (!character.relationship.charmed) parameters.affection = withDelta(parameters.affection, 2);
     return { outcome: "received", excitement, mood: character.mood, parameters };
@@ -810,7 +930,7 @@ function resolvePressureLove(character: CharacterRuntimeState, atmosphere: Atmos
   parameters.desire = withDelta(parameters.desire, 1);
   parameters.submission = withDelta(parameters.submission, 2);
   if (!character.relationship.charmed) parameters.affection = withDelta(parameters.affection, 4);
-  const moodExcitement = character.parameters.affection - 40;
+  const moodExcitement = scoreBase - 40;
   return { outcome: "fluttered", excitement: moodExcitement, mood: resolveLegacyMoodChange(character.mood, 22, moodExcitement, random), parameters };
 }
 
@@ -819,7 +939,7 @@ function resolveDirectLove(character: CharacterRuntimeState, mode: "straight" | 
   const passionate = mode === "passionate";
   const excitement = resolveLoveMoodScore(character, atmosphere, passionate ? 40 : 30, passionate ? 80 : 60);
   const parameters = copyParameters(character.parameters);
-  const negativeMoodExcitement = character.parameters.affection - 10;
+  const negativeMoodExcitement = excitement - 10;
   if (excitement <= 4 && !character.relationship.charmed) {
     parameters.submission = withDelta(parameters.submission, -3);
     parameters.initiative = withDelta(parameters.initiative, passionate ? 2 : 1);
@@ -882,19 +1002,20 @@ function resolveLightTease(character: CharacterRuntimeState, atmosphere: Atmosph
 
 type HarshTeaseId = Exclude<TeaseId, "light">;
 
-/** CE37 cmd122～514. `previousCommandId` preserves V23's whole tease-group check. */
+/** CE37 cmd122～514. Rejection escalation compares V23 with this exact V21. */
 function resolveHarshTease(
   gameState: GameState,
   character: CharacterRuntimeState,
   teaseId: HarshTeaseId,
-  previousCommandId: ConversationCommandId | null,
+  previousCommandId: ConversationHistoryCommandId | null,
   atmosphere: Atmosphere,
   locationPrivacy: GameState["world"]["locationPrivacy"],
   random: RandomSource,
+  actorInitiated: boolean,
 ) {
   const parameters = copyParameters(character.parameters);
   let excitement = resolveTeaseExcitement(character, atmosphere, teaseId === "eroticCommand");
-  const isPreviousTease = previousCommandId?.startsWith("tease:") ?? false;
+  const isRepeated = previousCommandId === `tease:${teaseId}` && !actorInitiated;
   const charmedFloor = teaseId === "scold" ? 50 : teaseId === "hurt" || teaseId === "eroticCommand" ? 60 : 70;
   if (character.relationship.charmed || character.characterId === "13") excitement = Math.max(excitement, charmedFloor);
   const privateBonus = teaseId === "eroticCommand" || teaseId === "humiliatingCommand" ? 20 : 0;
@@ -903,7 +1024,7 @@ function resolveHarshTease(
   const disappointedThreshold = teaseId === "scold" ? 50 : teaseId === "hurt" || teaseId === "eroticCommand" ? 60 : 70;
   const neutralThreshold = teaseId === "scold" ? 70 : teaseId === "hurt" ? 80 : teaseId === "eroticCommand" ? 100 : 110;
   const arousedDevelopmentThreshold = teaseId === "scold" || teaseId === "eroticCommand" ? 100 : 150;
-  if (isPreviousTease && excitement < repeatLeaveThreshold && (teaseId === "scold" || teaseId === "hurt")) {
+  if (isRepeated && excitement < repeatLeaveThreshold && (teaseId === "scold" || teaseId === "hurt")) {
     if (!character.relationship.charmed) parameters.affection = withDelta(parameters.affection, teaseId === "scold" ? -6 : -10);
     parameters.desire = withDelta(parameters.desire, teaseId === "scold" ? -3 : -2);
     parameters.submission = withDelta(parameters.submission, teaseId === "scold" ? -3 : -2);
@@ -964,26 +1085,36 @@ function resolveHarshTease(
   return { outcome: "obey" as const, excitement, mood: character.mood, parameters, targetArousalDelta: teaseId === "eroticCommand" ? 2 : 0 };
 }
 
-function applyTalkEffects(gameState: GameState, character: CharacterRuntimeState, topicId: TalkTopicId, outcome: TalkOutcome) {
-  if (character.relationship.charmed) return character.parameters;
+function applyTalkEffects(gameState: GameState, character: CharacterRuntimeState, topicId: TalkTopicId, outcome: TalkOutcome, usedPlaceSpecific: boolean | undefined) {
+  const parameters = copyParameters(character.parameters);
+  // CE29 cmd1183 / 2725: desire is independent of the charm-protected affection block.
+  if (topicId === "erotic" && (outcome === "good" || outcome === "great")) parameters.desire = withDelta(parameters.desire, 1);
+  if (character.relationship.charmed) return parameters;
   let delta: number;
   if (outcome === "repeat") delta = -1;
   else if (topicId === "love") delta = outcome === "failure" ? -3 : outcome === "weak" ? -1 : outcome === "moderate" || outcome === "good" ? 1 : outcome === "great" ? 2 : 0;
   else if (topicId === "erotic") delta = outcome === "failure" ? -4 : outcome === "weak" ? -2 : outcome === "great" ? 1 : 0;
   else delta = outcome === "failure" ? -2 : outcome === "moderate" || outcome === "good" ? 1 : outcome === "great" ? 2 : 0;
-  if ((outcome === "good" || outcome === "great") && resolveProtagonistPersonalityType(gameState) === character.preferredProtagonistType) delta += 1;
-  return { ...character.parameters, affection: withDelta(character.parameters.affection, delta) };
+  const checksPreference = outcome === "good" || outcome === "great"
+    || outcome === "moderate" && (topicId === "love" || topicId === "erotic" || topicId === "place" && !usedPlaceSpecific);
+  if (checksPreference && resolveProtagonistPersonalityType(gameState) === character.preferredProtagonistType) delta += 1;
+  return { ...parameters, affection: withDelta(parameters.affection, delta) };
 }
 
-function selectPlaceLines(character: CharacterRuntimeState, topic: PlaceTalkDialogue, locationId: string | undefined, locationName: string | undefined) {
-  const sourceMapId = locationId ? locations[locationId]?.sourceMapIds?.[0] : undefined;
+function placeDialogueSource(character: CharacterRuntimeState, topic: PlaceTalkDialogue, locationId: string | undefined) {
+  const sourceMapId = locationId ? locations[residenceHomeId(locationId)]?.sourceMapIds?.[0] : undefined;
   const schedule = characterScheduleDefinitions[character.characterId];
   if (isScheduleHomeLocation(schedule, locationId)) return topic.home;
   const special = sourceMapId === undefined ? undefined : topic.special?.[`${character.characterId}:${sourceMapId}`];
   if (special) return special;
   if (sourceMapId === 4 || sourceMapId === 10) return topic.crowded;
   if (isScheduleFamiliarMap(schedule, sourceMapId)) return topic.known;
-  return topic.unknown.map((line) => line.replaceAll("{{locationName}}", locationName ?? ""));
+  return topic.unknown;
+}
+
+export function selectPlaceLines(character: CharacterRuntimeState, topic: PlaceTalkDialogue, locationId: string | undefined, locationName: string | undefined) {
+  const source = placeDialogueSource(character, topic, locationId);
+  return source === topic.unknown ? source.map(line => line.replaceAll("{{locationName}}", locationName ?? "")) : source;
 }
 
 /** CE25/28/29/31 write V24 and sometimes adjust V22 before CE21 runs. */
@@ -1017,26 +1148,49 @@ function resolveTalkMood(
   };
 }
 
-function resolveConversationCommandEffects(gameState: GameState, characterId: string, commandId: ConversationCommandId, dialogue: CharacterConversationDialogue, options: { previousCommandId?: ConversationCommandId | null; excitement?: number; atmosphere?: Atmosphere; locationId?: string; locationName?: string; locationPrivacy?: GameState["world"]["locationPrivacy"]; actorInitiated?: boolean; usedPlaceSpecific?: boolean; random?: RandomSource } = {}): ConversationResolution {
+function resolveConversationCommandEffects(gameState: GameState, characterId: string, commandId: ConversationCommandId, dialogue: CharacterConversationDialogue, options: { previousCommandId?: ConversationHistoryCommandId | null; previousPage?: DialoguePageContent; excitement?: number; atmosphere?: Atmosphere; locationId?: string; locationName?: string; locationPrivacy?: GameState["world"]["locationPrivacy"]; actorInitiated?: boolean; usedPlaceSpecific?: boolean; random?: RandomSource } = {}): PendingConversationResolution {
   const character = gameState.characters[characterId];
   if (!character) throw new Error(`Unknown characterId: ${characterId}`);
   if (!isConversationCommandAvailable(character, commandId)) throw new Error(`Conversation command limit reached: ${commandId}`);
+  // CE24/35 apply V13/V14 through CE16 BEFORE the selected result event.
+  // These are protagonist-only axes, not the target's development parameters.
+  if (!options.actorInitiated) {
+    const axisDeltas: Partial<Record<ConversationCommandId, readonly [number, number]>> = {
+      "touch:gentle": [-1, 0],
+      "compliment:kind": [0, -1], "compliment:cool": [0, -1],
+      "compliment:beautiful": [0, -1], "compliment:effort": [0, -1],
+      "love:hint": [-1, 0], "love:joking": [1, 0], "love:pressure": [1, 3],
+      "love:straight": [1, 0], "love:passionate": [1, -2],
+      "tease:light": [0, 1], "tease:scold": [0, 1], "tease:hurt": [0, 1],
+      "tease:eroticCommand": [0, 1], "tease:humiliatingCommand": [0, 2],
+    };
+    const delta = axisDeltas[commandId];
+    if (delta) gameState = { ...gameState, protagonist: {
+      ...gameState.protagonist,
+      activityAxis: withDelta(gameState.protagonist.activityAxis, delta[0]),
+      coldAxis: withDelta(gameState.protagonist.coldAxis, delta[1]),
+    } };
+  }
   const previousCommandId = options.previousCommandId ?? null;
   const atmosphere = options.atmosphere ?? "normal";
   const random = options.random ?? fallbackRandom;
   if (commandId.startsWith("talk:")) {
     const topicId = commandId.slice("talk:".length) as TalkTopicId;
     // CE26／27 chooses its visible topic branch before CE31 calls CE30.
-    const talkResult = resolveTalkOutcome(gameState, character, topicId, previousCommandId, atmosphere, random, options.excitement, options.usedPlaceSpecific);
-    const { outcome } = talkResult;
     const actorInitiatedTopic = options.actorInitiated && (topicId === "trend" || topicId === "hobby");
-    const parameters = actorInitiatedTopic ? character.parameters : applyTalkEffects(gameState, character, topicId, outcome);
+    const talkResult = actorInitiatedTopic
+      ? { outcome: "moderate" as const, excitement: options.excitement ?? 0 }
+      : resolveTalkOutcome(gameState, character, topicId, previousCommandId, atmosphere, random, options.usedPlaceSpecific, options.actorInitiated === true);
+    const { outcome } = talkResult;
+    const parameters = actorInitiatedTopic ? character.parameters : applyTalkEffects(gameState, character, topicId, outcome, options.usedPlaceSpecific);
     const moodResult = actorInitiatedTopic
       ? { mood: character.mood, excitement: talkResult.excitement }
       : resolveTalkMood(character, topicId, outcome, talkResult.excitement, random);
     const { mood, excitement } = moodResult;
     if (topicId === "place") {
-      const topicLines = selectPlaceLines(character, dialogue.talk.place, options.locationId, options.locationName);
+      const source = placeDialogueSource(character, dialogue.talk.place, options.locationId);
+      const topicLines = source === dialogue.talk.place.unknown
+        ? source.map(line => line.replaceAll("{{locationName}}", options.locationName ?? "")) : source;
       const repeatLines = outcome === "repeat" ? dialogue.talk.place.repeat : [];
       const useGenericFallback = options.usedPlaceSpecific === true;
       // CE25's later use falls through to CE31, whose group text is the same
@@ -1047,7 +1201,8 @@ function resolveConversationCommandEffects(gameState: GameState, characterId: st
         ? pages(repeatLines, resultExpression)
         : useGenericFallback
           ? inlineTalkPage([], genericLines, outcome, resultExpression)
-          : pages(topicLines, portraitExpressionFor(dialogue, character, commandId, "special"));
+          : pages(topicLines, portraitExpressionFor(dialogue, character, commandId, "special"))
+            .map(page => ({ ...page, portraitLines: source }));
       return {
         gameState: { ...gameState, characters: { ...gameState.characters, [characterId]: { ...character, mood, parameters, daily: { ...character.daily, commandCounts: { ...character.daily.commandCounts, [commandId]: (character.daily.commandCounts[commandId] ?? 0) + 1 } } } } },
         // CE31's repeat branch invokes CE148 and exits immediately.  It does
@@ -1072,13 +1227,13 @@ function resolveConversationCommandEffects(gameState: GameState, characterId: st
     };
   }
   if (commandId === "touch:subtle") {
-    const result = resolveSubtleTouch(character, previousCommandId, atmosphere, options.locationId, random);
+    const result = resolveSubtleTouch(character, previousCommandId, atmosphere, options.locationId, options.actorInitiated === true, random);
     const selected = dialogue.touch.subtle[result.outcome];
     const portraitExpression = portraitExpressionFor(dialogue, character, commandId, result.outcome);
     return {
       gameState: { ...gameState, characters: { ...gameState.characters, [characterId]: { ...character, mood: result.mood, parameters: result.parameters, daily: { ...character.daily, commandCounts: { ...character.daily.commandCounts, [commandId]: (character.daily.commandCounts[commandId] ?? 0) + 1 } } } } },
       pages: result.outcome === "accepted"
-        ? [{ lines: [...subtleTouchNarration.lines, ...selected.map((text) => [{ text }])], portraitExpression }]
+        ? subtleTouchAcceptedPages(dialogue, options.previousPage, selected, portraitExpression)
         : pages(selected, portraitExpression), commandId, outcome: result.outcome, excitement: result.excitement, mood: result.mood,
     };
   }
@@ -1097,7 +1252,7 @@ function resolveConversationCommandEffects(gameState: GameState, characterId: st
     };
   }
   if (commandId === "touch:kiss") {
-    const result = resolveKiss(character, previousCommandId, options.excitement ?? 0, options.locationPrivacy ?? gameState.world.locationPrivacy, options.locationId, random);
+    const result = resolveKiss(character, previousCommandId, resolveTouchExcitement(character, atmosphere), options.locationPrivacy ?? gameState.world.locationPrivacy, options.locationId, random);
     const expressionOutcome = result.first && result.kissed
       ? result.outcome === "ecstatic" ? "firstEcstatic" : result.public ? "firstPublic" : "firstSecluded"
       : result.outcome;
@@ -1156,7 +1311,7 @@ function resolveConversationCommandEffects(gameState: GameState, characterId: st
   }
   if (commandId.startsWith("tease:")) {
     const teaseId = commandId.slice("tease:".length) as HarshTeaseId;
-    const result = resolveHarshTease(gameState, character, teaseId, previousCommandId, atmosphere, options.locationPrivacy ?? gameState.world.locationPrivacy, random);
+    const result = resolveHarshTease(gameState, character, teaseId, previousCommandId, atmosphere, options.locationPrivacy ?? gameState.world.locationPrivacy, random, options.actorInitiated === true);
     return {
       gameState: {
         ...gameState,
@@ -1169,7 +1324,7 @@ function resolveConversationCommandEffects(gameState: GameState, characterId: st
     };
   }
   const complimentId = commandId.slice("compliment:".length) as ComplimentId;
-  const complimentResult = resolveOutcome(character, complimentId, previousCommandId, atmosphere, random);
+  const complimentResult = resolveOutcome(character, complimentId, previousCommandId, atmosphere, random, options.actorInitiated === true);
   const { outcome } = complimentResult;
   const { mood, excitement } = resolveComplimentMood(character, outcome, complimentResult.excitement, atmosphere, random);
   const selected = outcome === "failure" ? dialogue.compliment.failure[complimentId] : outcome === "success" ? dialogue.compliment.success[complimentId] : dialogue.compliment[outcome];
@@ -1189,12 +1344,28 @@ export function resolveConversationCommand(
   options: Parameters<typeof resolveConversationCommandEffects>[4] = {},
 ): ConversationResolution {
   const resolution = resolveConversationCommandEffects(gameState, characterId, commandId, dialogue, options);
+  const target = resolution.gameState.characters[characterId];
+  const boundedState = { ...resolution.gameState, characters: {
+    ...resolution.gameState.characters,
+    [characterId]: { ...target, parameters: normalizeDevelopmentParameters(target.parameters) },
+  } };
+  const angryDeparture = resolution.outcome === "leaveAngry"
+    || resolution.outcome === "angry" && (commandId === "tease:eroticCommand" || commandId === "tease:humiliatingCommand");
   return {
     ...resolution,
-    pages: resolution.pages.map((page) => withDeveloperTextSources(
-      page,
-      collectVisibleConversationSources(dialogue, commandId, page),
-    )),
-    gameState: advanceAfterConversationCommand(resolution.gameState),
+    angryDeparture,
+    pages: resolution.pages.map(({ portraitLines, ...page }) => {
+      const source = portraitLines?.length
+        ? characterDialogueSource(dialogue.developerTextOwner, dialogue, portraitLines, `会話台詞：${commandId}`)
+        : null;
+      const sourced = withDeveloperTextSources(page, mergeConversationSources(
+        page.developerTextSources ?? [], collectVisibleConversationSources(dialogue, commandId, page), source ? [source] : [],
+      ));
+      const charm = gameState.characters[characterId].relationship.charmed ? "charmed" : "ordinary";
+      return withCharacterPortrait(sourced, source, "ConversationDialogue", "portraitByPage", dialogue.portraitByPage,
+        `${commandId}/${resolution.outcome}/${charm}`);
+    }),
+    gameStateBeforeAdvance: boundedState,
+    gameState: advanceAfterConversationCommand(boundedState, characterId, options.random),
   };
 }

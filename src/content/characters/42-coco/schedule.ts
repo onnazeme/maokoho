@@ -14,8 +14,8 @@ export const CharacterSchedule = defineSchedule({
     "12-15": locationSlot("ranch", 51, 15, { status: atRanch }),
     "15-18": locationSlot("ranch", 51, 15, { status: atRanch }),
     "18-21": locationSlot("cocoHouse", 114, 2, { status: atHome }),
-    "21-24": locationSlot("cocoHouse", 114, 3, { status: sleeping }),
-    "00-06": locationSlot("cocoHouse", 114, 3, { status: sleeping }),
+    "21-24": locationSlot("cocoRoom", 114, 3, { status: sleeping }),
+    "00-06": locationSlot("cocoRoom", 114, 3, { status: sleeping }),
   },
   overrides: [],
 });

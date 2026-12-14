@@ -4,6 +4,7 @@ import { locations } from "./locations";
 import {
   resolveCharacterPlacement,
   type CharacterPlacement,
+  type CharacterPresenceContext,
   type CharacterScheduleDefinition,
   type ScheduleLocationSlot,
 } from "./schedule";
@@ -41,7 +42,7 @@ export class WorldPresence {
     private readonly occupants: ReadonlyMap<string, readonly string[]>,
   ) {}
 
-  static refreshAll(gameState: GameState) {
+  static refreshAll(gameState: GameState, context: CharacterPresenceContext = {}) {
     const clock = getWorldClockFromState(gameState);
     const placements = new Map<string, CharacterPlacement>();
     const mutableOccupants = new Map<string, string[]>();
@@ -52,6 +53,7 @@ export class WorldPresence {
         characterScheduleDefinitions[characterId],
         gameState,
         clock,
+        context,
       );
       if (!placement) continue;
       placements.set(characterId, placement);

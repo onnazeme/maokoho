@@ -14,12 +14,14 @@ import LocationBanner from "./LocationBanner";
 import DialoguePageContent from "./DialoguePageContent";
 import DialogueLayout from "./DialogueLayout";
 import { eventChoiceKey, eventPageLineKey, useI18n } from "../i18n";
-import { eventTextEntries } from "../developer-text/entries";
+import { choiceTextEntryId, eventTextEntries } from "../developer-text/entries";
 import { DeveloperTextScope, useDeveloperTextOverrides } from "../developer-text/registry";
-import { liveEventPage, liveValue } from "../developer-text/live";
+import { liveChoiceLabel, liveEventPage, liveValue } from "../developer-text/live";
 import { useMemo } from "react";
 import { characterCatalog } from "../game/characterCatalog";
 import { resolveCharacterTimeGreeting } from "../game/dialogue";
+import DialogueChoices from "./DialogueChoices";
+import { dateSceneTextVariables } from "../game/dateSceneFlow";
 
 interface EventDialogueProps {
   event: EventDefinition;
@@ -55,13 +57,14 @@ export default function EventDialogue({
 
   const page = getCurrentEventPage(event, runtime);
   const portrait = getCurrentEventPortrait(event, runtime);
-  const pages = getEventPages(node);
+  const pages = getEventPages(node, runtime);
+  const sourcePageIndex = Math.max(0, runtime.lineIndex - (runtime.leadingPages?.length ?? 0));
   const choices = getAvailableEventChoices(event, runtime, gameState);
   const choicesReady =
     (pages.length === 0 || runtime.lineIndex === pages.length - 1) && choices.length > 0;
   const editableEntries = useMemo(
-    () => eventTextEntries(event, node, runtime.lineIndex, page, choicesReady ? choices : [], gameState.protagonist.name),
-    [choices, choicesReady, event, gameState.protagonist.name, node, page, runtime.lineIndex],
+    () => eventTextEntries(event, node, sourcePageIndex, page, choicesReady ? choices : [], gameState.protagonist.name),
+    [choices, choicesReady, event, gameState.protagonist.name, node, page, sourcePageIndex],
   );
   const developerTextOverrides = useDeveloperTextOverrides();
   const targetName = runtime.primaryCharacterId
@@ -70,20 +73,28 @@ export default function EventDialogue({
   const timeGreeting = runtime.primaryCharacterId
     ? resolveCharacterTimeGreeting(gameState, runtime.primaryCharacterId)
     : "";
+  const choiceScopeId = `event:${event.id}:${node.id}`;
+  const runtimeVariables = useMemo(() => ({
+    targetName, timeGreeting, locationName: location.name,
+    ...dateSceneTextVariables(gameState, runtime),
+  }), [gameState, runtime, targetName, timeGreeting, location.name]);
+  const liveChoiceLabels = choices.map((choice) => liveChoiceLabel(
+    developerTextOverrides,
+    choiceTextEntryId(choiceScopeId, choice.id),
+    t(eventChoiceKey(event.id, node.id, choice.id), choice.label),
+    gameState.protagonist.name,
+    runtimeVariables,
+  ));
   const livePage = useMemo(
-    () => page ? liveEventPage(page, editableEntries, developerTextOverrides, gameState.protagonist.name, {
-      targetName,
-      timeGreeting,
-      locationName: location.name,
-    }) : null,
-    [developerTextOverrides, editableEntries, gameState.protagonist.name, location.name, page, targetName, timeGreeting],
+    () => page ? liveEventPage(page, editableEntries, developerTextOverrides, gameState.protagonist.name, runtimeVariables) : null,
+    [developerTextOverrides, editableEntries, gameState.protagonist.name, page, runtimeVariables],
   );
   const narrative = specialEvent && event.specialEventStyle === "narrative";
-  const scene = getScene(node.sceneId ?? event.defaultSceneId);
+  const scene = getScene(runtime.dateScene?.sceneId ?? node.sceneId ?? event.defaultSceneId);
   const translatedSpeaker = livePage?.speaker
     ? liveValue(
         developerTextOverrides,
-        `event:${event.id}:${node.id}:${runtime.lineIndex}:speaker`,
+        `event:${event.id}:${node.id}:${sourcePageIndex}:speaker`,
         t(`event.${event.id}.${node.id}.page.${runtime.lineIndex}.speaker`, livePage.speaker),
       )
     : "";
@@ -124,6 +135,8 @@ export default function EventDialogue({
           ariaLabel={specialEvent ? t("event.special", "特殊イベント") : t("event.normal", "イベント")}
           onAdvance={advanceFromBlank}
           advanceDisabled={choicesReady}
+          hideMessageFrame={event.id.startsWith("date-third-person:") && node.id === "unknown" && choicesReady
+            && !!livePage && livePage.lines.every(line => line.every(run => !run.text.trim()))}
           portrait={portrait ? (
             <div
               className="dialogue-portrait-face event-face"
@@ -153,17 +166,7 @@ export default function EventDialogue({
             />
           ) : null}
           choices={choicesReady ? (
-            <div className="dialogue-choice-grid">
-              {choices.map((choice) => (
-                <button key={choice.id} onClick={() => onChoose(choice.id)} disabled={choice.disabled === true}>
-                  {liveValue(
-                    developerTextOverrides,
-                    `event:${event.id}:${node.id}:choice:${choice.id}`,
-                    t(eventChoiceKey(event.id, node.id, choice.id), choice.label),
-                  )}
-                </button>
-              ))}
-            </div>
+            <DialogueChoices choices={choices} labels={liveChoiceLabels} onChoose={onChoose} />
           ) : undefined}
         />
   );

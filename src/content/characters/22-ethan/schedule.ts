@@ -20,8 +20,8 @@ export const CharacterSchedule = defineSchedule({
     "12-15": locationSlot("examinationRoom", 134, 3, { status: inExaminationRoom, allowedAllegiances: anywhere }),
     "15-18": locationSlot("examinationRoom", 134, 3, { status: inExaminationRoom, allowedAllegiances: anywhere }),
     "18-21": locationSlot("modanCityPub", 127, 10, { status: atPub, hiddenWhenAvoiding: true }),
-    "21-24": locationSlot("ethanApartment", 143, 10, { status: atHome }),
-    "00-06": locationSlot("ethanApartment", 143, 11, { status: sleeping }),
+    "21-24": locationSlot("ethanRoom", 143, 10, { status: atHome }),
+    "00-06": locationSlot("ethanRoom", 143, 11, { status: sleeping }),
   },
   overrides: [{
     id: "wednesday-sunday",
@@ -34,8 +34,8 @@ export const CharacterSchedule = defineSchedule({
       "12-15": locationSlot("magicResearchInstituteHall", 121, 14, { status: atResearchInstitute, allowedAllegiances: anywhere, hiddenWhenAvoiding: true }),
       "15-18": locationSlot("magicResearchInstituteHall", 121, 14, { status: atResearchInstitute, allowedAllegiances: anywhere, hiddenWhenAvoiding: true }),
       "18-21": locationSlot("muofaVillageFront", 47, 12, { status: atMuofaCarriage, hiddenWhenAvoiding: true }),
-      "21-24": locationSlot("ethanApartment", 143, 10, { status: atHome }),
-      "00-06": locationSlot("ethanApartment", 143, 11, { status: sleeping }),
+      "21-24": locationSlot("ethanRoom", 143, 10, { status: atHome }),
+      "00-06": locationSlot("ethanRoom", 143, 11, { status: sleeping }),
     },
   }],
 });

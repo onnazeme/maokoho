@@ -1,10 +1,11 @@
 import { getEventPages, type EventChoice, type EventDefinition, type EventNode, type EventPage } from "../game/eventEngine";
-import { dialogueSourceFromRuns, parseLegacyColorMarkup, type CharacterDialogueSourceOwner, type DialoguePageContent, type DialogueSourcePathPart } from "../game/dialogue";
+import { dialogueSourceFromRuns, parseLegacyColorMarkup, type CharacterDialogueSourceOwner, type DialoguePageContent, type DialogueSourcePathPart, type DialogueTextSource } from "../game/dialogue";
 import type { BystanderConversation, LocationDefinition } from "../game/locations";
 import type { CharacterScheduleDefinition } from "../game/schedule";
-import type { EditableTextEntry } from "./types";
+import type { EditableTextDescriptor, EditableTextEntry } from "./types";
 import { DEFAULT_PROTAGONIST_NAME } from "../config/gameDefaults";
 import { characterCatalog } from "../game/characterCatalog";
+import type { ChoiceDefinition } from "../game/choice";
 
 function eventBase(event: EventDefinition, node: EventNode, pageIndex: number) {
   return {
@@ -56,12 +57,46 @@ function exposeOpeningVariables(value: string, _eventId: string, protagonistName
   return value.split(protagonistName).join("\\var[protagonistName]");
 }
 
-function editableRunSource(eventId: string, value: string) {
-  if (eventId === "mait-rival-barrier") {
-    return value.replace(/^(?:マイト|この人)(に接触できない。)$/u, "\\var[targetName]$1");
-  }
-  if (eventId === "mait-fixed-event-2") return value.replaceAll("キース兄さん", "\\var[mentorTitle]");
-  return value;
+function conversationSourceLine(source: DialogueTextSource, index: number) {
+  const line = source.lines[index] ?? "";
+  const emphasis = source.lineEmphasis?.[index];
+  if (emphasis === "narration") return `\\style[narration]{${line}}`;
+  if (emphasis === "redBold") return `\\color[red]{${line}}`;
+  if (emphasis === "goldBold") return `\\color[gold]{${line}}`;
+  return line;
+}
+
+function exposeChoiceVariables(value: string) {
+  return value
+    .replaceAll("{{protagonistAddress}}", "\\var[protagonistAddress]")
+    .replaceAll("{{protagonist}}", "\\var[protagonistName]")
+    .replaceAll("{{target}}", "\\var[targetName]")
+    .replaceAll("{{firstPerson}}", "\\var[firstPerson]")
+    .replaceAll("{{timeGreeting}}", "\\var[timeGreeting]")
+    .replaceAll("{{locationName}}", "\\var[locationName]");
+}
+
+export function choiceTextEntryId(scopeId: string, choiceId: string) {
+  return `choice:${scopeId}:${choiceId}`;
+}
+
+/** Register every player choice through the same developer-editor skeleton. */
+export function choiceTextEntries(
+  choices: readonly ChoiceDefinition[],
+  scopeId: string,
+  descriptorFor: (choice: ChoiceDefinition, index: number) => EditableTextDescriptor,
+): EditableTextEntry[] {
+  return choices.map((choice, index) => ({
+    id: choiceTextEntryId(scopeId, choice.id),
+    kind: "choice",
+    label: `選択肢：${choice.id}`,
+    value: exposeChoiceVariables(choice.label),
+    descriptor: choice.developerTextSource ? {
+      kind: "conversation", source: choice.developerTextSource.kind === "commonDialogue" ? "common" : "character",
+      ...(choice.developerTextSource.kind === "characterDialogue" ? {characterId:choice.developerTextSource.characterId}:{}),
+      field:"choice",exportName:choice.developerTextSource.exportName,path:choice.developerTextSource.path,
+    } as EditableTextDescriptor : descriptorFor(choice, index),
+  }));
 }
 
 function runEntries(
@@ -74,7 +109,7 @@ function runEntries(
     id: `event:${base.eventId}:${base.nodeId}:${base.pageIndex}:run:${lineIndex}:${runIndex}`,
     kind: "eventText" as const,
     label: `${labelPrefix} ${lineIndex + 1}-${runIndex + 1}`,
-    value: editableRunSource(base.eventId, run.text),
+    value: run.text,
     descriptor: { kind: "event" as const, ...base, field: "runText" as const, lineIndex, runIndex, ...(pageText ? { pageText } : {}) },
   })));
 }
@@ -90,8 +125,13 @@ export function eventTextEntries(
   // EventDialogue is the single registration boundary for story, interaction,
   // and future event dialogue. Do not gate this by an event ID whitelist: a
   // newly added event must appear in the developer editor automatically.
-  if (!page) return [];
   const base = eventBase(event, node, pageIndex);
+  const choiceEntries = choiceTextEntries(
+    choices,
+    `event:${event.id}:${node.id}`,
+    (choice) => ({ kind: "event", ...base, field: "choice", choiceId: choice.id }),
+  );
+  if (!page) return choiceEntries;
   const sourceLine = node.lines?.[pageIndex];
   const entries: EditableTextEntry[] = [];
   const nodePages = getEventPages(node);
@@ -107,7 +147,9 @@ export function eventTextEntries(
       kind: "eventSpeaker",
       label: "話者",
       value: page.speaker,
-      descriptor: profileSpeakerCharacterId
+      descriptor: page.developerSpeakerSource
+        ? conversationTextEntries([{ lines: page.lines, developerTextSources: [page.developerSpeakerSource] }], protagonistName)[0].descriptor
+        : profileSpeakerCharacterId
         ? { kind: "character", characterId: profileSpeakerCharacterId }
         : {
             kind: "event",
@@ -140,13 +182,7 @@ export function eventTextEntries(
   } else {
     entries.push(...runEntries(base, page, "台詞", hasCharacterTextSource(event) ? sourceTextForPage(page, event.id, protagonistName) : undefined));
   }
-  entries.push(...choices.map((choice) => ({
-    id: `event:${event.id}:${node.id}:choice:${choice.id}`,
-    kind: "eventChoice" as const,
-    label: `選択肢：${choice.id}`,
-    value: choice.label,
-    descriptor: { kind: "event" as const, ...base, field: "choice" as const, choiceId: choice.id },
-  })));
+  entries.push(...choiceEntries);
   return entries;
 }
 
@@ -263,10 +299,13 @@ export function conversationTextEntries(
     kind: "conversationText" as const,
     label: source.label ?? `会話台詞（第 ${pageIndex + 1} 頁・${sourceIndex + 1}）`,
     value: source.lines
+      .map((_line, lineIndex) => conversationSourceLine(source, lineIndex))
       .join("\n")
+      .split("{{protagonistAddress}}").join("\\var[protagonistAddress]")
       .split("{{protagonist}}").join("\\var[protagonistName]")
       .split(effectiveProtagonistName).join("\\var[protagonistName]")
       .split("{{target}}").join("\\var[targetName]")
+      .split("{{firstPerson}}").join("\\var[firstPerson]")
       .split("{{timeGreeting}}").join("\\var[timeGreeting]")
       .split("{{locationName}}").join("\\var[locationName]"),
     descriptor: {
@@ -277,6 +316,7 @@ export function conversationTextEntries(
       field: "pageText" as const,
       exportName: source.exportName,
       path: [...source.path],
+      ...(source.lineEmphasis ? { lineEmphasis: [...source.lineEmphasis] } : {}),
     },
   })));
 }
@@ -298,7 +338,9 @@ export function characterDialogueSourceEntries(
         kind: "conversationText",
         label: `${labelPrefix}：${path.join(".")}`,
         value: lines.join("\n")
+          .split("{{protagonistAddress}}").join("\\var[protagonistAddress]")
           .split("{{protagonist}}").join("\\var[protagonistName]")
+          .split("{{firstPerson}}").join("\\var[firstPerson]")
           .split("{{timeGreeting}}").join("\\var[timeGreeting]")
           .split("{{locationName}}").join("\\var[locationName]"),
         descriptor: {
